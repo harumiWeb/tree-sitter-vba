@@ -53,11 +53,21 @@ module.exports = function defineGrammar(dialect) {
 
     extras: ($) => [/[ \t\f]/, $.line_continuation, $.comment],
 
-    // VB6: the four member-operator tokens, and the zero-width start of a named
-    // line label, which the scanner emits only at the start of a line.
+    // VB6: the four member-operator tokens and the zero-width start of a named
+    // line label, which the scanner emits only at the start of a line. The scanner
+    // also produces `newline` and `line_continuation` (their rules below stay the
+    // internal fallback) so that it knows whether a line was continued.
     externals: ($) =>
       isVB6
-        ? [$._dot_immediate, $._dot_spaced, $._bang_immediate, $._bang_spaced, $._label_start]
+        ? [
+            $._dot_immediate,
+            $._dot_spaced,
+            $._bang_immediate,
+            $._bang_spaced,
+            $._label_start,
+            $.newline,
+            $.line_continuation,
+          ]
         : [],
 
     word: ($) => $.identifier,

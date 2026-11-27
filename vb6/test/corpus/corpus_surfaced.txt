@@ -295,11 +295,13 @@ End Sub
                     (identifier))
                   (argument_list
                     (string_literal)))
+                (line_continuation)
                 (identifier))
               (argument_list
                 (new_expression
                   (identifier))
                 (string_literal)))
+            (line_continuation)
             (identifier))
           (argument_list
             (new_expression

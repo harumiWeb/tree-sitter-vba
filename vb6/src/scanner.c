@@ -4,19 +4,24 @@
 // follows whitespace. VB6 reads `Foo .Bar, x` as a call to Foo with two
 // arguments and `Foo.Bar , x` as a call to Foo.Bar with an omitted first
 // argument; the grammar cannot see the space, so the scanner emits four tokens
-// and the grammar chains members only on the immediate ones. A dot after a
-// line continuation counts as immediate, because `x("y") _` / `    .Add(...)`
+// and the grammar chains members only on the immediate ones. A dot at the start
+// of a continued line counts as immediate, because `x("y") _` / `    .Add(...)`
 // is a chain. A dot followed by a digit is left to the internal lexer (`.5`).
 //
 // Job 2: a line label (`Retry:`) exists only at the start of a line (MS-VBAL
 // 5.4.1.1, LINE-START); elsewhere `name:` is a call followed by a separator, as
 // in `Case Else: Beep2: Exit Sub`. The grammar cannot see the line start, so a
 // named label begins with LABEL_START, a zero-width token emitted only when the
-// line starts with `name:` (not `name:=`). Statement keywords are excluded:
-// `Else:`, `Loop:`, `End:` and the like stay statements followed by a colon.
+// line starts with `name:` (not `name:=`). A line continued with ` _` does not
+// start a new line. Statement keywords are excluded: `Else:`, `End:` and the
+// like stay statements followed by a colon.
 //
-// The scanner carries no state: serialize/deserialize are no-ops.
+// For both jobs the scanner must know whether the line it is on was continued.
+// It therefore also produces the `newline` and `line_continuation` tokens (the
+// grammar keeps their definitions as the internal fallback) and remembers which
+// of the two it produced last. That one byte is the whole state.
 
+#include "tree_sitter/alloc.h"
 #include "tree_sitter/parser.h"
 
 #include <string.h>
@@ -27,12 +32,36 @@ enum TokenType {
   BANG_IMMEDIATE,
   BANG_SPACED,
   LABEL_START,
+  NEWLINE,
+  LINE_CONTINUATION,
 };
 
-void *tree_sitter_vb6_external_scanner_create(void) { return NULL; }
-void tree_sitter_vb6_external_scanner_destroy(void *payload) {}
-unsigned tree_sitter_vb6_external_scanner_serialize(void *payload, char *buffer) { return 0; }
-void tree_sitter_vb6_external_scanner_deserialize(void *payload, const char *buffer, unsigned length) {}
+// What the scanner produced last, of the tokens that end a physical line.
+enum LineEnd {
+  ENDED_BY_NEWLINE,
+  ENDED_BY_CONTINUATION,
+};
+
+typedef struct {
+  uint8_t line_end;
+} Scanner;
+
+void *tree_sitter_vb6_external_scanner_create(void) {
+  Scanner *scanner = ts_calloc(1, sizeof(Scanner));
+  scanner->line_end = ENDED_BY_NEWLINE;
+  return scanner;
+}
+
+void tree_sitter_vb6_external_scanner_destroy(void *payload) { ts_free(payload); }
+
+unsigned tree_sitter_vb6_external_scanner_serialize(void *payload, char *buffer) {
+  buffer[0] = (char)((Scanner *)payload)->line_end;
+  return 1;
+}
+
+void tree_sitter_vb6_external_scanner_deserialize(void *payload, const char *buffer, unsigned length) {
+  ((Scanner *)payload)->line_end = length > 0 ? (uint8_t)buffer[0] : ENDED_BY_NEWLINE;
+}
 
 static bool is_blank(int32_t c) { return c == ' ' || c == '\t' || c == '\f'; }
 
@@ -45,9 +74,9 @@ static bool is_name_char(int32_t c) {
 }
 
 // The words that can begin a VB6 statement, or end the enclosing block, as a
-// keyword. At the start of a line the internal lexer already reads them as
-// keywords, so `Else:` was never a label; excluding them keeps it that way.
-// Lower case, sorted.
+// keyword. At the start of a line the internal lexer reads most of them as
+// keywords, so `Else:` was never a label; excluding them all means none of them
+// can name a label. Lower case, sorted.
 static const char *const STATEMENT_KEYWORDS[] = {
   "addressof", "attribute", "beep", "call", "case", "circle", "close", "const",
   "declare", "defbool", "defbyte", "defcur", "defdate", "defdbl", "defdec", "defint",
@@ -98,39 +127,51 @@ static bool scan_label_start(TSLexer *lexer) {
 }
 
 bool tree_sitter_vb6_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
+  Scanner *scanner = (Scanner *)payload;
   bool want_dot = valid_symbols[DOT_IMMEDIATE] || valid_symbols[DOT_SPACED] ||
                   valid_symbols[BANG_IMMEDIATE] || valid_symbols[BANG_SPACED];
   bool want_label = valid_symbols[LABEL_START];
-  if (!want_dot && !want_label) return false;
+  bool want_newline = valid_symbols[NEWLINE];
+  bool want_continuation = valid_symbols[LINE_CONTINUATION];
+  if (!want_dot && !want_label && !want_newline && !want_continuation) return false;
 
-  // Only a line that starts here can start a label; checked before the blanks
-  // are skipped, so an indented label still counts.
-  bool line_start = want_label && lexer->get_column(lexer) == 0;
+  // Column 0 means the previous token ended a line; the state says how. A token
+  // produced in between would have moved the position off column 0.
+  bool at_column_zero = lexer->get_column(lexer) == 0;
+  bool continued = at_column_zero && scanner->line_end == ENDED_BY_CONTINUATION;
+  bool line_start = at_column_zero && !continued;
 
   bool spaced = false;
-  for (;;) {
-    if (is_blank(lexer->lookahead)) {
-      spaced = true;
-      lexer->advance(lexer, true);
-      continue;
-    }
-    if (lexer->lookahead == '_') {
-      // A line continuation is `_`, optional blanks, then a newline. Anything
-      // else starting with `_` is an identifier and not ours; the lexer
-      // position is reset when we return false.
-      lexer->advance(lexer, true);
-      while (is_blank(lexer->lookahead)) lexer->advance(lexer, true);
-      if (lexer->lookahead == '\r') lexer->advance(lexer, true);
-      if (lexer->lookahead != '\n') return false;
-      lexer->advance(lexer, true);
-      // The continued line's indentation does not count as spacing, and a
-      // continued line does not start a new statement line.
-      while (is_blank(lexer->lookahead)) lexer->advance(lexer, true);
-      spaced = false;
-      line_start = false;
-      continue;
-    }
-    break;
+  while (is_blank(lexer->lookahead)) {
+    spaced = true;
+    lexer->advance(lexer, true);
+  }
+  // The continued line's indentation does not count as spacing.
+  if (continued) spaced = false;
+
+  if (lexer->lookahead == '_') {
+    // A line continuation is `_`, optional blanks, then a newline. Anything
+    // else starting with `_` is an identifier and not ours; the lexer position
+    // is reset when we return false.
+    if (!want_continuation) return false;
+    lexer->advance(lexer, false);
+    while (is_blank(lexer->lookahead)) lexer->advance(lexer, false);
+    if (lexer->lookahead == '\r') lexer->advance(lexer, false);
+    if (lexer->lookahead != '\n') return false;
+    lexer->advance(lexer, false);
+    lexer->result_symbol = LINE_CONTINUATION;
+    scanner->line_end = ENDED_BY_CONTINUATION;
+    return true;
+  }
+
+  if (lexer->lookahead == '\r' || lexer->lookahead == '\n') {
+    if (!want_newline) return false;
+    if (lexer->lookahead == '\r') lexer->advance(lexer, false);
+    if (lexer->lookahead != '\n') return false;
+    lexer->advance(lexer, false);
+    lexer->result_symbol = NEWLINE;
+    scanner->line_end = ENDED_BY_NEWLINE;
+    return true;
   }
 
   if (want_dot && lexer->lookahead == '.') {
@@ -144,6 +185,6 @@ bool tree_sitter_vb6_external_scanner_scan(void *payload, TSLexer *lexer, const 
     lexer->result_symbol = spaced ? BANG_SPACED : BANG_IMMEDIATE;
     return valid_symbols[lexer->result_symbol];
   }
-  if (line_start && is_name_start(lexer->lookahead)) return scan_label_start(lexer);
+  if (want_label && line_start && is_name_start(lexer->lookahead)) return scan_label_start(lexer);
   return false;
 }

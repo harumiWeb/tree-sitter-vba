@@ -87,3 +87,71 @@ End Sub
       (newline))
     end: (end_sub_statement))
   (newline))
+
+==================
+a continued line does not start a label; keywords before a colon stay statements
+==================
+
+Sub Continued()
+    x = 1: _
+Retry: y = 2
+    If a Then
+        b = 1
+    Else: c = 1
+    End If
+    Do
+    Loop: d = 1
+    For i = 1 To 2
+    Next: e = 1
+End Sub
+
+---
+
+(source_file
+  (newline)
+  (sub_declaration
+    name: (identifier)
+    parameters: (parameter_list)
+    (newline)
+    body: (block
+      (assignment_statement
+        left: (identifier)
+        right: (number_literal))
+      (line_continuation)
+      (call_statement
+        callee: (identifier))
+      (assignment_statement
+        left: (identifier)
+        right: (number_literal))
+      (newline)
+      (if_statement
+        condition: (identifier))
+      (newline)
+      (assignment_statement
+        left: (identifier)
+        right: (number_literal))
+      (newline)
+      (else_fragment)
+      (assignment_statement
+        left: (identifier)
+        right: (number_literal))
+      (newline)
+      (end_if_fragment)
+      (newline)
+      (do_statement
+        (newline))
+      (assignment_statement
+        left: (identifier)
+        right: (number_literal))
+      (newline)
+      (for_statement
+        variable: (identifier)
+        start: (number_literal)
+        end: (number_literal)
+        (newline))
+      (assignment_statement
+        left: (identifier)
+        right: (number_literal))
+      (newline))
+    end: (end_sub_statement))
+  (newline))
