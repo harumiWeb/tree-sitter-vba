@@ -110,6 +110,10 @@ module.exports = function defineGrammar(dialect) {
       // spaced-first-argument alternative and the generic call; GLR keeps both and
       // the alternative's prec.dynamic 2 settles it.
       ...(isVB6 ? [[$._spaced_implicit_member_expression, $.implicit_member_expression]] : []),
+      // VB6 only. `Line -(x2, y2)` (no start point) and the identifier `Line` in an
+      // expression `Line - (a)` look alike up to the `,` inside the pair; the
+      // coordinate pair is not an expression, so GLR drops one reading there.
+      ...(isVB6 ? [[$.line_statement, $._primary_expression]] : []),
       // VB6 only. `If c Then a: b:` — a colon run after a statement either continues
       // the sequence or ends the branch; the token after the run decides.
       ...(isVB6 ? [[$.inline_statement_sequence]] : []),
@@ -1994,19 +1998,20 @@ module.exports = function defineGrammar(dialect) {
       ...(isVB6
         ? {
             // Form / PictureBox / UserControl graphics methods, statement form only:
-            //   Line [Step] (x1, y1) - [Step] (x2, y2) [, [color] [, B[F]]]
+            //   Line [[Step] (x1, y1)] - [Step] (x2, y2) [, [color] [, B[F]]]
             //   [obj.]PSet [Step] (x, y) [, color]
             //   [obj.]Circle [Step] (x, y), radius [, [color] [, [start] [, [end] [, aspect]]]]
             // The `(x, y)` pair is not an expression, so these cannot be calls; the
             // dynamic precedence beats the call_statement reading of `Line (a, b)`.
             // The qualified `obj.Line (...)-(...)` form already exists in the base.
+            // Without a start point Line draws from CurrentX/CurrentY: `Line -(x, y)`,
+            // `Line -Step(dx, dy)`.
             line_statement: ($) =>
               prec.dynamic(
                 10,
                 seq(
                   caseInsensitive("Line"),
-                  optional(caseInsensitive("Step")),
-                  field("start", $.coordinate_pair),
+                  optional(seq(optional(caseInsensitive("Step")), field("start", $.coordinate_pair))),
                   "-",
                   optional(caseInsensitive("Step")),
                   field("end", $.coordinate_pair),
@@ -2381,11 +2386,25 @@ module.exports = function defineGrammar(dialect) {
 
       unparenthesized_argument_list: ($) => $._unparenthesized_argument_sequence,
 
+      // VB6: the start point is optional (`pic.Line -(x2, y2), color` draws from
+      // CurrentX/CurrentY); see line_statement.
       line_range_argument_list: ($) =>
         seq(
-          optional(caseInsensitive("Step")),
-          field("start", $.coordinate_pair),
-          optional(caseInsensitive("Step")),
+          ...(isVB6
+            ? [
+                optional(
+                  seq(
+                    optional(caseInsensitive("Step")),
+                    field("start", $.coordinate_pair),
+                    optional(caseInsensitive("Step")),
+                  ),
+                ),
+              ]
+            : [
+                optional(caseInsensitive("Step")),
+                field("start", $.coordinate_pair),
+                optional(caseInsensitive("Step")),
+              ]),
           "-",
           ...(isVB6 ? [optional(caseInsensitive("Step"))] : []),
           field("end", $.coordinate_pair),

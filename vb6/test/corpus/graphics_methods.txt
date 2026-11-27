@@ -1,0 +1,83 @@
+==================
+Line without a start point draws from the current position
+==================
+
+Sub Lines()
+    pic.Line -(x2, y2), color
+    Line -(10, 20)
+    Line -Step(5, 5), vbRed, BF
+    Me.Line -Step(dx, 0)
+    Line (0, 0)-(10, 10)
+    pic.Line (1, 2)-Step(3, 4), , B
+    x = Line - 1
+End Sub
+
+---
+
+(source_file
+  (newline)
+  (sub_declaration
+    name: (identifier)
+    parameters: (parameter_list)
+    (newline)
+    body: (block
+      (call_statement
+        callee: (qualified_member_expression
+          receiver: (identifier)
+          member: (identifier))
+        arguments: (line_range_argument_list
+          end: (coordinate_pair
+            x: (identifier)
+            y: (identifier))
+          argument: (identifier)))
+      (newline)
+      (line_statement
+        end: (coordinate_pair
+          x: (number_literal)
+          y: (number_literal)))
+      (newline)
+      (line_statement
+        end: (coordinate_pair
+          x: (number_literal)
+          y: (number_literal))
+        argument: (identifier)
+        argument: (identifier))
+      (newline)
+      (call_statement
+        callee: (qualified_member_expression
+          receiver: (identifier)
+          member: (identifier))
+        arguments: (line_range_argument_list
+          end: (coordinate_pair
+            x: (identifier)
+            y: (number_literal))))
+      (newline)
+      (line_statement
+        start: (coordinate_pair
+          x: (number_literal)
+          y: (number_literal))
+        end: (coordinate_pair
+          x: (number_literal)
+          y: (number_literal)))
+      (newline)
+      (call_statement
+        callee: (qualified_member_expression
+          receiver: (identifier)
+          member: (identifier))
+        arguments: (line_range_argument_list
+          start: (coordinate_pair
+            x: (number_literal)
+            y: (number_literal))
+          end: (coordinate_pair
+            x: (number_literal)
+            y: (number_literal))
+          argument: (identifier)))
+      (newline)
+      (assignment_statement
+        left: (identifier)
+        right: (binary_expression
+          (identifier)
+          (number_literal)))
+      (newline))
+    end: (end_sub_statement))
+  (newline))

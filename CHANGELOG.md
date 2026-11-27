@@ -39,6 +39,10 @@ All notable changes to tree-sitter-vba will be documented in this file.
   the rest to the enclosing block (`If c Then a: b: c` put `c` outside the
   If), and a nested If takes the Else (`If a Then If b Then x: Else y`).
   `Else` and `ElseIf` are reserved words in VB6.
+- VB6: the `Line` graphics method accepts a missing start point, which
+  draws from `CurrentX`/`CurrentY`: `pic.Line -(x2, y2), color`,
+  `Line -(x, y)`, `Line -Step(dx, dy), , BF`. The `start` field is absent
+  then.
 
 ## [v0.14.5] - 2026-09-27
 
