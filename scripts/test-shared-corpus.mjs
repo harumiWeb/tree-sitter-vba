@@ -34,8 +34,9 @@ const divergences = [
     pattern: /\bptrsafe\b/i,
   },
   {
+    // As a type only: `longLong^ = 2^` names a variable and parses alike.
     reason: "LongPtr / LongLong are VBA7-only type keywords; VB6 lexes them as identifiers",
-    pattern: /\blong(ptr|long)\b/i,
+    pattern: /\bas\s+long(ptr|long)\b/i,
   },
   {
     reason: "DefLngPtr / DefLngLng are VBA7-only",
@@ -60,7 +61,7 @@ const divergences = [
   },
   {
     // `x = "abc` with no closing quote. VB6 gives an assignment whose target is a
-    // call-shaped expression dynamic precedence 1 (see assignment_statement), and
+    // call-shaped expression a dynamic precedence bonus (see assignment_statement), and
     // that reshapes recovery here: the base folds the next line into the broken
     // assignment's right-hand side, VB6 closes the damage at the line end and
     // parses the next line on its own. Both contain ERROR.
@@ -69,9 +70,10 @@ const divergences = [
   },
   {
     // `For i = 1 To 2: For j = 1 To 2: v = j: Next j: v = i: Next i`. The base pins a
-    // CST in which `Next i` is a call statement; VB6 restructured single_line_block so
-    // multi-statement inline loops parse, and gives the outer loop its own Next.
-    reason: "inline nested loops: VB6's single_line_block owns the trailing colon, so the outer loop closes correctly",
+    // CST in which the outer loop shares the inner `Next j` and `Next i` is a call
+    // statement; VB6 reserves `Next` outside member access, so the outer loop gets
+    // its own `Next i`.
+    reason: "inline nested loops: VB6 reserves Next, so the outer loop closes at its own Next instead of calling Next",
     pattern: /:\s*Next\s+\w+\s*:\s*[^\r\n]*:\s*Next\s+\w+/i,
   },
   {
@@ -91,17 +93,20 @@ const divergences = [
     pattern: /\bReDim\b[^\r\n]*\)[.!][A-Za-z_]\w*\(/i,
   },
   {
-    // `If c Then GoTo L:` — the base folds the colon and the newline into the
-    // goto_statement; in VB6 the colon ends the statement like any other.
-    reason: "VBA folds the colon and newline after an inline GoTo into goto_statement; VB6 treats the colon as a separator",
-    pattern: /\bThen\b[^\r\n]*\bGoTo[ \t]+\w+[ \t]*:[ \t]*$/im,
+    // `GoTo L:` at the end of a line, inline or not — the base folds the colon and
+    // the newline into the goto_statement; in VB6 the colon ends the statement like
+    // any other.
+    reason: "VBA folds the colon and newline after a GoTo at the line end into goto_statement; VB6 treats the colon as a separator",
+    pattern: /\bGoTo[ \t]+\w+[ \t]*:[ \t]*$/im,
   },
   {
     // `If a Then x = 1 ElseIf b Then y = 2` is not VB6 (a single-line If has no
     // ElseIf). The base keeps the suffix as a flat elseif_fragment after the If,
-    // which needs a statement to follow another without a separator; VB6 lexes
-    // the `ElseIf` after the complete statement as `Else` `If` instead.
-    reason: "invalid single-line If with an ElseIf suffix: the base keeps a flat fragment, VB6 (separators required) reads Else If",
+    // which needs a statement to follow another without a separator. In VB6 no
+    // identifier may follow the complete statement, and the lexer then matches the
+    // keyword `Else` as a prefix of `ElseIf`: a lexer artifact on invalid input (see
+    // README, Known limitations), not an intended reading.
+    reason: "invalid single-line If with an ElseIf suffix: the base keeps a flat fragment, the VB6 lexer splits ElseIf into Else If",
     pattern: /^[ \t]*If\b[^\r\n]*\bThen[ \t]+\S[^\r\n]*\bElseIf\b/im,
   },
   {
@@ -113,27 +118,35 @@ const divergences = [
     pattern: /\bThen\b[^\r\n']*:[ \t]*(?:Loop|Next|Wend|End[ \t]+With)\b/i,
   },
   {
-    // `Foo (x)` also reads as `Foo` with the argument list `(x)` and as the callee
-    // `Foo(x)`. The base's tie-break gives the call_expression for this input but
-    // the unparenthesized list for `Foo (a = b)`; VB6 always takes the
-    // unparenthesized list with a parenthesized argument, the shape `Foo (x), y`
-    // must have (see call_statement).
+    // `Foo (x)`, with or without the blank, also reads as `Foo` with the argument
+    // list `(x)` and as the callee `Foo(x)`. The base's tie-break gives the
+    // call_expression for this input but the unparenthesized list for
+    // `Foo (a = b)`; VB6 always takes the unparenthesized list with a parenthesized
+    // argument, the shape `Foo (x), y` must have (see call_statement).
     reason: "bare `Foo (x)`: VB6 always takes the unparenthesized list with a parenthesized argument",
-    pattern: /^[ \t]*[A-Za-z_]\w*[ \t]+\([A-Za-z_]\w*\)[ \t]*$/m,
+    pattern: /^[ \t]*[A-Za-z_]\w*[ \t]*\([A-Za-z_]\w*\)[ \t]*$/m,
   },
 ];
 
+// A Select with two or more Case clauses whose last Case body is not empty, where
+// the base and VB6 disagree on who owns the newline after that body (with one
+// clause they agree). Blank and comment-only lines before End Select are walked
+// over to find the last code line, and nested Selects keep their own Case count.
 function selectWithSeveralCasesAndALastBody(input) {
   const lines = input.split(/\r?\n/);
   const caseLine = /^\s*(?:\d+\s+)?Case\b/i;
-  let cases = 0;
+  const filler = /^\s*(?:(?:'|Rem\b).*)?$/i;
+  const counts = [];
   for (let i = 0; i < lines.length; i++) {
-    if (/^\s*(?:\d+\s+)?Select\s+Case\b/i.test(lines[i])) cases = 0;
-    else if (caseLine.test(lines[i])) cases++;
-    else if (/^\s*(?:\d+\s+)?End\s+Select\b/i.test(lines[i]) && cases >= 2) {
-      const last = lines[i - 1] ?? "";
+    if (/^\s*(?:\d+\s+)?Select\s+Case\b/i.test(lines[i])) counts.push(0);
+    else if (caseLine.test(lines[i]) && counts.length > 0) counts[counts.length - 1]++;
+    else if (/^\s*(?:\d+\s+)?End\s+Select\b/i.test(lines[i]) && counts.length > 0) {
+      const cases = counts.pop();
+      let j = i - 1;
+      while (j >= 0 && filler.test(lines[j])) j--;
+      const last = lines[j] ?? "";
       const bareCase = caseLine.test(last) && !/:\s*\S/.test(last);
-      if (last.trim() !== "" && !bareCase) return true;
+      if (!bareCase && j >= 0 && cases >= 2) return true;
     }
   }
   return false;
