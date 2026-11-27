@@ -74,7 +74,62 @@ const divergences = [
     reason: "inline nested loops: VB6's single_line_block owns the trailing colon, so the outer loop closes correctly",
     pattern: /:\s*Next\s+\w+\s*:\s*[^\r\n]*:\s*Next\s+\w+/i,
   },
+  {
+    // VB6 blocks require a separator after every statement and own it, so the
+    // newline after the last statement of the last Case body sits in that body's
+    // block, as it does in every other block. The base leaves it to select_statement
+    // when there are several Case clauses (with one clause it already agrees), so
+    // the test is: a Select with two or more Case lines whose last Case body is
+    // not empty (an empty body has no newline to place).
+    reason: "VB6 blocks own each statement's separator: the newline before End Select belongs to the last Case body",
+    pattern: { test: selectWithSeveralCasesAndALastBody },
+  },
+  {
+    // The base folds a ReDim line containing `).name(` into an opaque token that
+    // runs to the last `)`; VB6 parses the declarators (redim_declarator).
+    reason: "base emits an opaque _ambiguous_redim_statement token; VB6 parses the declarators",
+    pattern: /\bReDim\b[^\r\n]*\)[.!][A-Za-z_]\w*\(/i,
+  },
+  {
+    // `If c Then GoTo L:` — the base folds the colon and the newline into the
+    // goto_statement; in VB6 the colon ends the statement like any other.
+    reason: "VBA folds the colon and newline after an inline GoTo into goto_statement; VB6 treats the colon as a separator",
+    pattern: /\bThen\b[^\r\n]*\bGoTo[ \t]+\w+[ \t]*:[ \t]*$/im,
+  },
+  {
+    // `If a Then x = 1 ElseIf b Then y = 2` is not VB6 (a single-line If has no
+    // ElseIf). The base keeps the suffix as a flat elseif_fragment after the If,
+    // which needs a statement to follow another without a separator; VB6 lexes
+    // the `ElseIf` after the complete statement as `Else` `If` instead.
+    reason: "invalid single-line If with an ElseIf suffix: the base keeps a flat fragment, VB6 (separators required) reads Else If",
+    pattern: /^[ \t]*If\b[^\r\n]*\bThen[ \t]+\S[^\r\n]*\bElseIf\b/im,
+  },
+  {
+    // `Foo (x)` also reads as `Foo` with the argument list `(x)` and as the callee
+    // `Foo(x)`. The base's tie-break gives the call_expression for this input but
+    // the unparenthesized list for `Foo (a = b)`; VB6 always takes the
+    // unparenthesized list with a parenthesized argument, the shape `Foo (x), y`
+    // must have (see call_statement).
+    reason: "bare `Foo (x)`: VB6 always takes the unparenthesized list with a parenthesized argument",
+    pattern: /^[ \t]*[A-Za-z_]\w*[ \t]+\([A-Za-z_]\w*\)[ \t]*$/m,
+  },
 ];
+
+function selectWithSeveralCasesAndALastBody(input) {
+  const lines = input.split(/\r?\n/);
+  const caseLine = /^\s*(?:\d+\s+)?Case\b/i;
+  let cases = 0;
+  for (let i = 0; i < lines.length; i++) {
+    if (/^\s*(?:\d+\s+)?Select\s+Case\b/i.test(lines[i])) cases = 0;
+    else if (caseLine.test(lines[i])) cases++;
+    else if (/^\s*(?:\d+\s+)?End\s+Select\b/i.test(lines[i]) && cases >= 2) {
+      const last = lines[i - 1] ?? "";
+      const bareCase = caseLine.test(last) && !/:\s*\S/.test(last);
+      if (last.trim() !== "" && !bareCase) return true;
+    }
+  }
+  return false;
+}
 
 function walk(dir, out = []) {
   for (const name of readdirSync(dir)) {

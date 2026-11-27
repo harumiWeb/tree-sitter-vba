@@ -1,0 +1,261 @@
+==================
+member chains and other statements are not split without a separator
+==================
+
+Sub MemberChains()
+    a = 1 ' note
+    arr(1).Name = x
+    obj(1).Close
+    Set m = New Lib.Cls
+    Do
+    Loop Until (p - 1) Mod 8 = 0
+    If atEnd Then rs(1).MoveLast Else rs(1).MovePrevious
+    Call t(i).Close
+End Sub
+
+---
+
+(source_file
+  (newline)
+  (sub_declaration
+    name: (identifier)
+    parameters: (parameter_list)
+    (newline)
+    body: (block
+      (assignment_statement
+        left: (identifier)
+        right: (number_literal))
+      (comment)
+      (newline)
+      (assignment_statement
+        left: (qualified_member_expression
+          receiver: (call_expression
+            function: (identifier)
+            arguments: (argument_list
+              (number_literal)))
+          member: (identifier))
+        right: (identifier))
+      (newline)
+      (call_statement
+        callee: (qualified_member_expression
+          receiver: (call_expression
+            function: (identifier)
+            arguments: (argument_list
+              (number_literal)))
+          member: (identifier)))
+      (newline)
+      (set_statement
+        left: (identifier)
+        right: (new_expression
+          type: (qualified_member_expression
+            receiver: (identifier)
+            member: (identifier))))
+      (newline)
+      (do_statement
+        (newline)
+        (do_condition
+          condition: (comparison_expression
+            left: (binary_expression
+              (parenthesized_expression
+                (binary_expression
+                  (identifier)
+                  (number_literal)))
+              (number_literal))
+            operator: (comparison_operator)
+            right: (number_literal))))
+      (newline)
+      (single_line_if_statement
+        condition: (identifier)
+        consequence: (call_statement
+          callee: (qualified_member_expression
+            receiver: (call_expression
+              function: (identifier)
+              arguments: (argument_list
+                (number_literal)))
+            member: (identifier)))
+        alternative: (call_statement
+          callee: (qualified_member_expression
+            receiver: (call_expression
+              function: (identifier)
+              arguments: (argument_list
+                (number_literal)))
+            member: (identifier))))
+      (newline)
+      (call_statement
+        callee: (qualified_member_expression
+          receiver: (call_expression
+            function: (identifier)
+            arguments: (argument_list
+              (identifier)))
+          member: (identifier)))
+      (newline))
+    end: (end_sub_statement))
+  (newline))
+
+==================
+statements after a label, Else and ElseIf; assignment against call readings
+==================
+
+Sub SameLine()
+Retry: x = 1
+    If a Then
+        b = 1
+    ElseIf c Then Call Next1: n = n * 2
+    Else t.Item("a") = f(x) And Not y
+    End If
+    t.Item("Flags") = f(t.Item("Flags")) Or 8
+    Foo (x)
+    ReDim m(i).Items(0)
+    ReDim ids(0 To t(0).Item("Level")) As Long
+End Sub
+
+---
+
+(source_file
+  (newline)
+  (sub_declaration
+    name: (identifier)
+    parameters: (parameter_list)
+    (newline)
+    body: (block
+      (label_statement
+        name: (identifier))
+      (assignment_statement
+        left: (identifier)
+        right: (number_literal))
+      (newline)
+      (if_statement
+        condition: (identifier))
+      (newline)
+      (assignment_statement
+        left: (identifier)
+        right: (number_literal))
+      (newline)
+      (elseif_fragment
+        condition: (identifier))
+      (call_statement
+        callee: (identifier))
+      (assignment_statement
+        left: (identifier)
+        right: (binary_expression
+          (identifier)
+          (number_literal)))
+      (newline)
+      (else_fragment)
+      (assignment_statement
+        left: (call_expression
+          function: (qualified_member_expression
+            receiver: (identifier)
+            member: (identifier))
+          arguments: (argument_list
+            (string_literal)))
+        right: (binary_expression
+          (call_expression
+            function: (identifier)
+            arguments: (argument_list
+              (identifier)))
+          (unary_expression
+            (identifier))))
+      (newline)
+      (end_if_fragment)
+      (newline)
+      (assignment_statement
+        left: (call_expression
+          function: (qualified_member_expression
+            receiver: (identifier)
+            member: (identifier))
+          arguments: (argument_list
+            (string_literal)))
+        right: (binary_expression
+          (call_expression
+            function: (identifier)
+            arguments: (argument_list
+              (call_expression
+                function: (qualified_member_expression
+                  receiver: (identifier)
+                  member: (identifier))
+                arguments: (argument_list
+                  (string_literal)))))
+          (number_literal)))
+      (newline)
+      (call_statement
+        callee: (identifier)
+        arguments: (unparenthesized_argument_list
+          (parenthesized_expression
+            (identifier))))
+      (newline)
+      (redim_statement
+        (redim_declarator
+          name: (qualified_member_expression
+            receiver: (call_expression
+              function: (identifier)
+              arguments: (argument_list
+                (identifier)))
+            member: (identifier))
+          (array_bounds
+            (array_bound
+              (number_literal)))))
+      (newline)
+      (redim_statement
+        (redim_declarator
+          name: (identifier)
+          (array_bounds
+            (array_bound
+              lower: (number_literal)
+              upper: (call_expression
+                function: (qualified_member_expression
+                  receiver: (call_expression
+                    function: (identifier)
+                    arguments: (argument_list
+                      (number_literal)))
+                  member: (identifier))
+                arguments: (argument_list
+                  (string_literal)))))
+          type: (as_type_clause
+            type: (type_expression))))
+      (newline))
+    end: (end_sub_statement))
+  (newline))
+
+==================
+the newline after the last statement of a Case body belongs to its block
+==================
+
+Sub Cases()
+    Select Case n
+        Case 1: a = 1
+        Case Else
+            a = 2
+    End Select
+End Sub
+
+---
+
+(source_file
+  (newline)
+  (sub_declaration
+    name: (identifier)
+    parameters: (parameter_list)
+    (newline)
+    body: (block
+      (select_statement
+        value: (identifier)
+        (newline)
+        (case_clause
+          (case_expression
+            (number_literal))
+          body: (block
+            (assignment_statement
+              left: (identifier)
+              right: (number_literal))
+            (newline)))
+        (case_clause
+          (newline)
+          body: (block
+            (assignment_statement
+              left: (identifier)
+              right: (number_literal))
+            (newline))))
+      (newline))
+    end: (end_sub_statement))
+  (newline))

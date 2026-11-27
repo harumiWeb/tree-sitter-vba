@@ -12,6 +12,20 @@ All notable changes to tree-sitter-vba will be documented in this file.
   match against the `#` of a file number whenever a second `#` followed on
   the line, as in `Close #i, #j`, `Seek #i, 1 '#1#` or
   `Get #b, , s: Close #b`, and swallowed the rest of the statement.
+- VB6: every statement in a block must end at a newline or a colon
+  (MS-VBAL 5.4.1). Without that rule a statement could end early and the
+  rest of the line start a new one, and the split parsed without an `ERROR`
+  node: `arr(1).Name = x` became the call `arr(1)` plus the assignment
+  `.Name = x` (the VB6 form of #64), `Set a = New Lib.Cls` became `New Lib`
+  plus `.Cls`, `Loop Until (p - 1) Mod 8 = 0` became the condition `(p - 1)`
+  plus a call to `Mod`, and `If c Then a Else b` became block-If fragments.
+  Only a label, `Else` and `ElseIf ... Then` may be followed by a statement
+  on the same line. Related VB6 changes: `Call t(i).Close` keeps `t(i)` as
+  the receiver, `ReDim a(i).b(0)` and `ReDim a(0 To t(0).C("x")) As Long`
+  parse their declarators instead of the base's opaque ReDim token,
+  `t.C("a") = f(x) Or y` is always an assignment, `Foo (x)` is always an
+  unparenthesized list with a parenthesized argument, and the colon after an
+  inline `GoTo` is a separator. The VBA parser is unchanged.
 
 ## [v0.14.5] - 2026-09-27
 
