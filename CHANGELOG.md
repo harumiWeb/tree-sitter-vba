@@ -31,6 +31,14 @@ All notable changes to tree-sitter-vba will be documented in this file.
   `If c Then Stop Else End 'note`. The End token needs the newline or colon
   right after the keyword, so these lines passed as a bogus `End If` or as a
   call to a procedure named `End`.
+- VB6: single-line `If` branches follow MS-VBAL 5.4.2.9. A branch may end
+  in colons (`If c Then x = 2:`, `If c Then GoSub calc: 'note`), the Then
+  branch may be empty before an Else (`If c Then Else x = 1`), and an Else
+  may be followed by a colon (`Else: x = 1`). A single-line If now runs to
+  the end of the line: it used to end after its second statement and leave
+  the rest to the enclosing block (`If c Then a: b: c` put `c` outside the
+  If), and a nested If takes the Else (`If a Then If b Then x: Else y`).
+  `Else` and `ElseIf` are reserved words in VB6.
 
 ## [v0.14.5] - 2026-09-27
 

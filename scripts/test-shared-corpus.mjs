@@ -105,6 +105,14 @@ const divergences = [
     pattern: /^[ \t]*If\b[^\r\n]*\bThen[ \t]+\S[^\r\n]*\bElseIf\b/im,
   },
   {
+    // `Do: If c Then x = 1: Loop` — a single-line If runs to the end of the line,
+    // so the Loop (or Next, End With) is part of its statement list and VB6 reports
+    // "Loop without Do". The base ends the If at the colon and closes the loop;
+    // VB6 lets the If take its trailing colons and reports the ERROR.
+    reason: "single-line If inside an inline loop swallows the loop terminator; VB6 rejects it, the base closes the loop",
+    pattern: /\bThen\b[^\r\n']*:[ \t]*(?:Loop|Next|Wend|End[ \t]+With)\b/i,
+  },
+  {
     // `Foo (x)` also reads as `Foo` with the argument list `(x)` and as the callee
     // `Foo(x)`. The base's tie-break gives the call_expression for this input but
     // the unparenthesized list for `Foo (a = b)`; VB6 always takes the

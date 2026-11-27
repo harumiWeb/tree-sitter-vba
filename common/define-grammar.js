@@ -60,8 +60,12 @@ module.exports = function defineGrammar(dialect) {
 
     // Keep the permissive identifier vocabulary globally, but reserve
     // declaration keywords where a variable declarator name is expected.
+    // VB6 reserves `Else` and `ElseIf`: a single-line If branch may end in colons
+    // (`If a Then If b Then x = 1: Else y = 2`), and where GLR still holds the
+    // reading that continues the colon run, a permissive identifier would let
+    // `Else y = 2` pass as a call to a procedure named Else.
     reserved: {
-      global: (_) => [],
+      global: (_) => (isVB6 ? [caseInsensitive("Else"), caseInsensitive("ElseIf")] : []),
       variable_declarator: ($) => [$._dim_keyword, $._redim_keyword],
     },
 
@@ -106,6 +110,9 @@ module.exports = function defineGrammar(dialect) {
       // spaced-first-argument alternative and the generic call; GLR keeps both and
       // the alternative's prec.dynamic 2 settles it.
       ...(isVB6 ? [[$._spaced_implicit_member_expression, $.implicit_member_expression]] : []),
+      // VB6 only. `If c Then a: b:` — a colon run after a statement either continues
+      // the sequence or ends the branch; the token after the run decides.
+      ...(isVB6 ? [[$.inline_statement_sequence]] : []),
       // VB6 only. `ReDim a(i).b(0)`: after `ReDim a` the `(` opens either the bounds
       // of `a` or the arguments of the receiver `a(i)`; the `.` after `)` decides.
       ...(isVB6 ? [[$.redim_declarator, $._callable_expression]] : []),
@@ -1066,35 +1073,72 @@ module.exports = function defineGrammar(dialect) {
           ),
         ),
 
+      // VB6 follows MS-VBAL 5.4.2.9, where each branch is `[":"] statement
+      // *(":" [statement])`: a branch may end in colons (`Then x = 2:`, `Then
+      // GoSub lbl: 'note`), the Then branch may be empty when an Else follows
+      // (`If c Then Else x = 1`), and so may the Else branch. The trailing
+      // colons stay anonymous children of the If, so the branch fields keep
+      // their shape.
       single_line_if_statement: ($) =>
         prec.right(
           seq(
             caseInsensitive("If"),
             field("condition", $._condition_expression),
             caseInsensitive("Then"),
-            optional(":"),
-            field("consequence", choice($.inline_statement_sequence, $._inline_statement)),
-            optional(
-              seq(
-                caseInsensitive("Else"),
-                isVB6
-                  ? optional(
-                      field(
-                        "alternative",
-                        choice($.inline_statement_sequence, $._inline_statement),
-                      ),
-                    )
-                  : field("alternative", choice($.inline_statement_sequence, $._inline_statement)),
-              ),
-            ),
+            ...(isVB6
+              ? [
+                  choice(
+                    seq(
+                      optional(":"),
+                      field("consequence", choice($.inline_statement_sequence, $._inline_statement)),
+                      repeat(":"),
+                      optional($._single_line_else_branch),
+                    ),
+                    $._single_line_else_branch,
+                  ),
+                ]
+              : [
+                  optional(":"),
+                  field("consequence", choice($.inline_statement_sequence, $._inline_statement)),
+                  optional(
+                    seq(
+                      caseInsensitive("Else"),
+                      field("alternative", choice($.inline_statement_sequence, $._inline_statement)),
+                    ),
+                  ),
+                ]),
           ),
         ),
 
+      ...(isVB6
+        ? {
+            _single_line_else_branch: ($) =>
+              prec.right(
+                seq(
+                  caseInsensitive("Else"),
+                  repeat(":"),
+                  optional(
+                    seq(
+                      field("alternative", choice($.inline_statement_sequence, $._inline_statement)),
+                      repeat(":"),
+                    ),
+                  ),
+                ),
+              ),
+          }
+        : {}),
+
+      // VB6: a run of colons between statements is one repeat1(":"), the same
+      // auxiliary rule as the trailing colons of a single-line If branch. Whether a
+      // run continues the sequence or ends the branch shows only after the run (a
+      // statement, or a newline / Else / comment), so VB6 leaves the choice to GLR
+      // (see conflicts) instead of an associativity: left ends `If c Then a: b: c`
+      // before `c`, right leaves `If c Then a: b:` without a statement to end on.
       inline_statement_sequence: ($) =>
-        prec.left(
+        (isVB6 ? (rule) => rule : prec.left)(
           seq(
             $._inline_statement,
-            repeat1(seq(":", ...(isVB6 ? [repeat(":")] : []), $._inline_statement)),
+            repeat1(seq(isVB6 ? repeat1(":") : ":", $._inline_statement)),
           ),
         ),
 
