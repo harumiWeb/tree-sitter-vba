@@ -46,7 +46,7 @@ This is a `v0.x` public release.
 
 The grammar is already usable for syntax-aware tooling such as highlighting,
 folding, tags, outline extraction, and initial symbol analysis. The current test
-suite covers 261 focused VBA corpus cases, 45 VB6 corpus cases, generated
+suite covers 262 focused VBA corpus cases, 61 VB6 corpus cases, generated
 `Select Case` stress coverage through 500 clauses, and 481 checked-in VBA
 example files without `ERROR` or `MISSING` recovery nodes. The `vb6` parser is
 additionally measured against 1,436 real VB6 source files from 71 public
@@ -64,11 +64,11 @@ its generated parser, and its corpus tests:
 common/define-grammar.js   the whole grammar: defineGrammar("vba" | "vb6")
 vba/grammar.js             module.exports = require("../common/define-grammar")("vba")
 vba/src/                   generated vba parser; node-types.json is tracked, parser.c is generated
-vba/test/corpus/           261 VBA corpus cases
+vba/test/corpus/           262 VBA corpus cases
 vb6/grammar.js             module.exports = require("../common/define-grammar")("vb6")
 vb6/src/scanner.c          a five-token external scanner (see Design principles)
 vb6/src/                   generated vb6 parser
-vb6/test/corpus/           45 VB6 corpus cases
+vb6/test/corpus/           61 VB6 corpus cases
 corpus/                    provenance of the VB6 acceptance corpus; the source files are fetched, not vendored
 examples/                  481 VBA example files
 ```
@@ -432,8 +432,8 @@ For the `vb6` parser:
   fail this way without transcoding.
 - `Debug.Assert (a >= b And c <= d) Or e = 0`, a call statement whose single
   unparenthesized argument is a parenthesized condition followed by `Or` and a
-  comparison, parses as `Debug.Assert(...) Or e` with an orphaned `= 0` and two
-  `MISSING` nodes. The same shape with plain identifiers inside the parentheses
+  comparison, parses as `Debug.Assert(...) Or e` with an orphaned `= 0` in an
+  `ERROR` node. The same shape with plain identifiers inside the parentheses
   parses correctly; the comparisons inside the parentheses tip a GLR fork. One
   corpus file, one line.
 - `.vbp` project files, `.dsr` designers, and `.pag` property pages are not
@@ -604,12 +604,17 @@ tests in the dialect the change affects. Do not weaken existing expectations
 just to make a grammar change pass. A shared change must leave the `vba` trees
 unchanged; `scripts/test-shared-corpus.mjs` then runs the VBA corpus under the
 `vb6` parser as well, so a `vb6` divergence shows up as a failure there and is
-either fixed or recorded in the script's skip list with its reason. The 23
+either fixed or recorded in the script's skip list with its reason. The 34
 skips today are the VBA7 constructs, the `.frx` offset node
 (`frm_blob_offset` in `vb6`, `number_literal` in `vba`), the pinned one-statement
 inline-loop shape, four cases where the `vba` parser emits an opaque
-`_ambiguous_call_statement` token that `vb6` parses with structure, and five
-error-recovery shapes on deliberately invalid input.
+`_ambiguous_call_statement` token that `vb6` parses with structure, five
+error-recovery shapes on deliberately invalid input, and eleven cases where the
+`vb6` rule that every statement ends at a newline or colon gives a different
+tree: six `Select Case` blocks whose last `Case` body owns its newline, the
+opaque ReDim token, the colon after an inline `GoTo`, a bare `Foo (x)`, an
+invalid single-line `If` with an `ElseIf` suffix, and an inline loop whose
+single-line `If` swallows the loop terminator.
 
 A clean parse is not a stable tree. A bare call whose callee has been split
 into its own `expression_statement` still has zero `ERROR` nodes, so neither
@@ -664,16 +669,16 @@ re-encoded, so the runner transcodes at read time per `corpus/ENCODINGS.json`
 the tree also means this repository redistributes nobody else's code; five of
 the 71 projects are copyleft and are marked as such in the manifest.
 
-Measured on 2026-09-25 with tree-sitter CLI 0.26.9:
+Measured on 2026-11-27 with tree-sitter CLI 0.26.9:
 
 | Check | Result |
 | --- | --- |
-| VB6 corpus, transcoded | 1,432 of 1,436 files parse with zero `ERROR` and zero `MISSING`. Three files carry syntax errors VB6 itself rejects and are listed with the defect in `corpus/EXCLUDED.json`; the runner reports them separately. One file keeps two `MISSING` nodes on the `Debug.Assert` shape described under Known limitations |
+| VB6 corpus, transcoded | 1,432 of 1,436 files parse with zero `ERROR` and zero `MISSING`. Three files carry syntax errors VB6 itself rejects and are listed with the defect in `corpus/EXCLUDED.json`; the runner reports them separately. One file keeps an `ERROR` on the `Debug.Assert` shape described under Known limitations |
 | VB6 corpus, raw bytes | nine further files fail on non-ASCII identifiers in legacy code pages |
-| VBA corpus under `vba` | 261 of 261 cases; 481 of 481 example files without `ERROR` or `MISSING` |
-| VB6 corpus cases under `vb6` | 45 of 45 |
-| VBA corpus under `vb6` | 238 of 238 cases run, 23 skipped by design as listed above |
-| Parse time | the largest corpus file, a 2.2 MB module, parses in about 410 ms (5.4 MB/s); a 500 KB `.frm` in 97 ms |
+| VBA corpus under `vba` | 262 of 262 cases; 481 of 481 example files without `ERROR` or `MISSING` |
+| VB6 corpus cases under `vb6` | 61 of 61 |
+| VBA corpus under `vb6` | 228 of 228 cases run, 34 skipped by design as listed above |
+| Parse time | the largest corpus file, a 2.2 MB module, parses in about 570 ms (3.9 MB/s); a 500 KB `.frm` in about 125 ms (`tree-sitter parse --time` on Windows 11 with MinGW gcc, where v0.14.5 takes about 990 ms and 225 ms) |
 
 ## Design principles
 
