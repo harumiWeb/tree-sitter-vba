@@ -47,6 +47,8 @@ All notable changes to tree-sitter-vba will be documented in this file.
   accepts (`Items(0 To n)` is a Variant array). The `type` field is absent
   then. A member named `End` still needs `As`, which tells it from
   `End Type`.
+- VB6: a comparison may be a `For` bound or step, as any expression may:
+  `For i = 1 To UBound(a) > 0`.
 
 ## [v0.14.5] - 2026-09-27
 

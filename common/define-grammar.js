@@ -1349,17 +1349,21 @@ module.exports = function defineGrammar(dialect) {
           ),
         ),
 
-      _for_header: ($) =>
-        seq(
+      // VB6: the bounds and the step are ordinary expressions, so a comparison is
+      // one too: `For i = 1 To UBound(a) > 0` runs to the Boolean -1 or 0.
+      _for_header: ($) => {
+        const bound = isVB6 ? choice($.comparison_expression, $._expression) : $._expression;
+        return seq(
           optional(field("start_line", $.line_number_prefix)),
           caseInsensitive("For"),
           field("variable", $._assignable_expression),
           "=",
-          field("start", $._expression),
+          field("start", bound),
           caseInsensitive("To"),
-          field("end", $._expression),
-          optional(seq(caseInsensitive("Step"), field("step", $._expression))),
-        ),
+          field("end", bound),
+          optional(seq(caseInsensitive("Step"), field("step", bound))),
+        );
+      },
 
       _for_each_header: ($) =>
         seq(

@@ -4501,6 +4501,10 @@
             "named": true
           },
           {
+            "type": "comparison_expression",
+            "named": true
+          },
+          {
             "type": "date_literal",
             "named": true
           },
@@ -4599,6 +4603,10 @@
             "named": true
           },
           {
+            "type": "comparison_expression",
+            "named": true
+          },
+          {
             "type": "date_literal",
             "named": true
           },
@@ -4684,6 +4692,10 @@
           },
           {
             "type": "call_expression",
+            "named": true
+          },
+          {
+            "type": "comparison_expression",
             "named": true
           },
           {

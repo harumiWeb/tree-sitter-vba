@@ -1,0 +1,82 @@
+==================
+comparisons as For bounds and step
+==================
+
+Sub Bounds()
+    For i = 1 To UBound(arr) > 0
+        If Not arr(i) Is Nothing Then Call arr(i).Close
+    Next i
+    For i = a = b To n Step k <> 0
+    Next
+    For i = 1 To 3: x = x + i: Next i
+End Sub
+
+---
+
+(source_file
+  (newline)
+  (sub_declaration
+    name: (identifier)
+    parameters: (parameter_list)
+    (newline)
+    body: (block
+      (for_statement
+        variable: (identifier)
+        start: (number_literal)
+        end: (comparison_expression
+          left: (call_expression
+            function: (identifier)
+            arguments: (argument_list
+              (identifier)))
+          operator: (comparison_operator)
+          right: (number_literal))
+        (newline)
+        body: (block
+          (single_line_if_statement
+            condition: (unary_expression
+              (comparison_expression
+                left: (call_expression
+                  function: (identifier)
+                  arguments: (argument_list
+                    (identifier)))
+                operator: (comparison_operator)
+                right: (nothing_literal)))
+            consequence: (call_statement
+              callee: (qualified_member_expression
+                receiver: (call_expression
+                  function: (identifier)
+                  arguments: (argument_list
+                    (identifier)))
+                member: (identifier))))
+          (newline))
+        next_variables: (next_variable_list
+          (identifier)))
+      (newline)
+      (for_statement
+        variable: (identifier)
+        start: (comparison_expression
+          left: (identifier)
+          operator: (comparison_operator)
+          right: (identifier))
+        end: (identifier)
+        step: (comparison_expression
+          left: (identifier)
+          operator: (comparison_operator)
+          right: (number_literal))
+        (newline))
+      (newline)
+      (for_statement
+        variable: (identifier)
+        start: (number_literal)
+        end: (number_literal)
+        body: (single_line_block
+          (assignment_statement
+            left: (identifier)
+            right: (binary_expression
+              (identifier)
+              (identifier))))
+        next_variables: (next_variable_list
+          (identifier)))
+      (newline))
+    end: (end_sub_statement))
+  (newline))
