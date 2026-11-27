@@ -88,6 +88,14 @@ statement-separator rule behind most of them.
   became `To x`, `r = a Modb` became `a Mod b`. The `Rem` comment kept
   tree-sitter from extracting those keywords; the external scanner now reads
   it, every keyword is extracted, and such a word is one identifier.
+- A parenthesized condition with `And` or `Or` as the first argument of a call
+  statement could not be followed by more: `Debug.Assert (a >= b And c <= d) Or e = 0`
+  left `= 0` in an `ERROR`, `Foo (a = b And c = d), e` failed at the comma, and
+  `Foo (a = b And c = d) Or e` became an expression statement
+  `Foo(...) Or e`. The generator had settled the choice between the argument
+  list of `Foo(...)` and the parenthesized argument at the `And`; it is now left
+  to GLR. Such a call without a continuation, `Foo (a = b And c = d)`, is an
+  unparenthesized list with a parenthesized argument, like `Foo (x)`.
 - A label on the line after a continued statement that ends in `End`
   (`x = 1: _` / `End` / `Retry:`) was read as a call to `Retry`: the End token
   took the newline, and the scanner still counted the line as continued. The

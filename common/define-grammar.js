@@ -42,6 +42,9 @@ module.exports = function defineGrammar(dialect) {
   // VB6 anchors `#If` / `#ElseIf` to a following blank; VBA keeps the base's token.
   const preprocessorKeyword = (word) =>
     isVB6 ? token(seq(caseInsensitive(word), /[ \t]/)) : caseInsensitive(word);
+  // The comparison on the left of And/Or in a logical_value_expression. VB6 reads
+  // it through a hidden unit rule; see _logical_comparison.
+  const logicalComparison = ($) => (isVB6 ? $._logical_comparison : $.comparison_expression);
 
   // The vba grammar retains the bang_identifier node and unsplit omitted-argument
   // lists. VB6-specific syntax remains behind isVB6 where its parse-table cost
@@ -147,6 +150,11 @@ module.exports = function defineGrammar(dialect) {
       // VB6 only. `ReDim a(i).b(0)`: after `ReDim a` the `(` opens either the bounds
       // of `a` or the arguments of the receiver `a(i)`; the `.` after `)` decides.
       ...(isVB6 ? [[$.redim_declarator, $._callable_expression]] : []),
+      // VB6 only. `Foo (a = b And c = d) Or e`: inside the parentheses the first
+      // comparison is the left operand of a logical value (argument list of
+      // `Foo(...)`) or of a condition (parenthesized first argument); see
+      // _logical_comparison.
+      ...(isVB6 ? [[$._logical_comparison, $._condition_expression]] : []),
       // VB6 only. `Foo a.b, c` / `Foo f(x), c`: the first argument can be read as the
       // implicit-member-first list or as an ordinary argument; the trees are the same
       // shape and prec.dynamic picks the former, which is the one that also covers
@@ -2324,21 +2332,27 @@ module.exports = function defineGrammar(dialect) {
                 : field("callee", $._callable_expression),
               // VB6: `Foo (x)` is a callee, an unparenthesized list and a
               // parenthesized argument, as in vba. It also reads as `Foo` with the
-              // argument list `(x)` and as the callee `Foo(x)`; negative dynamic
-              // precedence on those two keeps the tie from being settled by
-              // unrelated context. They differ (-2, -1) so that `Foo(1, 2)`, where
-              // only those two apply, is always the callee `Foo(1, 2)` as well.
+              // argument list `(x)`, as the callee `Foo(x)` and as an expression
+              // statement; negative dynamic precedence on those keeps the tie from
+              // being settled by unrelated context. The callee `Foo(x)` comes next
+              // (-100), so that `Foo(1, 2)`, where the parenthesized argument does not
+              // apply, is always that callee, then `Foo` with the argument list (-101),
+              // then the expression statement (-102). The gaps are wide because the
+              // readings differ inside the parentheses too: in `Foo (a = b And c = d)`
+              // the argument list holds a logical_value_expression, +1 for each
+              // And/Or, where the parenthesized argument holds a
+              // condition_binary_expression, which carries nothing.
               ...(isVB6
                 ? [
                     prec.dynamic(
-                      -2,
+                      -101,
                       seq(field("callee", $._callable_expression), field("arguments", $.argument_list)),
                     ),
                     seq(
                       field("callee", $._callable_expression),
                       field("arguments", $.unparenthesized_argument_list),
                     ),
-                    prec.dynamic(-1, field("callee", $.call_expression)),
+                    prec.dynamic(-100, field("callee", $.call_expression)),
                   ]
                 : [
                     seq(
@@ -2367,8 +2381,10 @@ module.exports = function defineGrammar(dialect) {
       // text split into a statement plus a trailing expression statement (`GetIndex` +
       // `Key, , x`, or `pointers` + `(0)` in VB6; `Foo` + `GetName("x"), True`
       // in VBA, where `GetName ("x"), True` is a conceivable but invalid call), the
-      // split loses. Unambiguous expression statements are unaffected.
-      expression_statement: ($) => prec.dynamic(-1, $._expression),
+      // split loses. Unambiguous expression statements are unaffected. VB6 has no
+      // expression statements and ranks it below every call reading of
+      // `Foo (...)`; see call_statement.
+      expression_statement: ($) => prec.dynamic(isVB6 ? -102 : -1, $._expression),
 
       ...(isVB6
         ? {
@@ -2601,12 +2617,12 @@ module.exports = function defineGrammar(dialect) {
             prec.left(
               5,
               seq(
-                choice($.comparison_expression, $._expression),
+                choice(logicalComparison($), $._expression),
                 caseInsensitive("And"),
                 $.comparison_expression,
               ),
             ),
-            prec.left(5, seq($.comparison_expression, caseInsensitive("And"), $._expression)),
+            prec.left(5, seq(logicalComparison($), caseInsensitive("And"), $._expression)),
             prec.left(
               5,
               seq(
@@ -2618,12 +2634,12 @@ module.exports = function defineGrammar(dialect) {
             prec.left(
               4,
               seq(
-                choice($.comparison_expression, $._expression),
+                choice(logicalComparison($), $._expression),
                 caseInsensitive("Or"),
                 $.comparison_expression,
               ),
             ),
-            prec.left(4, seq($.comparison_expression, caseInsensitive("Or"), $._expression)),
+            prec.left(4, seq(logicalComparison($), caseInsensitive("Or"), $._expression)),
             prec.left(
               4,
               seq(
@@ -2634,6 +2650,17 @@ module.exports = function defineGrammar(dialect) {
             ),
           ),
         ),
+
+      // VB6: `Foo (a = b And c = d) Or e = 0`. After `Foo (` the parser holds both
+      // the argument list of `Foo(...)` and a parenthesized first argument. On the
+      // `And` the first wants the comparison as the left operand of a
+      // logical_value_expression (a shift), the second as a _condition_expression of
+      // a condition_binary_expression (a reduce), and precedence settled that in the
+      // generator in favour of the shift, so the parenthesized reading died at the
+      // `)` and `Or e = 0` was left over. Reading the left operand through this unit
+      // rule makes both readings reductions, which the declared conflict hands to
+      // GLR; the token after the `)` decides.
+      ...(isVB6 ? { _logical_comparison: ($) => $.comparison_expression } : {}),
 
       condition_binary_expression: ($) =>
         choice(

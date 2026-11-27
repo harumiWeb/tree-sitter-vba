@@ -326,6 +326,111 @@ End Sub
   (newline))
 
 ==================
+a parenthesized condition as the first argument, with and without a continuation
+==================
+
+Sub ParenthesizedConditions()
+    Debug.Assert (a >= b And c <= d) Or e = 0
+    Foo (a = b And c = d), e
+    Foo (a = b Or c = d) And e
+    Foo (a = b And c = d)
+    x = Foo(a = b And c = d)
+End Sub
+
+---
+
+(source_file
+  (newline)
+  (sub_declaration
+    name: (identifier)
+    parameters: (parameter_list)
+    (newline)
+    body: (block
+      (call_statement
+        callee: (qualified_member_expression
+          receiver: (identifier)
+          member: (identifier))
+        arguments: (unparenthesized_argument_list
+          (logical_value_expression
+            (parenthesized_expression
+              (condition_binary_expression
+                (comparison_expression
+                  left: (identifier)
+                  operator: (comparison_operator)
+                  right: (identifier))
+                (comparison_expression
+                  left: (identifier)
+                  operator: (comparison_operator)
+                  right: (identifier))))
+            (comparison_expression
+              left: (identifier)
+              operator: (comparison_operator)
+              right: (number_literal)))))
+      (newline)
+      (call_statement
+        callee: (identifier)
+        arguments: (unparenthesized_argument_list
+          (parenthesized_expression
+            (condition_binary_expression
+              (comparison_expression
+                left: (identifier)
+                operator: (comparison_operator)
+                right: (identifier))
+              (comparison_expression
+                left: (identifier)
+                operator: (comparison_operator)
+                right: (identifier))))
+          (identifier)))
+      (newline)
+      (call_statement
+        callee: (identifier)
+        arguments: (unparenthesized_argument_list
+          (binary_expression
+            (parenthesized_expression
+              (condition_binary_expression
+                (comparison_expression
+                  left: (identifier)
+                  operator: (comparison_operator)
+                  right: (identifier))
+                (comparison_expression
+                  left: (identifier)
+                  operator: (comparison_operator)
+                  right: (identifier))))
+            (identifier))))
+      (newline)
+      (call_statement
+        callee: (identifier)
+        arguments: (unparenthesized_argument_list
+          (parenthesized_expression
+            (condition_binary_expression
+              (comparison_expression
+                left: (identifier)
+                operator: (comparison_operator)
+                right: (identifier))
+              (comparison_expression
+                left: (identifier)
+                operator: (comparison_operator)
+                right: (identifier))))))
+      (newline)
+      (assignment_statement
+        left: (identifier)
+        right: (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (logical_value_expression
+              (comparison_expression
+                left: (identifier)
+                operator: (comparison_operator)
+                right: (identifier))
+              (comparison_expression
+                left: (identifier)
+                operator: (comparison_operator)
+                right: (identifier))))))
+      (newline))
+    end: (end_sub_statement))
+  (newline))
+
+==================
 a blank line before End Select stays in the last Case body
 ==================
 

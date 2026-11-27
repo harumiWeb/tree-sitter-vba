@@ -46,7 +46,7 @@ This is a `v0.x` public release.
 
 The grammar is already usable for syntax-aware tooling such as highlighting,
 folding, tags, outline extraction, and initial symbol analysis. The current test
-suite covers 262 focused VBA corpus cases, 74 VB6 corpus cases, generated
+suite covers 262 focused VBA corpus cases, 75 VB6 corpus cases, generated
 `Select Case` stress coverage through 500 clauses, and 481 checked-in VBA
 example files without `ERROR` or `MISSING` recovery nodes. The `vb6` parser is
 additionally measured against 1,436 real VB6 source files from 71 public
@@ -68,7 +68,7 @@ vba/test/corpus/           262 VBA corpus cases
 vb6/grammar.js             module.exports = require("../common/define-grammar")("vb6")
 vb6/src/scanner.c          the external scanner (see Design principles)
 vb6/src/                   generated vb6 parser
-vb6/test/corpus/           74 VB6 corpus cases
+vb6/test/corpus/           75 VB6 corpus cases
 corpus/                    provenance of the VB6 acceptance corpus; the source files are fetched, not vendored
 examples/                  481 VBA example files
 ```
@@ -461,12 +461,6 @@ For the `vb6` parser:
   in a `Begin` line are errors until the file is transcoded. Comments and
   strings survive raw bytes; identifiers do not. Nine of the 1,436 corpus files
   fail this way without transcoding.
-- `Debug.Assert (a >= b And c <= d) Or e = 0`, a call statement whose single
-  unparenthesized argument is a parenthesized condition followed by `Or` and a
-  comparison, parses as `Debug.Assert(...) Or e` with an orphaned `= 0` in an
-  `ERROR` node. The same shape with plain identifiers inside the parentheses
-  parses correctly; the comparisons inside the parentheses tip a GLR fork. One
-  corpus file, one line.
 - `.vbp` project files, `.dsr` designers, and `.pag` property pages are not
   parsed; `.frx`/`.ctx` binaries are referenced, not read. VBA7 constructs are
   rejected, and `#If VBA7` blocks are left to the conditional-compilation rules.
@@ -704,10 +698,10 @@ Measured on 2026-11-27 with tree-sitter CLI 0.26.9:
 
 | Check | Result |
 | --- | --- |
-| VB6 corpus, transcoded | 1,432 of 1,436 files parse with zero `ERROR` and zero `MISSING`. Three files carry syntax errors VB6 itself rejects and are listed with the defect in `corpus/EXCLUDED.json`; the runner reports them separately. One file keeps an `ERROR` on the `Debug.Assert` shape described under Known limitations |
+| VB6 corpus, transcoded | 1,433 of 1,436 files parse with zero `ERROR` and zero `MISSING`. The other three carry syntax errors VB6 itself rejects and are listed with the defect in `corpus/EXCLUDED.json`; the runner reports them separately |
 | VB6 corpus, raw bytes | nine further files fail on non-ASCII identifiers in legacy code pages |
 | VBA corpus under `vba` | 262 of 262 cases; 481 of 481 example files without `ERROR` or `MISSING` |
-| VB6 corpus cases under `vb6` | 74 of 74 |
+| VB6 corpus cases under `vb6` | 75 of 75 |
 | VBA corpus under `vb6` | 229 of 229 cases run, 33 skipped by design as listed above |
 | Parse time | the largest corpus file, a 2.2 MB module, parses in about 320 ms (6.9 MB/s); a 500 KB `.frm` in about 75 ms (`tree-sitter parse --time` on Windows 11 with MinGW gcc, where v0.14.5 takes about 990 ms and 225 ms) |
 

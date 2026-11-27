@@ -89,8 +89,9 @@ The rules that the old block hid follow MS-VBAL as well:
 
 - The split class is gone: on the real-world project above, the remaining
   same-line pairs without a separator are all `ElseIf ... Then x` or a label at
-  the start of a line followed by a statement. The VB6 acceptance corpus
-  (1,436 files) stays at 1,432 files without `ERROR` or `MISSING`.
+  the start of a line followed by a statement. No file of the VB6 acceptance
+  corpus (1,436 files) gained an `ERROR` or `MISSING`; all but the three files
+  in `corpus/EXCLUDED.json`, which VB6 itself rejects, parse without either.
 - The `vb6` parse table shrank from 22,572 to about 4,400 states with the
   separator rule; the scanner tokens and the reserved-word sets brought it to
   about 7,100, and extracting every keyword to about 4,200. Parsing the
