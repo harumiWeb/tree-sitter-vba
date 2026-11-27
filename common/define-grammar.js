@@ -77,10 +77,19 @@ module.exports = function defineGrammar(dialect) {
     // VB6 reserves `Else` and `ElseIf`: a single-line If branch may end in colons
     // (`If a Then If b Then x = 1: Else y = 2`), and where GLR still holds the
     // reading that continues the colon run, a permissive identifier would let
-    // `Else y = 2` pass as a call to a procedure named Else.
+    // `Else y = 2` pass as a call to a procedure named Else. It also reserves the
+    // loop terminators `Loop`, `Next` and `Wend`, so that a terminator never
+    // passes as a call to a procedure of that name: in
+    // `For i = 1 To 2: For j = 1 To 2: v = j: Next j: v = i: Next i` the shared-Next
+    // reading otherwise closed the outer loop at `Next j` and called `Next i`.
+    // After a member operator any name is allowed (`node.Next`, the `member` set).
     reserved: {
-      global: (_) => (isVB6 ? [caseInsensitive("Else"), caseInsensitive("ElseIf")] : []),
+      global: (_) =>
+        isVB6
+          ? ["Else", "ElseIf", "Loop", "Next", "Wend"].map((word) => caseInsensitive(word))
+          : [],
       variable_declarator: ($) => [$._dim_keyword, $._redim_keyword],
+      ...(isVB6 ? { member: (_) => [] } : {}),
     },
 
     supertypes: ($) => [$.member_expression],
@@ -399,12 +408,13 @@ module.exports = function defineGrammar(dialect) {
       // by the following token.
       // VB6 also compiles a member without `As` (a Variant, or the Def* type), as in
       // `Items(0 To n)`; MS-VBAL requires the clause. A member named `End` keeps the
-      // required `As`, or it could not be told from `End Type`.
+      // required `As`, or it could not be told from `End Type`. Like a member after a
+      // dot, a VB6 Type member may be named by a reserved word (`Next As Long`).
       type_member: ($) =>
         isVB6
           ? choice(
               seq(
-                field("name", choice($.identifier, $.bang_identifier)),
+                field("name", choice(reserved("member", $.identifier), $.bang_identifier)),
                 optional(field("bounds", $.array_bounds)),
                 optional(field("type", $.as_type_clause)),
               ),
@@ -460,7 +470,10 @@ module.exports = function defineGrammar(dialect) {
         ),
 
       enum_member: ($) =>
-        seq(field("name", $.identifier), optional(seq("=", field("value", $._expression)))),
+        seq(
+          field("name", isVB6 ? reserved("member", $.identifier) : $.identifier),
+          optional(seq("=", field("value", $._expression))),
+        ),
 
       declare_sub_statement: ($) =>
         prec.right(
@@ -2788,7 +2801,13 @@ module.exports = function defineGrammar(dialect) {
       // associativity; see _member_bang_suffixed_identifier.
       _member_property: ($) =>
         choice(
-          prec(6, choice($.identifier, alias(caseInsensitive("Line"), $.identifier))),
+          prec(
+            6,
+            choice(
+              isVB6 ? reserved("member", $.identifier) : $.identifier,
+              alias(caseInsensitive("Line"), $.identifier),
+            ),
+          ),
           ...(isVB6 ? [alias($._member_bang_suffixed_identifier, $.bang_identifier)] : []),
         ),
 

@@ -1,0 +1,102 @@
+==================
+loop terminators are reserved except after a member operator and as Type members
+==================
+
+Private Type Chain
+    Next As Long
+    Loop As Integer
+End Type
+
+Sub Terminators()
+    For i = 1 To 2: For j = 1 To 2: v = j: Next j: v = i: Next i
+    For i = 1 To 2: For j = 1 To 2: v = j: Next j, i
+    Set n = tv.Nodes(1).Next
+    With n: x = .Next.Text: End With
+End Sub
+
+---
+
+(source_file
+  (newline)
+  (type_declaration
+    visibility: (visibility)
+    name: (identifier)
+    (newline)
+    (type_member
+      name: (identifier)
+      type: (as_type_clause
+        type: (type_expression)))
+    (newline)
+    (type_member
+      name: (identifier)
+      type: (as_type_clause
+        type: (type_expression)))
+    (newline))
+  (newline)
+  (newline)
+  (sub_declaration
+    name: (identifier)
+    parameters: (parameter_list)
+    (newline)
+    body: (block
+      (for_statement
+        variable: (identifier)
+        start: (number_literal)
+        end: (number_literal)
+        body: (single_line_block
+          (for_statement
+            variable: (identifier)
+            start: (number_literal)
+            end: (number_literal)
+            body: (single_line_block
+              (assignment_statement
+                left: (identifier)
+                right: (identifier)))
+            next_variables: (next_variable_list
+              (identifier)))
+          (assignment_statement
+            left: (identifier)
+            right: (identifier)))
+        next_variables: (next_variable_list
+          (identifier)))
+      (newline)
+      (for_statement
+        variable: (identifier)
+        start: (number_literal)
+        end: (number_literal)
+        body: (shared_next_for_body
+          (for_statement
+            variable: (identifier)
+            start: (number_literal)
+            end: (number_literal)
+            body: (single_line_block
+              (assignment_statement
+                left: (identifier)
+                right: (identifier)))
+            next_variables: (next_variable_list
+              (identifier)
+              (identifier)))))
+      (newline)
+      (set_statement
+        left: (identifier)
+        right: (qualified_member_expression
+          receiver: (call_expression
+            function: (qualified_member_expression
+              receiver: (identifier)
+              member: (identifier))
+            arguments: (argument_list
+              (number_literal)))
+          member: (identifier)))
+      (newline)
+      (with_statement
+        value: (identifier)
+        body: (single_line_block
+          (assignment_statement
+            left: (identifier)
+            right: (qualified_member_expression
+              receiver: (implicit_member_expression
+                member: (identifier))
+              member: (identifier)))))
+      (newline))
+    end: (end_sub_statement))
+  (newline))
