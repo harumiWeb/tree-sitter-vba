@@ -43,6 +43,10 @@ All notable changes to tree-sitter-vba will be documented in this file.
   draws from `CurrentX`/`CurrentY`: `pic.Line -(x2, y2), color`,
   `Line -(x, y)`, `Line -Step(dx, dy), , BF`. The `start` field is absent
   then.
+- VB6: a `Type` member may omit its `As` clause, as the VB6 compiler
+  accepts (`Items(0 To n)` is a Variant array). The `type` field is absent
+  then. A member named `End` still needs `As`, which tells it from
+  `End Type`.
 
 ## [v0.14.5] - 2026-09-27
 

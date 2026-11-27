@@ -383,19 +383,28 @@ module.exports = function defineGrammar(dialect) {
 
       // A Type member may be named `End` (`End As KeyState`); `End Type` is told apart
       // by the following token.
+      // VB6 also compiles a member without `As` (a Variant, or the Def* type), as in
+      // `Items(0 To n)`; MS-VBAL requires the clause. A member named `End` keeps the
+      // required `As`, or it could not be told from `End Type`.
       type_member: ($) =>
-        seq(
-          field(
-            "name",
-            choice(
-              $.identifier,
-              $.bang_identifier,
-              ...(isVB6 ? [alias(caseInsensitive("End"), $.identifier)] : []),
+        isVB6
+          ? choice(
+              seq(
+                field("name", choice($.identifier, $.bang_identifier)),
+                optional(field("bounds", $.array_bounds)),
+                optional(field("type", $.as_type_clause)),
+              ),
+              seq(
+                field("name", alias(caseInsensitive("End"), $.identifier)),
+                optional(field("bounds", $.array_bounds)),
+                field("type", $.as_type_clause),
+              ),
+            )
+          : seq(
+              field("name", choice($.identifier, $.bang_identifier)),
+              optional(field("bounds", $.array_bounds)),
+              field("type", $.as_type_clause),
             ),
-          ),
-          optional(field("bounds", $.array_bounds)),
-          field("type", $.as_type_clause),
-        ),
 
       type_preprocessor_if: ($) =>
         seq(

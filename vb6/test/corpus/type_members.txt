@@ -1,0 +1,47 @@
+==================
+type members without an As clause
+==================
+
+Private Type ItemState
+    Items(0 To MAX_ITEMS)
+    Flags
+    Total!
+    End As Long
+    Name As String * 20
+End Type
+
+---
+
+(source_file
+  (newline)
+  (type_declaration
+    visibility: (visibility)
+    name: (identifier)
+    (newline)
+    (type_member
+      name: (identifier)
+      bounds: (array_bounds
+        (array_bound
+          lower: (number_literal)
+          upper: (identifier))))
+    (newline)
+    (type_member
+      name: (identifier))
+    (newline)
+    (type_member
+      name: (bang_identifier
+        (identifier)))
+    (newline)
+    (type_member
+      name: (identifier)
+      type: (as_type_clause
+        type: (type_expression)))
+    (newline)
+    (type_member
+      name: (identifier)
+      type: (as_type_clause
+        type: (type_expression)
+        (fixed_string_length
+          length: (number_literal))))
+    (newline))
+  (newline))
