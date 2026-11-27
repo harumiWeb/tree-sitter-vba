@@ -2320,12 +2320,14 @@ module.exports = function defineGrammar(dialect) {
                 : field("callee", $._callable_expression),
               // VB6: `Foo (x)` is a callee, an unparenthesized list and a
               // parenthesized argument, as in vba. It also reads as `Foo` with the
-              // argument list `(x)` and as the callee `Foo(x)`; prec.dynamic -1 on
-              // those two keeps the tie from being settled by unrelated context.
+              // argument list `(x)` and as the callee `Foo(x)`; negative dynamic
+              // precedence on those two keeps the tie from being settled by
+              // unrelated context. They differ (-2, -1) so that `Foo(1, 2)`, where
+              // only those two apply, is always the callee `Foo(1, 2)` as well.
               ...(isVB6
                 ? [
                     prec.dynamic(
-                      -1,
+                      -2,
                       seq(field("callee", $._callable_expression), field("arguments", $.argument_list)),
                     ),
                     seq(

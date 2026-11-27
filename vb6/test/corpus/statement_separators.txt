@@ -259,3 +259,117 @@ End Sub
       (newline))
     end: (end_sub_statement))
   (newline))
+
+==================
+call forms next to the bare parenthesized call
+==================
+
+Sub CallForms()
+    Call Foo(x)
+    Call obj.M(1)
+    Foo (x)
+    Foo (x), y
+    Foo(1, 2)
+    obj.M (1)
+End Sub
+
+---
+
+(source_file
+  (newline)
+  (sub_declaration
+    name: (identifier)
+    parameters: (parameter_list)
+    (newline)
+    body: (block
+      (call_statement
+        callee: (identifier)
+        arguments: (argument_list
+          (identifier)))
+      (newline)
+      (call_statement
+        callee: (qualified_member_expression
+          receiver: (identifier)
+          member: (identifier))
+        arguments: (argument_list
+          (number_literal)))
+      (newline)
+      (call_statement
+        callee: (identifier)
+        arguments: (unparenthesized_argument_list
+          (parenthesized_expression
+            (identifier))))
+      (newline)
+      (call_statement
+        callee: (identifier)
+        arguments: (unparenthesized_argument_list
+          (parenthesized_expression
+            (identifier))
+          (identifier)))
+      (newline)
+      (call_statement
+        callee: (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (number_literal)
+            (number_literal))))
+      (newline)
+      (call_statement
+        callee: (qualified_member_expression
+          receiver: (identifier)
+          member: (identifier))
+        arguments: (unparenthesized_argument_list
+          (parenthesized_expression
+            (number_literal))))
+      (newline))
+    end: (end_sub_statement))
+  (newline))
+
+==================
+a blank line before End Select stays in the last Case body
+==================
+
+Sub BlankBeforeEndSelect()
+    Select Case n
+        Case 1
+            a = 1
+        Case 2
+            a = 2
+
+    End Select
+End Sub
+
+---
+
+(source_file
+  (newline)
+  (sub_declaration
+    name: (identifier)
+    parameters: (parameter_list)
+    (newline)
+    body: (block
+      (select_statement
+        value: (identifier)
+        (newline)
+        (case_clause
+          (case_expression
+            (number_literal))
+          (newline)
+          body: (block
+            (assignment_statement
+              left: (identifier)
+              right: (number_literal))
+            (newline)))
+        (case_clause
+          (case_expression
+            (number_literal))
+          (newline)
+          body: (block
+            (assignment_statement
+              left: (identifier)
+              right: (number_literal))
+            (newline)))
+        (newline))
+      (newline))
+    end: (end_sub_statement))
+  (newline))
