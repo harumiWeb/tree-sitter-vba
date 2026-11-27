@@ -2915,6 +2915,10 @@ function lineNumber($) {
 //   time-value   = (hour ampm) / (hour time-separator minute [time-separator second] [ampm])
 //   time-separator = *WSC (":" / ".") *WSC,  ampm = *WSC ("am" / "pm" / "a" / "p")
 // Month names are the English names and their three-letter abbreviations.
+// One narrowing: a date of numbers only must use `/` or `-`. With a blank or a
+// comma, a file number followed by a Double literal is a date: `Print #1, 5#`
+// would read `#1, 5#`. The IDE writes dates as `#m/d/yyyy#` anyway; a comma or
+// blank still separates the parts when a month name is one of them.
 function vb6DateLiteral() {
   const ws = "[ \\t]";
   const digits = "\\d+";
@@ -2939,8 +2943,11 @@ function vb6DateLiteral() {
     })
     .join("|");
   const part = `(?:${digits}|${month})`;
+  const numericSeparator = `${ws}*[/\\-]${ws}*`;
   const dateSeparator = `(?:${ws}*[/,\\-]${ws}*|${ws}+)`;
-  const date = `${part}${dateSeparator}${part}(?:${dateSeparator}${part})?`;
+  const numericDate = `${digits}${numericSeparator}${digits}(?:${numericSeparator}${digits})?`;
+  const namedDate = `(?:(?:${month})${dateSeparator}${digits}|${digits}${dateSeparator}(?:${month}))(?:${dateSeparator}${part})?`;
+  const date = `(?:${numericDate}|${namedDate})`;
   const timeSeparator = `${ws}*[:.]${ws}*`;
   const ampm = `${ws}*[AaPp][Mm]?`;
   const time = `(?:${digits}${ampm}|${digits}${timeSeparator}${digits}(?:${timeSeparator}${digits})?(?:${ampm})?)`;

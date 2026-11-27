@@ -150,3 +150,40 @@ End Sub
       (newline))
     end: (end_sub_statement))
   (newline))
+
+==================
+a file number followed by a Double literal is not a date
+==================
+
+Sub FileNumbersBeforeDoubles()
+    Print #1, 5#
+    Print #1, 1, 2#
+End Sub
+
+---
+
+(source_file
+  (newline)
+  (sub_declaration
+    name: (identifier)
+    parameters: (parameter_list)
+    (newline)
+    body: (block
+      (print_statement
+        number: (file_number
+          (file_number_literal
+            number: (number_literal)))
+        output: (output_list
+          value: (number_literal)))
+      (newline)
+      (print_statement
+        number: (file_number
+          (file_number_literal
+            number: (number_literal)))
+        output: (output_list
+          value: (number_literal)
+          position: (char_position)
+          value: (number_literal)))
+      (newline))
+    end: (end_sub_statement))
+  (newline))
