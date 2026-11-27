@@ -46,7 +46,7 @@ This is a `v0.x` public release.
 
 The grammar is already usable for syntax-aware tooling such as highlighting,
 folding, tags, outline extraction, and initial symbol analysis. The current test
-suite covers 262 focused VBA corpus cases, 61 VB6 corpus cases, generated
+suite covers 262 focused VBA corpus cases, 66 VB6 corpus cases, generated
 `Select Case` stress coverage through 500 clauses, and 481 checked-in VBA
 example files without `ERROR` or `MISSING` recovery nodes. The `vb6` parser is
 additionally measured against 1,436 real VB6 source files from 71 public
@@ -66,9 +66,9 @@ vba/grammar.js             module.exports = require("../common/define-grammar")(
 vba/src/                   generated vba parser; node-types.json is tracked, parser.c is generated
 vba/test/corpus/           262 VBA corpus cases
 vb6/grammar.js             module.exports = require("../common/define-grammar")("vb6")
-vb6/src/scanner.c          a five-token external scanner (see Design principles)
+vb6/src/scanner.c          the external scanner (see Design principles)
 vb6/src/                   generated vb6 parser
-vb6/test/corpus/           61 VB6 corpus cases
+vb6/test/corpus/           66 VB6 corpus cases
 corpus/                    provenance of the VB6 acceptance corpus; the source files are fetched, not vendored
 examples/                  481 VBA example files
 ```
@@ -313,6 +313,29 @@ and adds:
 - an indexed or property target on the left of `=` is an assignment; the base
   lets `arr(i) = x` fall to a call of `arr` with the comparison `(i) = x` as
   its argument when tree shape happens to prefer it
+- statement boundaries as MS-VBAL 5.4.1 defines them (see
+  [ADR 0006](docs/adr/0006-vb6-statements-require-separators.md)): every
+  statement in a block ends at a newline or a colon, so a statement can no longer end early and
+  leave the rest of its line to a new one (`arr(1).Name = x` read as the call
+  `arr(1)` plus `.Name = x`); only a label, `Else` and `ElseIf ... Then` may be
+  followed by a statement on the same line
+- single-line `If` branches as MS-VBAL 5.4.2.9 defines them: a branch may end
+  in colons (`If c Then x = 2:`), the Then branch may be empty before `Else`,
+  `Else` may be followed by a colon, a line number may precede the `If`, and the
+  `If` runs to the end of the line
+- a named label only at the start of a line (MS-VBAL 5.4.1.1): elsewhere
+  `name:` is a call followed by a separator (`Case Else: Beep2: Exit Sub`);
+  a line continued with ` _` does not start a new line
+- `End` followed by a comment or by `Else`, `Line` without a start point
+  (`pic.Line -(x2, y2)`), a `Type` member without `As`, a comparison as a `For`
+  bound or step, and `ReDim` targets with an indexed receiver
+  (`ReDim a(i).b(0)`)
+- date literals restricted to the MS-VBAL date and time forms, with numbers-only
+  dates separated by `/` or `-`, so that a file number is never read as part
+  of a date (`Close #i, #j`, `Print #1, 5#`)
+- `Else`, `ElseIf`, `Loop`, `Next` and `Wend` are reserved words, except as a
+  member name after `.` or `!` (`node.Next`) and as the name of a `Type` or
+  `Enum` member
 
 The VB6-only rules are gated by `isVB6` in the core and add these node types:
 `frm_object_reference`, `frm_shortcut_value`, `frm_locale_number`,
@@ -373,7 +396,9 @@ Member access and calls expose stable fields for analysis tools:
   `;` and `,` output-position controls use the `position` field containing a
   `char_position` node. A position may follow the final output expression.
 - in the `vb6` parser, `line_statement` and `scale_statement` use `start` and
-  `end` (each a `coordinate_pair` with `x` and `y`), `pset_statement` uses
+  `end` (each a `coordinate_pair` with `x` and `y`); `start` is absent when
+  `Line` omits its start point (`Line -(x, y)`), as it is in a
+  `line_range_argument_list` (`pic.Line -(x, y)`). `pset_statement` uses
   `point`, `circle_statement` uses `center` and `radius`, the qualified forms
   expose the receiver through `method`, and trailing graphics arguments use
   `argument`.
@@ -397,6 +422,12 @@ Member access and calls expose stable fields for analysis tools:
 - In the `vb6` parser, `single_line_block` owns the colon after each of its
   statements, so an inline loop may hold several statements before its `Next`,
   `Loop`, or `End With`. The `vba` parser keeps its current shape.
+- In the `vb6` parser, a block owns the newline or colon after each of its
+  statements, including the newline after the last statement of the last
+  `Case` body, and a single-line `If` keeps the colons that end a branch as
+  anonymous children. Its `consequence` is absent when the Then branch is empty
+  (`If c Then Else x = 1`), and `start_line` holds a leading line number
+  (`135 If c Then Exit Sub`), as on the block `If`.
 
 ## Known limitations
 
@@ -436,6 +467,15 @@ For the `vb6` parser:
   `ERROR` node. The same shape with plain identifiers inside the parentheses
   parses correctly; the comparisons inside the parentheses tip a GLR fork. One
   corpus file, one line.
+- A keyword directly followed by letters, where no identifier may follow, is
+  split into the keyword and an identifier: `If c Then x = 1 Elsey = 2` parses
+  as an `Else` branch `y = 2`, `For i = 1 Tox` as `To x`, and
+  `If c Then x = 1 ElseIf d Then y = 2` as `Else If`. Tree-sitter lexes these
+  keywords without a word boundary in states where no identifier is valid.
+  Only invalid code is affected; VB6 rejects all three.
+- A named label on the line after a continued statement that ends in `End`
+  (`If c Then _` / `End` / `Retry:`) is read as a call: the End token takes the
+  newline, so the scanner still sees the continuation as the last line end.
 - `.vbp` project files, `.dsr` designers, and `.pag` property pages are not
   parsed; `.frx`/`.ctx` binaries are referenced, not read. VBA7 constructs are
   rejected, and `#If VBA7` blocks are left to the conditional-compilation rules.
@@ -604,15 +644,15 @@ tests in the dialect the change affects. Do not weaken existing expectations
 just to make a grammar change pass. A shared change must leave the `vba` trees
 unchanged; `scripts/test-shared-corpus.mjs` then runs the VBA corpus under the
 `vb6` parser as well, so a `vb6` divergence shows up as a failure there and is
-either fixed or recorded in the script's skip list with its reason. The 34
+either fixed or recorded in the script's skip list with its reason. The 33
 skips today are the VBA7 constructs, the `.frx` offset node
-(`frm_blob_offset` in `vb6`, `number_literal` in `vba`), the pinned one-statement
-inline-loop shape, four cases where the `vba` parser emits an opaque
+(`frm_blob_offset` in `vb6`, `number_literal` in `vba`), the nested inline-loop
+shape in which the base calls a procedure named `Next`, four cases where the `vba` parser emits an opaque
 `_ambiguous_call_statement` token that `vb6` parses with structure, five
 error-recovery shapes on deliberately invalid input, and eleven cases where the
 `vb6` rule that every statement ends at a newline or colon gives a different
 tree: six `Select Case` blocks whose last `Case` body owns its newline, the
-opaque ReDim token, the colon after an inline `GoTo`, a bare `Foo (x)`, an
+opaque ReDim token, the colon after `GoTo L` at a line end, a bare `Foo (x)`, an
 invalid single-line `If` with an `ElseIf` suffix, and an inline loop whose
 single-line `If` swallows the loop terminator.
 
@@ -676,9 +716,9 @@ Measured on 2026-11-27 with tree-sitter CLI 0.26.9:
 | VB6 corpus, transcoded | 1,432 of 1,436 files parse with zero `ERROR` and zero `MISSING`. Three files carry syntax errors VB6 itself rejects and are listed with the defect in `corpus/EXCLUDED.json`; the runner reports them separately. One file keeps an `ERROR` on the `Debug.Assert` shape described under Known limitations |
 | VB6 corpus, raw bytes | nine further files fail on non-ASCII identifiers in legacy code pages |
 | VBA corpus under `vba` | 262 of 262 cases; 481 of 481 example files without `ERROR` or `MISSING` |
-| VB6 corpus cases under `vb6` | 61 of 61 |
-| VBA corpus under `vb6` | 228 of 228 cases run, 34 skipped by design as listed above |
-| Parse time | the largest corpus file, a 2.2 MB module, parses in about 570 ms (3.9 MB/s); a 500 KB `.frm` in about 125 ms (`tree-sitter parse --time` on Windows 11 with MinGW gcc, where v0.14.5 takes about 990 ms and 225 ms) |
+| VB6 corpus cases under `vb6` | 66 of 66 |
+| VBA corpus under `vb6` | 229 of 229 cases run, 33 skipped by design as listed above |
+| Parse time | the largest corpus file, a 2.2 MB module, parses in about 640 ms (3.5 MB/s); a 500 KB `.frm` in about 130 ms (`tree-sitter parse --time` on Windows 11 with MinGW gcc, where v0.14.5 takes about 990 ms and 225 ms) |
 
 ## Design principles
 
@@ -716,8 +756,14 @@ Its fifth token, `_label_start`, is zero-width and marks a named line label.
 MS-VBAL allows a label only at the start of a line; elsewhere `Beep2:` is a call
 to `Beep2` followed by a statement separator, as in `Case Else: Beep2: Exit Sub`.
 The scanner emits the token only when the line starts with `name:` (not
-`name:=`) and `name` is not a statement keyword (`Else:`, `Loop:`, `End:` stay
-statements). It carries no state. The `vba` parser has no scanner.
+`name:=`), the line is not the continuation of the one before, and `name` is
+not a statement keyword (`Else:`, `Loop:`, `End:` stay statements).
+
+To know whether a line was continued, the scanner also produces `newline` and
+`line_continuation` (the grammar keeps their rules as the internal fallback)
+and remembers which of the two ended the last line; that one byte is its
+state. The same byte makes a dot at the start of a continued line immediate.
+The `vba` parser has no scanner.
 
 ## Versioning
 

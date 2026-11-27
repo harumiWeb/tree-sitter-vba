@@ -4,58 +4,84 @@ All notable changes to tree-sitter-vba will be documented in this file.
 
 ## Unreleased
 
+All entries concern the `vb6` parser; the `vba` parser is unchanged. See
+[ADR 0006](docs/adr/0006-vb6-statements-require-separators.md) for the
+statement-separator rule behind most of them.
+
+### Added
+
+- The `Line` graphics method accepts a missing start point, which draws from
+  `CurrentX`/`CurrentY`: `pic.Line -(x2, y2), color`, `Line -(x, y)`,
+  `Line -Step(dx, dy), , BF`.
+- A `Type` member may omit its `As` clause, as the VB6 compiler accepts
+  (`Items(0 To n)` is a Variant array). A member named `End` still needs `As`,
+  which tells it from `End Type`.
+- A comparison may be a `For` bound or step, as any expression may:
+  `For i = 1 To UBound(a) > 0`.
+- Single-line `If` branches follow MS-VBAL 5.4.2.9: a branch may end in colons
+  (`If c Then x = 2:`, `If c Then GoSub calc: 'note`), the Then branch may be
+  empty before an Else (`If c Then Else x = 1`), an Else may be followed by a
+  colon (`Else: x = 1`), and a line number may precede the If
+  (`135 If c Then Exit Sub`).
+- `End` followed by a comment or by `Else` is an end statement:
+  `End  'leave the program`, `If c Then Stop Else End 'note`.
+
+### Changed
+
+- Every statement in a block must end at a newline or a colon (MS-VBAL 5.4.1);
+  only a label, `Else` and `ElseIf ... Then` may be followed by a statement on
+  the same line. Trees change where the old rule left a choice: the newline
+  after the last statement of the last `Case` body belongs to that body's
+  block, the colon and newline after `GoTo L:` at a line end are separators
+  instead of children of `goto_statement`, and `Foo (x)` is always an
+  `unparenthesized_argument_list` with a `parenthesized_expression`.
+- A single-line `If` runs to the end of the line, and the colons that end a
+  branch are anonymous children of the `single_line_if_statement`. Its
+  `consequence` field is absent when the Then branch is empty, and it has an
+  optional `start_line` field for a leading line number.
+- A named line label exists only at the start of a line (MS-VBAL 5.4.1.1).
+  Elsewhere `name:` is a call followed by a separator: `Case Else: Beep2: Exit Sub`
+  and `a = 1: DoIt: b = 2` call `Beep2` and `DoIt`. A line continued with ` _`
+  does not start a new line. The external scanner marks a line-start label
+  with a new zero-width token and now also produces `newline` and
+  `line_continuation`, so a `line_continuation` node also appears before a
+  continued member chain (`x("y") _` / `.Add(1)`), as it does everywhere else.
+- `Else`, `ElseIf`, `Loop`, `Next` and `Wend` are reserved words, except as a
+  member name after `.` or `!` (`node.Next`) and as a `Type` or `Enum` member
+  name (`Next As Long`).
+- `end_statement` is no longer a leaf token in `node-types.json`: besides the
+  `End` token that carries its newline, a bare `End` keyword aliased to
+  `end_statement` stands in single-line `If` branches, inline loops and before
+  a comment. In an inline position (`If c Then End`) the newline is no longer
+  part of the `end_statement`.
+- The `start` field of a Line `line_range_argument_list` and of
+  `line_statement`, and the `type` field of a `type_member`, are optional.
+- Date literals have the MS-VBAL 3.3.3 date or time shape; a date of numbers
+  only must use `/` or `-` between its parts (the IDE writes `#m/d/yyyy#`).
+
 ### Fixed
 
-- VB6: a date literal must have the MS-VBAL 3.3.3 date or time shape
-  (numbers and English month names joined by date and time separators)
-  instead of being anything between two `#`. The loose token won the longest
-  match against the `#` of a file number whenever a second `#` followed on
-  the line, as in `Close #i, #j`, `Seek #i, 1 '#1#` or
-  `Get #b, , s: Close #b`, and swallowed the rest of the statement.
-- VB6: every statement in a block must end at a newline or a colon
-  (MS-VBAL 5.4.1). Without that rule a statement could end early and the
-  rest of the line start a new one, and the split parsed without an `ERROR`
-  node: `arr(1).Name = x` became the call `arr(1)` plus the assignment
-  `.Name = x` (the VB6 form of #64), `Set a = New Lib.Cls` became `New Lib`
-  plus `.Cls`, `Loop Until (p - 1) Mod 8 = 0` became the condition `(p - 1)`
-  plus a call to `Mod`, and `If c Then a Else b` became block-If fragments.
-  Only a label, `Else` and `ElseIf ... Then` may be followed by a statement
-  on the same line. Related VB6 changes: `Call t(i).Close` keeps `t(i)` as
-  the receiver, `ReDim a(i).b(0)` and `ReDim a(0 To t(0).C("x")) As Long`
-  parse their declarators instead of the base's opaque ReDim token,
-  `t.C("a") = f(x) Or y` is always an assignment, `Foo (x)` is always an
-  unparenthesized list with a parenthesized argument, and the colon after an
-  inline `GoTo` is a separator. The VBA parser is unchanged.
-- VB6: `End` followed by a comment or by `Else` is an end statement:
-  `End  'leave the program`, `If c Then End 'note`,
-  `If c Then Stop Else End 'note`. The End token needs the newline or colon
-  right after the keyword, so these lines passed as a bogus `End If` or as a
+- Date literals swallowed file numbers: the loose token (anything between two
+  `#`) won the longest match against the `#` of a file number whenever a
+  second `#` followed on the line, as in `Close #i, #j`, `Seek #i, 1 '#1#`,
+  `Get #b, , s: Close #b` or `Print #1, 5#`.
+- A statement could end early and the rest of its line start a new one, and
+  the split parsed without an `ERROR` node: `arr(1).Name = x` became the call
+  `arr(1)` plus the assignment `.Name = x` (the VB6 form of #64),
+  `Set a = New Lib.Cls` became `New Lib` plus `.Cls`,
+  `Loop Until (p - 1) Mod 8 = 0` became the condition `(p - 1)` plus a call to
+  `Mod`, and `If c Then a Else b` became block-If fragments.
+- A single-line If with three or more statements ended after the second and
+  left the rest to the enclosing block (`If c Then a: b: c` put `c` outside the
+  If); a nested If now takes the Else (`If a Then If b Then x: Else y`).
+- `Call t(i).Close` keeps `t(i)` as the receiver; `ReDim a(i).b(0)` and
+  `ReDim a(0 To t(0).Item("x")) As Long` parse their declarators instead of the
+  base's opaque ReDim token, which ran to the last `)` and left `As Long`
+  behind as a call; `t.Item("a") = f(x) Or y` is always an assignment.
+- `End 'comment` passed as a bogus `End If`, and `If c Then End 'note` as a
   call to a procedure named `End`.
-- VB6: single-line `If` branches follow MS-VBAL 5.4.2.9. A branch may end
-  in colons (`If c Then x = 2:`, `If c Then GoSub calc: 'note`), the Then
-  branch may be empty before an Else (`If c Then Else x = 1`), and an Else
-  may be followed by a colon (`Else: x = 1`). A single-line If now runs to
-  the end of the line: it used to end after its second statement and leave
-  the rest to the enclosing block (`If c Then a: b: c` put `c` outside the
-  If), and a nested If takes the Else (`If a Then If b Then x: Else y`).
-  `Else` and `ElseIf` are reserved words in VB6. A line number may precede a
-  single-line If (`135 If c Then Exit Sub`), which used to pass as block-If
-  fragments, and `If c Then End` leaves the line's newline to the block.
-- VB6: the `Line` graphics method accepts a missing start point, which
-  draws from `CurrentX`/`CurrentY`: `pic.Line -(x2, y2), color`,
-  `Line -(x, y)`, `Line -Step(dx, dy), , BF`. The `start` field is absent
-  then.
-- VB6: a `Type` member may omit its `As` clause, as the VB6 compiler
-  accepts (`Items(0 To n)` is a Variant array). The `type` field is absent
-  then. A member named `End` still needs `As`, which tells it from
-  `End Type`.
-- VB6: a comparison may be a `For` bound or step, as any expression may:
-  `For i = 1 To UBound(a) > 0`.
-- VB6: a named line label exists only at the start of a line (MS-VBAL
-  5.4.1.1). Elsewhere `name:` is a call followed by a separator:
-  `Case Else: Beep2: Exit Sub` and `a = 1: DoIt: b = 2` call `Beep2` and
-  `DoIt` instead of defining labels. The external scanner marks a line-start
-  label with a new zero-width token.
+- `For i = 1 To 2: For j = 1 To 2: v = j: Next j: v = i: Next i` closed the
+  outer loop at `Next j` and called a procedure named `Next`.
 
 ## [v0.14.5] - 2026-09-27
 

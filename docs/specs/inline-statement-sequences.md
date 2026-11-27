@@ -27,6 +27,31 @@ branches.
 - A single-line `If` emits `inline_statement_sequence` for each branch that
   contains two or more colon-separated statements.
 
+## VB6 colon runs and branch ends
+
+The `vb6` parser follows MS-VBAL 5.4.2.9 for single-line `If` branches, where
+each branch is `[":"] statement *(":" [statement])`:
+
+- A run of colons between statements is one `repeat1(":")`; `If c Then a:: b`
+  is a two-statement sequence.
+- A branch may end in colons (`If c Then x = 2:`, `If c Then GoSub L: 'note`).
+  The trailing colons are anonymous children of the `single_line_if_statement`,
+  so `consequence` and `alternative` keep their shape.
+- Whether a colon run continues the sequence or ends the branch shows only
+  after the run, so `inline_statement_sequence` has no associativity in VB6 and
+  a declared conflict leaves the choice to GLR. Since a VB6 block requires a
+  separator after every statement (ADR 0006), the reading that ends the branch
+  early dies at the next statement: the `If` runs to the end of the line.
+- The Then branch may be empty before `Else` (`If c Then Else x = 1`); the
+  `consequence` field is absent then. `Else` may be followed by a colon.
+- `Else` binds to the innermost `If`: `If a Then If b Then x: Else y` gives the
+  inner `If` the alternative.
+- A single-line `If` inside an inline loop takes the loop's terminator with the
+  rest of the line (`For i = 1 To 2: If c Then x: Next`); VB6 rejects that
+  ("Next without For"), and so does the parser.
+
+The `vba` parser keeps the base shape.
+
 ## Exclusions
 
 Block `If`, `Select Case`, conditional-compilation directives, labels, and line
