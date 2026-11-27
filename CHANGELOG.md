@@ -88,6 +88,10 @@ statement-separator rule behind most of them.
   became `To x`, `r = a Modb` became `a Mod b`. The `Rem` comment kept
   tree-sitter from extracting those keywords; the external scanner now reads
   it, every keyword is extracted, and such a word is one identifier.
+- A label on the line after a continued statement that ends in `End`
+  (`x = 1: _` / `End` / `Retry:`) was read as a call to `Retry`: the End token
+  took the newline, and the scanner still counted the line as continued. The
+  scanner now produces that token too.
 
 ## [v0.14.5] - 2026-09-27
 

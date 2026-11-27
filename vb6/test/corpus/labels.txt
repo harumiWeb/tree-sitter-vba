@@ -155,3 +155,51 @@ End Sub
       (newline))
     end: (end_sub_statement))
   (newline))
+
+==================
+a label on the line after a continued End starts a new line
+==================
+
+Sub AfterEnd()
+    x = 1: _
+    End
+Retry: y = 2
+    If c Then Stop Else _
+    End:
+Again: z = 3
+End Sub
+
+---
+
+(source_file
+  (newline)
+  (sub_declaration
+    name: (identifier)
+    parameters: (parameter_list)
+    (newline)
+    body: (block
+      (assignment_statement
+        left: (identifier)
+        right: (number_literal))
+      (line_continuation)
+      (end_statement)
+      (label_statement
+        name: (identifier))
+      (assignment_statement
+        left: (identifier)
+        right: (number_literal))
+      (newline)
+      (single_line_if_statement
+        condition: (identifier)
+        consequence: (stop_statement)
+        (line_continuation)
+        alternative: (end_statement))
+      (newline)
+      (label_statement
+        name: (identifier))
+      (assignment_statement
+        left: (identifier)
+        right: (number_literal))
+      (newline))
+    end: (end_sub_statement))
+  (newline))

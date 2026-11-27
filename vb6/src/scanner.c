@@ -17,9 +17,11 @@
 // like stay statements followed by a colon.
 //
 // For both jobs the scanner must know whether the line it is on was continued.
-// It therefore also produces the `newline` and `line_continuation` tokens (the
-// grammar keeps their definitions as the internal fallback) and remembers which
-// of the two it produced last. That one byte is the whole state.
+// It therefore also produces the `newline` and `line_continuation` tokens and
+// the End statement token, which takes the newline after `End` (the grammar
+// keeps their definitions as the internal fallback), and remembers whether a
+// newline or a continuation ended the last line. That one byte is the whole
+// state.
 //
 // Job 3: a `Rem` comment. In the internal lexer it is a token that starts with
 // letters, like an identifier, and it is valid everywhere (an extra); that
@@ -44,6 +46,7 @@ enum TokenType {
   NEWLINE,
   LINE_CONTINUATION,
   COMMENT,
+  END_STATEMENT,
 };
 
 // What the scanner produced last, of the tokens that end a physical line.
@@ -123,6 +126,24 @@ static bool scan_rem_comment(TSLexer *lexer) {
   }
 }
 
+// Just after the word `End`: the End statement token, `End`, optional blanks
+// and a newline or a colon, as the grammar's end_statement pattern reads it.
+// When it takes the newline, the line ended with a newline, not a continuation.
+static bool scan_end_statement(Scanner *scanner, TSLexer *lexer) {
+  while (lexer->lookahead == ' ' || lexer->lookahead == '\t') lexer->advance(lexer, false);
+  if (lexer->lookahead == ':') {
+    lexer->advance(lexer, false);
+  } else {
+    if (lexer->lookahead == '\r') lexer->advance(lexer, false);
+    if (lexer->lookahead != '\n') return false;
+    lexer->advance(lexer, false);
+    scanner->line_end = ENDED_BY_NEWLINE;
+  }
+  lexer->mark_end(lexer);
+  lexer->result_symbol = END_STATEMENT;
+  return true;
+}
+
 // The words that can begin a VB6 statement, or end the enclosing block, as a
 // keyword. At the start of a line the internal lexer reads most of them as
 // keywords, so `Else:` was never a label; excluding them all means none of them
@@ -153,8 +174,12 @@ static bool is_statement_keyword(const char *word) {
 // stand), or, at the first non-blank character of a line, the start of a label:
 // `name:` and not `name:=`. LABEL_START stays zero-width at the name; the name,
 // the blanks and the colon are only looked at.
-static bool scan_name(TSLexer *lexer, bool want_comment, bool want_label) {
-  if (!want_label && lexer->lookahead != 'R' && lexer->lookahead != 'r') return false;
+static bool scan_name(Scanner *scanner, TSLexer *lexer, bool want_comment, bool want_label,
+                      bool want_end) {
+  int32_t first = lexer->lookahead;
+  bool maybe_rem = want_comment && (first == 'R' || first == 'r');
+  bool maybe_end = want_end && (first == 'E' || first == 'e');
+  if (!want_label && !maybe_rem && !maybe_end) return false;
   lexer->mark_end(lexer);
   char word[16];
   unsigned length = 0;
@@ -167,9 +192,14 @@ static bool scan_name(TSLexer *lexer, bool want_comment, bool want_label) {
       too_long = true;  // longer than any keyword, or not ASCII: not a keyword
     }
     lexer->advance(lexer, false);
-    if (want_comment && length == 3 && !too_long && memcmp(word, "rem", 3) == 0 &&
-        !is_ascii_word_char(lexer->lookahead)) {
-      return scan_rem_comment(lexer);
+    if (length == 3 && !too_long) {
+      if (maybe_rem && memcmp(word, "rem", 3) == 0 && !is_ascii_word_char(lexer->lookahead)) {
+        return scan_rem_comment(lexer);
+      }
+      // `end` is a statement keyword, so it never starts a label either.
+      if (maybe_end && memcmp(word, "end", 3) == 0 && !is_name_char(lexer->lookahead)) {
+        return scan_end_statement(scanner, lexer);
+      }
     }
     if (!want_label && length >= 3) return false;
   }
@@ -192,7 +222,11 @@ bool tree_sitter_vb6_external_scanner_scan(void *payload, TSLexer *lexer, const 
   bool want_newline = valid_symbols[NEWLINE];
   bool want_continuation = valid_symbols[LINE_CONTINUATION];
   bool want_comment = valid_symbols[COMMENT];
-  if (!want_dot && !want_label && !want_newline && !want_continuation && !want_comment) return false;
+  bool want_end = valid_symbols[END_STATEMENT];
+  if (!want_dot && !want_label && !want_newline && !want_continuation && !want_comment &&
+      !want_end) {
+    return false;
+  }
 
   // Column 0 means the previous token ended a line; the state says how. A token
   // produced in between would have moved the position off column 0.
@@ -245,8 +279,8 @@ bool tree_sitter_vb6_external_scanner_scan(void *payload, TSLexer *lexer, const 
     return valid_symbols[lexer->result_symbol];
   }
   want_label = want_label && line_start;
-  if ((want_comment || want_label) && is_name_start(lexer->lookahead)) {
-    return scan_name(lexer, want_comment, want_label);
+  if ((want_comment || want_label || want_end) && is_name_start(lexer->lookahead)) {
+    return scan_name(scanner, lexer, want_comment, want_label, want_end);
   }
   return false;
 }

@@ -55,9 +55,10 @@ module.exports = function defineGrammar(dialect) {
 
     // VB6: the four member-operator tokens and the zero-width start of a named
     // line label, which the scanner emits only at the start of a line. The scanner
-    // also produces `newline` and `line_continuation` (their rules below stay the
-    // internal fallback) so that it knows whether a line was continued. It reads
-    // the `Rem` form of `comment` as well; see the comment rule.
+    // also produces `newline`, `line_continuation` and `end_statement`, whose token
+    // can take the newline after `End` (their rules below stay the internal
+    // fallback), so that it knows whether a line was continued. It reads the `Rem`
+    // form of `comment` as well; see the comment rule.
     externals: ($) =>
       isVB6
         ? [
@@ -69,6 +70,7 @@ module.exports = function defineGrammar(dialect) {
             $.newline,
             $.line_continuation,
             $.comment,
+            $.end_statement,
           ]
         : [],
 

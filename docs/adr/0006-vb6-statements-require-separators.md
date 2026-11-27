@@ -52,7 +52,8 @@ The rules that the old block hid follow MS-VBAL as well:
 - A named label exists only at the start of a line (MS-VBAL 5.4.1.1). The
   grammar cannot see the line start, so the external scanner emits a zero-width
   `_label_start` there; to know whether a line was continued it also produces
-  `newline` and `line_continuation` and keeps one byte of state.
+  `newline`, `line_continuation` and the End token, which takes its newline,
+  and keeps one byte of state.
 - `Else`, `ElseIf`, `Loop`, `Next` and `Wend` are reserved words, except after a
   member operator and as `Type` or `Enum` member names (the `member` reserved
   set), so that a terminator never passes as a call to a procedure of that name.
