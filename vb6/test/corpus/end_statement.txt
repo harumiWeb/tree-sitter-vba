@@ -42,3 +42,41 @@ End Sub
       (newline))
     end: (end_sub_statement))
   (newline))
+
+==================
+end in a single-line if or an inline loop leaves the separator to the block
+==================
+
+Sub InlineEnd()
+    If UnloadMode <> vbFormCode Then End
+    If c Then Stop Else End
+    Do: End: Loop
+End Sub
+
+---
+
+(source_file
+  (newline)
+  (sub_declaration
+    name: (identifier)
+    parameters: (parameter_list)
+    (newline)
+    body: (block
+      (single_line_if_statement
+        condition: (comparison_expression
+          left: (identifier)
+          operator: (comparison_operator)
+          right: (identifier))
+        consequence: (end_statement))
+      (newline)
+      (single_line_if_statement
+        condition: (identifier)
+        consequence: (stop_statement)
+        alternative: (end_statement))
+      (newline)
+      (do_statement
+        body: (single_line_block
+          (end_statement)))
+      (newline))
+    end: (end_sub_statement))
+  (newline))

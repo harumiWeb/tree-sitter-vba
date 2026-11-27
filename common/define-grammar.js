@@ -1095,10 +1095,12 @@ module.exports = function defineGrammar(dialect) {
       // GoSub lbl: 'note`), the Then branch may be empty when an Else follows
       // (`If c Then Else x = 1`), and so may the Else branch. The trailing
       // colons stay anonymous children of the If, so the branch fields keep
-      // their shape.
+      // their shape. A VB6 line number may precede it (`135 If c Then Exit Sub`),
+      // as it may precede the block If it shares its prefix with.
       single_line_if_statement: ($) =>
         prec.right(
           seq(
+            ...(isVB6 ? [optional(field("start_line", $.line_number_prefix))] : []),
             caseInsensitive("If"),
             field("condition", $._condition_expression),
             caseInsensitive("Then"),
@@ -1172,8 +1174,10 @@ module.exports = function defineGrammar(dialect) {
           $.with_statement,
           alias($._inline_with_statement, $.with_statement),
           $.exit_statement,
-          $.end_statement,
-          ...(isVB6 ? [alias($._bare_end_statement, $.end_statement)] : []),
+          // VB6: only the bare `End`. The End token would take the line's newline
+          // (`If c Then End`) or the colon of an inline loop (`Do: End: Loop`) that
+          // the enclosing block or loop needs as its separator.
+          ...(isVB6 ? [alias($._bare_end_statement, $.end_statement)] : [$.end_statement]),
           $.on_error_statement,
           $.let_statement,
           $.resume_statement,

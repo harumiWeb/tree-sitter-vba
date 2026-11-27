@@ -38,7 +38,9 @@ All notable changes to tree-sitter-vba will be documented in this file.
   the end of the line: it used to end after its second statement and leave
   the rest to the enclosing block (`If c Then a: b: c` put `c` outside the
   If), and a nested If takes the Else (`If a Then If b Then x: Else y`).
-  `Else` and `ElseIf` are reserved words in VB6.
+  `Else` and `ElseIf` are reserved words in VB6. A line number may precede a
+  single-line If (`135 If c Then Exit Sub`), which used to pass as block-If
+  fragments, and `If c Then End` leaves the line's newline to the block.
 - VB6: the `Line` graphics method accepts a missing start point, which
   draws from `CurrentX`/`CurrentY`: `pic.Line -(x2, y2), color`,
   `Line -(x, y)`, `Line -Step(dx, dy), , BF`. The `start` field is absent

@@ -206,3 +206,60 @@ Sub SwallowedNext()
 End Sub
 
 ---
+
+==================
+line-numbered single-line if
+==================
+
+Sub Numbered()
+134   s = s & d
+135   If bWaiting Then Exit Sub
+529:  If e >= 1 Then GoTo 530
+140   If x Then
+150   End If
+End Sub
+
+---
+
+(source_file
+  (newline)
+  (sub_declaration
+    name: (identifier)
+    parameters: (parameter_list)
+    (newline)
+    body: (block
+      (line_number_statement
+        number: (line_number_literal)
+        statement: (assignment_statement
+          left: (identifier)
+          right: (binary_expression
+            (identifier)
+            (identifier))))
+      (newline)
+      (single_line_if_statement
+        start_line: (line_number_prefix
+          (line_number_literal))
+        condition: (identifier)
+        consequence: (exit_statement))
+      (newline)
+      (single_line_if_statement
+        start_line: (line_number_prefix
+          (line_number_literal))
+        condition: (comparison_expression
+          left: (identifier)
+          operator: (comparison_operator)
+          right: (number_literal))
+        consequence: (goto_statement
+          target: (line_number_literal)))
+      (newline)
+      (if_statement
+        start_line: (line_number_prefix
+          (line_number_literal))
+        condition: (identifier))
+      (newline)
+      (end_if_fragment
+        start_line: (line_number_prefix
+          (line_number_literal)))
+      (newline))
+    end: (end_sub_statement))
+  (newline))

@@ -10307,6 +10307,16 @@
             "named": true
           }
         ]
+      },
+      "start_line": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "line_number_prefix",
+            "named": true
+          }
+        ]
       }
     }
   },
