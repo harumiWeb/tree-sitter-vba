@@ -2667,8 +2667,12 @@ module.exports = function defineGrammar(dialect) {
 
       empty_literal: (_) => caseInsensitive("Empty"),
 
-      // No `"` inside: otherwise `Print #1, "# ..."` lexes `#1, "#` as a date.
-      date_literal: (_) => (isVB6 ? token(/#[^#"\r\n]+#/) : token(/#[^#\r\n]+#/)),
+      // VB6: the MS-VBAL 3.3.3 shape, not "anything between two `#`". The loose
+      // form wins the longest match against the `#` of a file number whenever a
+      // second `#` follows on the line: `Close #i, #j`, `Seek #i, 1 '#1#`,
+      // `Get #b, , s: Close #b`. A date must be numbers and month names joined by
+      // date and time separators, which an identifier, a `(` or a `'` breaks.
+      date_literal: (_) => (isVB6 ? token(vb6DateLiteral()) : token(/#[^#\r\n]+#/)),
 
       guid_literal: (_) => token(/\{[0-9A-Fa-f-]+\}/),
 
@@ -2692,6 +2696,46 @@ function commaSep1(rule) {
 
 function lineNumber($) {
   return prec(1, alias($.number_literal, $.line_number_literal));
+}
+
+// MS-VBAL 3.3.3 date-literal:
+//   "#" *WSC date-or-time *WSC "#"
+//   date-or-time = (date-value 1*WSC time-value) / date-value / time-value
+//   date-value   = part date-separator part [date-separator part], part = digits / month name
+//   date-separator = 1*WSC / (*WSC ("/" / "-" / ",") *WSC)
+//   time-value   = (hour ampm) / (hour time-separator minute [time-separator second] [ampm])
+//   time-separator = *WSC (":" / ".") *WSC,  ampm = *WSC ("am" / "pm" / "a" / "p")
+// Month names are the English names and their three-letter abbreviations.
+function vb6DateLiteral() {
+  const ws = "[ \\t]";
+  const digits = "\\d+";
+  const month = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+  ]
+    .map((name) => {
+      const abbreviation = caseInsensitive(name.slice(0, 3)).source;
+      const rest = name.slice(3);
+      return rest ? `${abbreviation}(?:${caseInsensitive(rest).source})?` : abbreviation;
+    })
+    .join("|");
+  const part = `(?:${digits}|${month})`;
+  const dateSeparator = `(?:${ws}*[/,\\-]${ws}*|${ws}+)`;
+  const date = `${part}${dateSeparator}${part}(?:${dateSeparator}${part})?`;
+  const timeSeparator = `${ws}*[:.]${ws}*`;
+  const ampm = `${ws}*[AaPp][Mm]?`;
+  const time = `(?:${digits}${ampm}|${digits}${timeSeparator}${digits}(?:${timeSeparator}${digits})?(?:${ampm})?)`;
+  return new RegExp(`#${ws}*(?:${date}${ws}+${time}|${date}|${time})${ws}*#`);
 }
 
 function caseInsensitive(keyword) {

@@ -4,6 +4,15 @@ All notable changes to tree-sitter-vba will be documented in this file.
 
 ## Unreleased
 
+### Fixed
+
+- VB6: a date literal must have the MS-VBAL 3.3.3 date or time shape
+  (numbers and English month names joined by date and time separators)
+  instead of being anything between two `#`. The loose token won the longest
+  match against the `#` of a file number whenever a second `#` followed on
+  the line, as in `Close #i, #j`, `Seek #i, 1 '#1#` or
+  `Get #b, , s: Close #b`, and swallowed the rest of the statement.
+
 ## [v0.14.5] - 2026-09-27
 
 ### Added
