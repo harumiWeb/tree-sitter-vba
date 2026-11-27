@@ -49,6 +49,11 @@ All notable changes to tree-sitter-vba will be documented in this file.
   `End Type`.
 - VB6: a comparison may be a `For` bound or step, as any expression may:
   `For i = 1 To UBound(a) > 0`.
+- VB6: a named line label exists only at the start of a line (MS-VBAL
+  5.4.1.1). Elsewhere `name:` is a call followed by a separator:
+  `Case Else: Beep2: Exit Sub` and `a = 1: DoIt: b = 2` call `Beep2` and
+  `DoIt` instead of defining labels. The external scanner marks a line-start
+  label with a new zero-width token.
 
 ## [v0.14.5] - 2026-09-27
 

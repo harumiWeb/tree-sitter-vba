@@ -66,7 +66,7 @@ vba/grammar.js             module.exports = require("../common/define-grammar")(
 vba/src/                   generated vba parser; node-types.json is tracked, parser.c is generated
 vba/test/corpus/           261 VBA corpus cases
 vb6/grammar.js             module.exports = require("../common/define-grammar")("vb6")
-vb6/src/scanner.c          a four-token external scanner (see Design principles)
+vb6/src/scanner.c          a five-token external scanner (see Design principles)
 vb6/src/                   generated vb6 parser
 vb6/test/corpus/           45 VB6 corpus cases
 corpus/                    provenance of the VB6 acceptance corpus; the source files are fetched, not vendored
@@ -705,7 +705,14 @@ emits `_dot_immediate` / `_dot_spaced` / `_bang_immediate` / `_bang_spaced`:
 member chains use the immediate kind only, an implicit member may start with
 either, a dot after a line continuation counts as immediate (`x("y") _`
 followed by `.Add(...)` is a chain), and a dot followed by a digit is left to
-the internal lexer (`.5`). It carries no state. The `vba` parser has no scanner.
+the internal lexer (`.5`).
+
+Its fifth token, `_label_start`, is zero-width and marks a named line label.
+MS-VBAL allows a label only at the start of a line; elsewhere `Beep2:` is a call
+to `Beep2` followed by a statement separator, as in `Case Else: Beep2: Exit Sub`.
+The scanner emits the token only when the line starts with `name:` (not
+`name:=`) and `name` is not a statement keyword (`Else:`, `Loop:`, `End:` stay
+statements). It carries no state. The `vba` parser has no scanner.
 
 ## Versioning
 

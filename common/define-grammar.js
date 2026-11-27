@@ -53,8 +53,12 @@ module.exports = function defineGrammar(dialect) {
 
     extras: ($) => [/[ \t\f]/, $.line_continuation, $.comment],
 
+    // VB6: the four member-operator tokens, and the zero-width start of a named
+    // line label, which the scanner emits only at the start of a line.
     externals: ($) =>
-      isVB6 ? [$._dot_immediate, $._dot_spaced, $._bang_immediate, $._bang_spaced] : [],
+      isVB6
+        ? [$._dot_immediate, $._dot_spaced, $._bang_immediate, $._bang_spaced, $._label_start]
+        : [],
 
     word: ($) => $.identifier,
 
@@ -1591,7 +1595,19 @@ module.exports = function defineGrammar(dialect) {
           field("right", $._expression),
         ),
 
-      label_statement: ($) => prec(5, seq(field("name", choice($.identifier, lineNumber($))), ":")),
+      // VB6: a named label exists only at the start of a line (MS-VBAL 5.4.1.1); the
+      // scanner's zero-width _label_start marks it. Elsewhere `Beep2:` is a call to
+      // Beep2 followed by a separator, as in `Case Else: Beep2: Exit Sub`.
+      label_statement: ($) =>
+        prec(
+          5,
+          isVB6
+            ? choice(
+                seq($._label_start, field("name", $.identifier), ":"),
+                seq(field("name", lineNumber($)), ":"),
+              )
+            : seq(field("name", choice($.identifier, lineNumber($))), ":"),
+        ),
 
       line_number_prefix: ($) => prec.dynamic(1, prec.right(6, seq(lineNumber($), optional(":")))),
 
