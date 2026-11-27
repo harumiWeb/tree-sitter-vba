@@ -1,0 +1,44 @@
+==================
+end statement followed by a comment or by else
+==================
+
+Sub Quit()
+    End  'leave the program
+    If c Then End  'leave
+    If c Then Stop Else End 'leave
+    End
+    If x Then
+    End If
+End Sub
+
+---
+
+(source_file
+  (newline)
+  (sub_declaration
+    name: (identifier)
+    parameters: (parameter_list)
+    (newline)
+    body: (block
+      (end_statement)
+      (comment)
+      (newline)
+      (single_line_if_statement
+        condition: (identifier)
+        consequence: (end_statement))
+      (comment)
+      (newline)
+      (single_line_if_statement
+        condition: (identifier)
+        consequence: (stop_statement)
+        alternative: (end_statement))
+      (comment)
+      (newline)
+      (end_statement)
+      (if_statement
+        condition: (identifier))
+      (newline)
+      (end_if_fragment)
+      (newline))
+    end: (end_sub_statement))
+  (newline))

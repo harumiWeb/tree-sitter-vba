@@ -26,6 +26,11 @@ All notable changes to tree-sitter-vba will be documented in this file.
   `t.C("a") = f(x) Or y` is always an assignment, `Foo (x)` is always an
   unparenthesized list with a parenthesized argument, and the colon after an
   inline `GoTo` is a separator. The VBA parser is unchanged.
+- VB6: `End` followed by a comment or by `Else` is an end statement:
+  `End  'leave the program`, `If c Then End 'note`,
+  `If c Then Stop Else End 'note`. The End token needs the newline or colon
+  right after the keyword, so these lines passed as a bogus `End If` or as a
+  call to a procedure named `End`.
 
 ## [v0.14.5] - 2026-09-27
 

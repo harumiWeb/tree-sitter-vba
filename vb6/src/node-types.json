@@ -3547,6 +3547,11 @@
     "fields": {}
   },
   {
+    "type": "end_statement",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "end_sub_statement",
     "named": true,
     "fields": {}
@@ -11717,10 +11722,6 @@
   },
   {
     "type": "empty_literal",
-    "named": true
-  },
-  {
-    "type": "end_statement",
     "named": true
   },
   {

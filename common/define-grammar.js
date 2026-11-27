@@ -859,7 +859,9 @@ module.exports = function defineGrammar(dialect) {
           ...(isVB6 ? [] : [$.label_statement]),
           $.line_number_statement,
           $.exit_statement,
-          ...(isVB6 ? [] : [$.end_statement]),
+          // VB6: the End token (newline or colon included) is an _open_statement;
+          // a bare `End` before a comment or `Else` needs a separator like any other.
+          ...(isVB6 ? [alias($._bare_end_statement, $.end_statement)] : [$.end_statement]),
           $.redim_statement,
           $.erase_statement,
           $.open_statement,
@@ -1110,6 +1112,7 @@ module.exports = function defineGrammar(dialect) {
           alias($._inline_with_statement, $.with_statement),
           $.exit_statement,
           $.end_statement,
+          ...(isVB6 ? [alias($._bare_end_statement, $.end_statement)] : []),
           $.on_error_statement,
           $.let_statement,
           $.resume_statement,
@@ -1448,6 +1451,14 @@ module.exports = function defineGrammar(dialect) {
         ),
 
       end_statement: (_) => token(/[Ee][Nn][Dd][ \t]*(?:\r?\n|:)/),
+
+      // VB6: `End` followed by a comment or by `Else`, which the token above cannot
+      // match since it needs the newline or colon right after the keyword:
+      // `End  'exit the program`, `If c Then Stop Else End 'note`. The parser tells
+      // it from `End If` / `End Sub` by the next token, which must be a separator
+      // since VB6 blocks require one after every statement; GLR already forks on
+      // the `End` keyword for `End If` inside a block (the block conflict).
+      ...(isVB6 ? { _bare_end_statement: (_) => caseInsensitive("End") } : {}),
 
       on_goto_statement: ($) =>
         seq(
