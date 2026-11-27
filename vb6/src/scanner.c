@@ -20,6 +20,15 @@
 // It therefore also produces the `newline` and `line_continuation` tokens (the
 // grammar keeps their definitions as the internal fallback) and remembers which
 // of the two it produced last. That one byte is the whole state.
+//
+// Job 3: a `Rem` comment. In the internal lexer it is a token that starts with
+// letters, like an identifier, and it is valid everywhere (an extra); that
+// difference kept tree-sitter from extracting any keyword that can stand where
+// an identifier cannot. Unextracted keywords are matched as regexes on their own,
+// so `Elsey` lexed as `Else` plus `y` and `Tox` as `To` plus `x` wherever no
+// identifier was valid. With `Rem` read here, every keyword is extracted: the
+// lexer reads the whole word first and only then looks it up. The `'` comment
+// stays with the internal lexer.
 
 #include "tree_sitter/alloc.h"
 #include "tree_sitter/parser.h"
@@ -34,6 +43,7 @@ enum TokenType {
   LABEL_START,
   NEWLINE,
   LINE_CONTINUATION,
+  COMMENT,
 };
 
 // What the scanner produced last, of the tokens that end a physical line.
@@ -73,6 +83,46 @@ static bool is_name_char(int32_t c) {
   return is_name_start(c) || (c >= '0' && c <= '9') || c == '_';
 }
 
+static bool is_ascii_word_char(int32_t c) {
+  return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_';
+}
+
+static bool at_line_end(TSLexer *lexer) {
+  return lexer->eof(lexer) || lexer->lookahead == '\r' || lexer->lookahead == '\n';
+}
+
+// Just after `Rem`, which is not followed by a word character: the rest of the
+// comment. It matches what the `'` comment's pattern does after its first
+// character: a line whose text ends in a blank, `_` and optional blanks continues
+// the comment onto the next line. On the first line the blank before `_` must
+// come after the character that ends the word `Rem`.
+static bool scan_rem_comment(TSLexer *lexer) {
+  lexer->result_symbol = COMMENT;
+  lexer->mark_end(lexer);
+  if (at_line_end(lexer)) return true;
+  lexer->advance(lexer, false);
+  for (;;) {
+    bool after_blank = false;
+    bool continues = false;
+    while (!at_line_end(lexer)) {
+      int32_t c = lexer->lookahead;
+      if (c == ' ' || c == '\t') {
+        after_blank = true;
+      } else {
+        continues = c == '_' && after_blank;
+        after_blank = false;
+      }
+      lexer->advance(lexer, false);
+    }
+    lexer->mark_end(lexer);
+    if (!continues) return true;
+    if (lexer->lookahead == '\r') lexer->advance(lexer, false);
+    if (lexer->lookahead != '\n') return true;
+    lexer->advance(lexer, false);
+    lexer->mark_end(lexer);
+  }
+}
+
 // The words that can begin a VB6 statement, or end the enclosing block, as a
 // keyword. At the start of a line the internal lexer reads most of them as
 // keywords, so `Else:` was never a label; excluding them all means none of them
@@ -99,10 +149,12 @@ static bool is_statement_keyword(const char *word) {
   return false;
 }
 
-// At the first non-blank character of a line: is this `name:` (and not
-// `name:=`)? The token stays zero-width at the name; the name, the blanks and
-// the colon are only looked at.
-static bool scan_label_start(TSLexer *lexer) {
+// At the first character of a name: a `Rem` comment (wherever a comment may
+// stand), or, at the first non-blank character of a line, the start of a label:
+// `name:` and not `name:=`. LABEL_START stays zero-width at the name; the name,
+// the blanks and the colon are only looked at.
+static bool scan_name(TSLexer *lexer, bool want_comment, bool want_label) {
+  if (!want_label && lexer->lookahead != 'R' && lexer->lookahead != 'r') return false;
   lexer->mark_end(lexer);
   char word[16];
   unsigned length = 0;
@@ -115,7 +167,13 @@ static bool scan_label_start(TSLexer *lexer) {
       too_long = true;  // longer than any keyword, or not ASCII: not a keyword
     }
     lexer->advance(lexer, false);
+    if (want_comment && length == 3 && !too_long && memcmp(word, "rem", 3) == 0 &&
+        !is_ascii_word_char(lexer->lookahead)) {
+      return scan_rem_comment(lexer);
+    }
+    if (!want_label && length >= 3) return false;
   }
+  if (!want_label) return false;
   while (is_blank(lexer->lookahead)) lexer->advance(lexer, false);
   if (lexer->lookahead != ':') return false;
   lexer->advance(lexer, false);
@@ -133,7 +191,8 @@ bool tree_sitter_vb6_external_scanner_scan(void *payload, TSLexer *lexer, const 
   bool want_label = valid_symbols[LABEL_START];
   bool want_newline = valid_symbols[NEWLINE];
   bool want_continuation = valid_symbols[LINE_CONTINUATION];
-  if (!want_dot && !want_label && !want_newline && !want_continuation) return false;
+  bool want_comment = valid_symbols[COMMENT];
+  if (!want_dot && !want_label && !want_newline && !want_continuation && !want_comment) return false;
 
   // Column 0 means the previous token ended a line; the state says how. A token
   // produced in between would have moved the position off column 0.
@@ -185,6 +244,9 @@ bool tree_sitter_vb6_external_scanner_scan(void *payload, TSLexer *lexer, const 
     lexer->result_symbol = spaced ? BANG_SPACED : BANG_IMMEDIATE;
     return valid_symbols[lexer->result_symbol];
   }
-  if (want_label && line_start && is_name_start(lexer->lookahead)) return scan_label_start(lexer);
+  want_label = want_label && line_start;
+  if ((want_comment || want_label) && is_name_start(lexer->lookahead)) {
+    return scan_name(lexer, want_comment, want_label);
+  }
   return false;
 }

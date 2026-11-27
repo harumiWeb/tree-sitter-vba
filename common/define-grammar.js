@@ -56,7 +56,8 @@ module.exports = function defineGrammar(dialect) {
     // VB6: the four member-operator tokens and the zero-width start of a named
     // line label, which the scanner emits only at the start of a line. The scanner
     // also produces `newline` and `line_continuation` (their rules below stay the
-    // internal fallback) so that it knows whether a line was continued.
+    // internal fallback) so that it knows whether a line was continued. It reads
+    // the `Rem` form of `comment` as well; see the comment rule.
     externals: ($) =>
       isVB6
         ? [
@@ -67,6 +68,7 @@ module.exports = function defineGrammar(dialect) {
             $._label_start,
             $.newline,
             $.line_continuation,
+            $.comment,
           ]
         : [],
 
@@ -193,14 +195,14 @@ module.exports = function defineGrammar(dialect) {
       // VB6 only: a comment whose line ends in ` _` continues onto the next line, as
       // in `' Declare Function X Lib "y" ( _` / `ByRef p() As Any) As Long`, which
       // three unrelated corpus projects rely on. The VBA parser keeps the base rule.
+      // VB6 reads the `Rem` form in vb6/src/scanner.c, with the same continuation
+      // rule; this rule is the internal fallback for the `'` form. As an internal
+      // token, `Rem ...` starts like an identifier yet is valid where no identifier
+      // is, and tree-sitter then extracts no keyword that can stand in such a place:
+      // the lexer matched those keywords as prefixes (`Elsey` as `Else` plus `y`).
       comment: (_) =>
         isVB6
-          ? token(
-              choice(
-                seq("'", /(?:[^\r\n]*[ \t]_[ \t]*\r?\n)*[^\r\n]*/),
-                seq(caseInsensitive("Rem"), /(?:[^A-Za-z0-9_\r\n](?:[^\r\n]*[ \t]_[ \t]*\r?\n)*[^\r\n]*)?/),
-              ),
-            )
+          ? token(seq("'", /(?:[^\r\n]*[ \t]_[ \t]*\r?\n)*[^\r\n]*/))
           : token(choice(seq("'", /.*/), seq(caseInsensitive("Rem"), /([ \t].*)?/))),
 
       frm_version_statement: ($) =>

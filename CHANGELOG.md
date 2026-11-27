@@ -82,6 +82,12 @@ statement-separator rule behind most of them.
   call to a procedure named `End`.
 - `For i = 1 To 2: For j = 1 To 2: v = j: Next j: v = i: Next i` closed the
   outer loop at `Next j` and called a procedure named `Next`.
+- A keyword followed by more letters, where no identifier may stand, was read
+  as the keyword plus a name, and the line parsed without an `ERROR`:
+  `If c Then x = 1 Elsey = 2` became an Else branch `y = 2`, `For i = 1 Tox`
+  became `To x`, `r = a Modb` became `a Mod b`. The `Rem` comment kept
+  tree-sitter from extracting those keywords; the external scanner now reads
+  it, every keyword is extracted, and such a word is one identifier.
 
 ## [v0.14.5] - 2026-09-27
 

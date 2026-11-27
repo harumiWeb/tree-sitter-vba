@@ -102,11 +102,9 @@ const divergences = [
   {
     // `If a Then x = 1 ElseIf b Then y = 2` is not VB6 (a single-line If has no
     // ElseIf). The base keeps the suffix as a flat elseif_fragment after the If,
-    // which needs a statement to follow another without a separator. In VB6 no
-    // identifier may follow the complete statement, and the lexer then matches the
-    // keyword `Else` as a prefix of `ElseIf`: a lexer artifact on invalid input (see
-    // README, Known limitations), not an intended reading.
-    reason: "invalid single-line If with an ElseIf suffix: the base keeps a flat fragment, the VB6 lexer splits ElseIf into Else If",
+    // which needs a statement to follow another without a separator. VB6 requires
+    // the separator and reports it MISSING before the ElseIf.
+    reason: "invalid single-line If with an ElseIf suffix: the base keeps a flat fragment, VB6 reports the missing separator",
     pattern: /^[ \t]*If\b[^\r\n]*\bThen[ \t]+\S[^\r\n]*\bElseIf\b/im,
   },
   {

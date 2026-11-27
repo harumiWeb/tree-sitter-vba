@@ -46,7 +46,7 @@ This is a `v0.x` public release.
 
 The grammar is already usable for syntax-aware tooling such as highlighting,
 folding, tags, outline extraction, and initial symbol analysis. The current test
-suite covers 262 focused VBA corpus cases, 66 VB6 corpus cases, generated
+suite covers 262 focused VBA corpus cases, 73 VB6 corpus cases, generated
 `Select Case` stress coverage through 500 clauses, and 481 checked-in VBA
 example files without `ERROR` or `MISSING` recovery nodes. The `vb6` parser is
 additionally measured against 1,436 real VB6 source files from 71 public
@@ -68,7 +68,7 @@ vba/test/corpus/           262 VBA corpus cases
 vb6/grammar.js             module.exports = require("../common/define-grammar")("vb6")
 vb6/src/scanner.c          the external scanner (see Design principles)
 vb6/src/                   generated vb6 parser
-vb6/test/corpus/           66 VB6 corpus cases
+vb6/test/corpus/           73 VB6 corpus cases
 corpus/                    provenance of the VB6 acceptance corpus; the source files are fetched, not vendored
 examples/                  481 VBA example files
 ```
@@ -467,12 +467,6 @@ For the `vb6` parser:
   `ERROR` node. The same shape with plain identifiers inside the parentheses
   parses correctly; the comparisons inside the parentheses tip a GLR fork. One
   corpus file, one line.
-- A keyword directly followed by letters, where no identifier may follow, is
-  split into the keyword and an identifier: `If c Then x = 1 Elsey = 2` parses
-  as an `Else` branch `y = 2`, `For i = 1 Tox` as `To x`, and
-  `If c Then x = 1 ElseIf d Then y = 2` as `Else If`. Tree-sitter lexes these
-  keywords without a word boundary in states where no identifier is valid.
-  Only invalid code is affected; VB6 rejects all three.
 - A named label on the line after a continued statement that ends in `End`
   (`If c Then _` / `End` / `Retry:`) is read as a call: the End token takes the
   newline, so the scanner still sees the continuation as the last line end.
@@ -716,9 +710,9 @@ Measured on 2026-11-27 with tree-sitter CLI 0.26.9:
 | VB6 corpus, transcoded | 1,432 of 1,436 files parse with zero `ERROR` and zero `MISSING`. Three files carry syntax errors VB6 itself rejects and are listed with the defect in `corpus/EXCLUDED.json`; the runner reports them separately. One file keeps an `ERROR` on the `Debug.Assert` shape described under Known limitations |
 | VB6 corpus, raw bytes | nine further files fail on non-ASCII identifiers in legacy code pages |
 | VBA corpus under `vba` | 262 of 262 cases; 481 of 481 example files without `ERROR` or `MISSING` |
-| VB6 corpus cases under `vb6` | 66 of 66 |
+| VB6 corpus cases under `vb6` | 73 of 73 |
 | VBA corpus under `vb6` | 229 of 229 cases run, 33 skipped by design as listed above |
-| Parse time | the largest corpus file, a 2.2 MB module, parses in about 640 ms (3.5 MB/s); a 500 KB `.frm` in about 130 ms (`tree-sitter parse --time` on Windows 11 with MinGW gcc, where v0.14.5 takes about 990 ms and 225 ms) |
+| Parse time | the largest corpus file, a 2.2 MB module, parses in about 320 ms (6.9 MB/s); a 500 KB `.frm` in about 75 ms (`tree-sitter parse --time` on Windows 11 with MinGW gcc, where v0.14.5 takes about 990 ms and 225 ms) |
 
 ## Design principles
 
@@ -763,6 +757,15 @@ To know whether a line was continued, the scanner also produces `newline` and
 `line_continuation` (the grammar keeps their rules as the internal fallback)
 and remembers which of the two ended the last line; that one byte is its
 state. The same byte makes a dot at the start of a continued line immediate.
+
+Last, the scanner reads `Rem` comments; the grammar's `comment` rule keeps the
+`'` form as the internal fallback. As an internal token, `Rem ...` starts with
+letters like an identifier but is valid everywhere, and tree-sitter then
+extracts no keyword that can stand where an identifier cannot. Such keywords
+were matched on their own, without a word boundary, so `If c Then x = 1 Elsey = 2`
+parsed as an `Else` branch `y = 2` and `For i = 1 Tox` as `To x`. With `Rem`
+in the scanner every keyword is extracted: the lexer reads the whole word and
+then looks it up, and `Elsey` is an identifier, an error where none may stand.
 The `vba` parser has no scanner.
 
 ## Versioning

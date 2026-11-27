@@ -56,6 +56,12 @@ The rules that the old block hid follow MS-VBAL as well:
 - `Else`, `ElseIf`, `Loop`, `Next` and `Wend` are reserved words, except after a
   member operator and as `Type` or `Enum` member names (the `member` reserved
   set), so that a terminator never passes as a call to a procedure of that name.
+- Every keyword is matched as a whole word. With the separator rule, no
+  identifier may follow a complete statement, and in such a state tree-sitter
+  matched an unextracted keyword on its own: `x = 1 Elsey = 2` after `Then`
+  read as `Else` plus `y = 2`. Keywords were unextracted because the internal
+  `comment` token's `Rem` form starts like an identifier and is valid
+  everywhere; the scanner now reads `Rem`, and all keywords are extracted.
 
 ## Alternatives considered
 
@@ -70,6 +76,13 @@ The rules that the old block hid follow MS-VBAL as well:
 - **Labels only after a newline token, in the grammar.** Needs a second block
   variant for bodies that begin after a colon (`Case 1: lbl:`), duplicating
   every statement list, and still misses continued lines.
+- **A word-boundary check per keyword in the scanner.** Would repeat the
+  grammar's keyword list in C and keep it in step by hand; extraction gives
+  every keyword the boundary from the grammar itself.
+- **`comment` as a rule of a `Rem` keyword and an immediate rest.** Makes
+  `Rem` an extractable keyword without the scanner, but turns an extra that is
+  valid in every state into a rule rather than a token, and gives the
+  `comment` node children.
 
 ## Consequences
 
@@ -78,9 +91,9 @@ The rules that the old block hid follow MS-VBAL as well:
   the start of a line followed by a statement. The VB6 acceptance corpus
   (1,436 files) stays at 1,432 files without `ERROR` or `MISSING`.
 - The `vb6` parse table shrank from 22,572 to about 4,400 states with the
-  separator rule; the scanner tokens and the reserved-word sets bring it to
-  about 7,100. Parsing the largest corpus file takes about two thirds of the
-  v0.14.5 time.
+  separator rule; the scanner tokens and the reserved-word sets brought it to
+  about 7,100, and extracting every keyword to about 4,200. Parsing the
+  largest corpus file takes about a third of the v0.14.5 time.
 - VB6 trees change where the old block allowed a choice: the newline after the
   last statement of the last `Case` body belongs to that body, the colon after
   `GoTo L` at a line end is a separator instead of part of `goto_statement`,
@@ -89,4 +102,8 @@ The rules that the old block hid follow MS-VBAL as well:
   `scripts/test-shared-corpus.mjs` skips the VBA corpus cases whose trees
   differ for these reasons, each with its reason.
 - Invalid code that the old block absorbed now reports an `ERROR`, for example
-  a single-line `If` inside an inline loop that swallows the loop's `Next`.
+  a single-line `If` inside an inline loop that swallows the loop's `Next`, or
+  a keyword run into the next word (`Elsey`, `Tox`).
+- The continuation rule of VB6 comments lives in two places, the `'` pattern
+  in the grammar and the `Rem` reader in `vb6/src/scanner.c`; a change to one
+  must be made to the other.
