@@ -187,3 +187,121 @@ End Sub
       (newline))
     end: (end_sub_statement))
   (newline))
+
+==================
+numeric dates may separate their parts with blanks or commas
+==================
+
+Sub SeparatedDates()
+    d = #1 2 2000#
+    d = #1,2,2000#
+    d = #1, 2, 2000#
+    d = #1 2 2000 10:30 PM#
+    v = Array(#1,2#, #3 4 2001#)
+    Me.Print #1 2 2000#
+End Sub
+
+---
+
+(source_file
+  (newline)
+  (sub_declaration
+    name: (identifier)
+    parameters: (parameter_list)
+    (newline)
+    body: (block
+      (assignment_statement
+        left: (identifier)
+        right: (date_literal))
+      (newline)
+      (assignment_statement
+        left: (identifier)
+        right: (date_literal))
+      (newline)
+      (assignment_statement
+        left: (identifier)
+        right: (date_literal))
+      (newline)
+      (assignment_statement
+        left: (identifier)
+        right: (date_literal))
+      (newline)
+      (assignment_statement
+        left: (identifier)
+        right: (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (date_literal)
+            (date_literal))))
+      (newline)
+      (call_statement
+        callee: (qualified_member_expression
+          receiver: (identifier)
+          member: (identifier))
+        arguments: (output_list
+          value: (date_literal)))
+      (newline))
+    end: (end_sub_statement))
+  (newline))
+
+==================
+the file number of a file statement wins over a date with blanks or commas
+==================
+
+Sub FileNumbersBeforeSeparatedDates()
+    Put #1, 1, 0#
+    Write #1, 1#, 2#
+    Seek #1, 5#
+    Close #1, 2#
+    Print #1/1/2000#
+End Sub
+
+---
+
+(source_file
+  (newline)
+  (sub_declaration
+    name: (identifier)
+    parameters: (parameter_list)
+    (newline)
+    body: (block
+      (put_statement
+        number: (file_number
+          (file_number_literal
+            number: (number_literal)))
+        record: (number_literal)
+        source: (number_literal))
+      (newline)
+      (write_statement
+        number: (file_number
+          (file_number_literal
+            number: (number_literal)))
+        output: (output_list
+          value: (number_literal)
+          position: (char_position)
+          value: (number_literal)))
+      (newline)
+      (seek_statement
+        number: (file_number
+          (file_number_literal
+            number: (number_literal)))
+        position: (number_literal))
+      (newline)
+      (close_statement
+        (file_number
+          (file_number_literal
+            number: (number_literal)))
+        (file_number
+          (number_literal)))
+      (newline)
+      (print_statement
+        number: (file_number
+          (file_number_literal
+            number: (binary_expression
+              (binary_expression
+                (number_literal)
+                (number_literal))
+              (number_literal)))))
+      (newline))
+    end: (end_sub_statement))
+  (newline))

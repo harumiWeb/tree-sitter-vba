@@ -56,8 +56,11 @@ statement-separator rule behind most of them.
   part of the `end_statement`.
 - The `start` field of a Line `line_range_argument_list` and of
   `line_statement`, and the `type` field of a `type_member`, are optional.
-- Date literals have the MS-VBAL 3.3.3 date or time shape; a date of numbers
-  only must use `/` or `-` between its parts (the IDE writes `#m/d/yyyy#`).
+- Date literals have the MS-VBAL 3.3.3 date or time shape, with blanks, commas,
+  `/` or `-` between the parts. Where a file statement expects its file number,
+  `#` is a separate token that wins over a date (`Print #1, 5#`,
+  `Put #1, 1, 0#`), so a bare `Print` followed by a date literal is the
+  `Print #` statement rather than the Print method.
 
 ### Fixed
 
