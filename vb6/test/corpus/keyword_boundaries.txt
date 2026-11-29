@@ -161,10 +161,6 @@ End Sub
       (newline)
       (comment)
       (newline)
-      (assignment_statement
-        left: (identifier)
-        right: (number_literal))
-      (newline)
       (comment)
       (newline))
     end: (end_sub_statement))

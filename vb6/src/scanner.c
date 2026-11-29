@@ -95,15 +95,14 @@ static bool at_line_end(TSLexer *lexer) {
 }
 
 // Just after `Rem`, which is not followed by a word character: the rest of the
-// comment. It matches what the `'` comment's pattern does after its first
-// character: a line whose text ends in a blank, `_` and optional blanks continues
-// the comment onto the next line. On the first line the blank before `_` must
-// come after the character that ends the word `Rem`.
+// comment. As for the `'` comment, a line whose text ends in a blank, `_` and
+// optional blanks continues the comment onto the next line. The character that
+// ends the word `Rem` is text like any other, so `Rem _` continues; `Rem-_` and
+// `Rem text_` do not (all three checked with VB6 SP6).
 static bool scan_rem_comment(TSLexer *lexer) {
   lexer->result_symbol = COMMENT;
   lexer->mark_end(lexer);
   if (at_line_end(lexer)) return true;
-  lexer->advance(lexer, false);
   for (;;) {
     bool after_blank = false;
     bool continues = false;

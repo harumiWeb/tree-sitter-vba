@@ -91,6 +91,8 @@ statement-separator rule behind most of them.
   became `To x`, `r = a Modb` became `a Mod b`. The `Rem` comment kept
   tree-sitter from extracting those keywords; the external scanner now reads
   it, every keyword is extracted, and such a word is one identifier.
+- `Rem _` did not continue the comment onto the next line, though VB6 does:
+  the character that ends the word `Rem` may be the blank before the `_`.
 - A parenthesized condition with `And` or `Or` as the first argument of a call
   statement could not be followed by more: `Debug.Assert (a >= b And c <= d) Or e = 0`
   left `= 0` in an `ERROR`, `Foo (a = b And c = d), e` failed at the comma, and
