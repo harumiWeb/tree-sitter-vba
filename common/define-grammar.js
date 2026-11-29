@@ -45,9 +45,6 @@ module.exports = function defineGrammar(dialect) {
   // The comparison on the left of And/Or in a logical_value_expression. VB6 reads
   // it through a hidden unit rule; see _logical_comparison.
   const logicalComparison = ($) => (isVB6 ? $._logical_comparison : $.comparison_expression);
-  // `#n` where a file statement expects its file number; see _marked_file_number.
-  const markedFileNumber = ($) =>
-    isVB6 ? alias($._marked_file_number, $.file_number_literal) : $.file_number_literal;
 
   // The vba grammar retains the bang_identifier node and unsplit omitted-argument
   // lists. VB6-specific syntax remains behind isVB6 where its parse-table cost
@@ -1793,7 +1790,7 @@ module.exports = function defineGrammar(dialect) {
           ),
         ),
 
-      file_number: ($) => prec(1, choice(markedFileNumber($), $._expression)),
+      file_number: ($) => prec(1, choice($.file_number_literal, $._expression)),
 
       input_statement: ($) =>
         seq(
@@ -1835,22 +1832,7 @@ module.exports = function defineGrammar(dialect) {
           ),
         ),
 
-      _required_file_number: ($) => markedFileNumber($),
-
-      // VB6: where a file statement expects its file number, `#` is the
-      // file-number marker. A date literal may take blanks or commas between its
-      // parts (MS-VBAL 3.3.3), so `Print #1, 5#`, `Put #1, 1, 0#` and
-      // `Write #1, 1#, 2#` also read as a date that runs to the Double suffix, and
-      // the longer match would win. The `#` token below wins by precedence instead;
-      // it is valid only in those positions, so dates elsewhere keep every separator.
-      // A bare `Print` followed by a date literal is therefore the Print #
-      // statement, not the Print method with a date.
-      ...(isVB6
-        ? {
-            _marked_file_number: ($) =>
-              seq(alias(token(prec(1, "#")), "#"), field("number", $._expression)),
-          }
-        : {}),
+      _required_file_number: ($) => $.file_number_literal,
 
       output_list: ($) =>
         prec.right(
@@ -2966,10 +2948,10 @@ function lineNumber($) {
 //   time-value   = (hour ampm) / (hour time-separator minute [time-separator second] [ampm])
 //   time-separator = *WSC (":" / ".") *WSC,  ampm = *WSC ("am" / "pm" / "a" / "p")
 // Month names are the English names and their three-letter abbreviations.
-// With a blank or a comma as separator, a file number followed by a Double
-// literal has the shape of a date (`Print #1, 5#` holds `#1, 5#`); the file
-// statements read their `#` as a separate token that wins there, see
-// _marked_file_number.
+// The token is the same everywhere, as in VB6, whose lexer reads a date without
+// regard to the statement: compiled with VB6 SP6, `Print #1, 5#` in a form prints
+// the date January 5, and `Write #1, 1#, 2#` and `Put #1, 1, 0#` are syntax
+// errors. A file number of a name, as in `Close #i, #j`, never has the shape.
 function vb6DateLiteral() {
   const ws = "[ \\t]";
   const digits = "\\d+";

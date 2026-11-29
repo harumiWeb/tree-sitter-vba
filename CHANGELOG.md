@@ -57,17 +57,17 @@ statement-separator rule behind most of them.
 - The `start` field of a Line `line_range_argument_list` and of
   `line_statement`, and the `type` field of a `type_member`, are optional.
 - Date literals have the MS-VBAL 3.3.3 date or time shape, with blanks, commas,
-  `/` or `-` between the parts. Where a file statement expects its file number,
-  `#` is a separate token that wins over a date (`Print #1, 5#`,
-  `Put #1, 1, 0#`), so a bare `Print` followed by a date literal is the
-  `Print #` statement rather than the Print method.
+  `/` or `-` between the parts. As in VB6, whose lexer reads a date without
+  regard to the statement, `Print #1, 5#` is the Print method with the date
+  January 5 (VB6 SP6 prints it on a form), and `Print #1/1/2000#` the Print
+  method with a date.
 
 ### Fixed
 
 - Date literals swallowed file numbers: the loose token (anything between two
   `#`) won the longest match against the `#` of a file number whenever a
-  second `#` followed on the line, as in `Close #i, #j`, `Seek #i, 1 '#1#`,
-  `Get #b, , s: Close #b` or `Print #1, 5#`.
+  second `#` followed on the line, as in `Close #i, #j`, `Seek #i, 1 '#1#` or
+  `Get #b, , s: Close #b`.
 - A statement could end early and the rest of its line start a new one, and
   the split parsed without an `ERROR` node: `arr(1).Name = x` became the call
   `arr(1)` plus the assignment `.Name = x` (the VB6 form of #64),

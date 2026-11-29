@@ -152,12 +152,14 @@ End Sub
   (newline))
 
 ==================
-a file number followed by a Double literal is not a date
+VB6 reads a date where a file statement could take its file number
 ==================
 
-Sub FileNumbersBeforeDoubles()
+Sub DatesWhereAFileNumberCouldStand()
     Print #1, 5#
     Print #1, 1, 2#
+    Print #1/1/2000#
+    Close #1, 2#
 End Sub
 
 ---
@@ -169,21 +171,24 @@ End Sub
     parameters: (parameter_list)
     (newline)
     body: (block
-      (print_statement
-        number: (file_number
-          (file_number_literal
-            number: (number_literal)))
-        output: (output_list
-          value: (number_literal)))
+      (call_statement
+        callee: (identifier)
+        arguments: (output_list
+          value: (date_literal)))
       (newline)
-      (print_statement
-        number: (file_number
-          (file_number_literal
-            number: (number_literal)))
-        output: (output_list
-          value: (number_literal)
-          position: (char_position)
-          value: (number_literal)))
+      (call_statement
+        callee: (identifier)
+        arguments: (output_list
+          value: (date_literal)))
+      (newline)
+      (call_statement
+        callee: (identifier)
+        arguments: (output_list
+          value: (date_literal)))
+      (newline)
+      (close_statement
+        (file_number
+          (date_literal)))
       (newline))
     end: (end_sub_statement))
   (newline))
@@ -240,68 +245,6 @@ End Sub
           member: (identifier))
         arguments: (output_list
           value: (date_literal)))
-      (newline))
-    end: (end_sub_statement))
-  (newline))
-
-==================
-the file number of a file statement wins over a date with blanks or commas
-==================
-
-Sub FileNumbersBeforeSeparatedDates()
-    Put #1, 1, 0#
-    Write #1, 1#, 2#
-    Seek #1, 5#
-    Close #1, 2#
-    Print #1/1/2000#
-End Sub
-
----
-
-(source_file
-  (newline)
-  (sub_declaration
-    name: (identifier)
-    parameters: (parameter_list)
-    (newline)
-    body: (block
-      (put_statement
-        number: (file_number
-          (file_number_literal
-            number: (number_literal)))
-        record: (number_literal)
-        source: (number_literal))
-      (newline)
-      (write_statement
-        number: (file_number
-          (file_number_literal
-            number: (number_literal)))
-        output: (output_list
-          value: (number_literal)
-          position: (char_position)
-          value: (number_literal)))
-      (newline)
-      (seek_statement
-        number: (file_number
-          (file_number_literal
-            number: (number_literal)))
-        position: (number_literal))
-      (newline)
-      (close_statement
-        (file_number
-          (file_number_literal
-            number: (number_literal)))
-        (file_number
-          (number_literal)))
-      (newline)
-      (print_statement
-        number: (file_number
-          (file_number_literal
-            number: (binary_expression
-              (binary_expression
-                (number_literal)
-                (number_literal))
-              (number_literal)))))
       (newline))
     end: (end_sub_statement))
   (newline))
