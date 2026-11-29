@@ -13,8 +13,10 @@ statement-separator rule behind most of them.
 - The `Line` graphics method accepts a missing start point, which draws from
   `CurrentX`/`CurrentY`: `pic.Line -(x2, y2), color`, `Line -(x, y)`,
   `Line -Step(dx, dy), , BF`.
-- A `Type` member may omit its `As` clause, as the VB6 compiler accepts
-  (`Items(0 To n)` is a Variant array). A member named `End` still needs `As`,
+- A `Type` member may omit its `As` clause when its bounds hold a range, as
+  VB6 SP6 compiles it: `Items(0 To n)` and `Grid(3, 1 To 2)` are Variant
+  arrays. Without a range VB6 rejects the member (`Flags`, `Total!`, `Items(5)`,
+  `Items()`), and so does the parser. A member named `End` still needs `As`,
   which tells it from `End Type`.
 - A comparison may be a `For` bound or step, as any expression may:
   `For i = 1 To UBound(a) > 0`.

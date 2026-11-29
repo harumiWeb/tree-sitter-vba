@@ -1,11 +1,10 @@
 ==================
-type members without an As clause
+a type member without As has a range in its bounds
 ==================
 
 Private Type ItemState
     Items(0 To MAX_ITEMS)
-    Flags
-    Total!
+    Grid(3, 1 To 2)
     End As Long
     Name As String * 20
 End Type
@@ -26,11 +25,13 @@ End Type
           upper: (identifier))))
     (newline)
     (type_member
-      name: (identifier))
-    (newline)
-    (type_member
-      name: (bang_identifier
-        (identifier)))
+      name: (identifier)
+      bounds: (array_bounds
+        (array_bound
+          (number_literal))
+        (array_bound
+          lower: (number_literal)
+          upper: (number_literal))))
     (newline)
     (type_member
       name: (identifier)
@@ -45,3 +46,47 @@ End Type
           length: (number_literal))))
     (newline))
   (newline))
+
+==================
+a scalar type member needs As
+:error
+==================
+
+Private Type ItemState
+    Flags
+End Type
+
+---
+
+==================
+a type member with a type suffix needs As
+:error
+==================
+
+Private Type ItemState
+    Total!
+End Type
+
+---
+
+==================
+a type member whose bounds hold no range needs As
+:error
+==================
+
+Private Type ItemState
+    Items(5)
+End Type
+
+---
+
+==================
+a type member with empty bounds needs As
+:error
+==================
+
+Private Type ItemState
+    Items()
+End Type
+
+---

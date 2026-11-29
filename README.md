@@ -46,7 +46,7 @@ This is a `v0.x` public release.
 
 The grammar is already usable for syntax-aware tooling such as highlighting,
 folding, tags, outline extraction, and initial symbol analysis. The current test
-suite covers 262 focused VBA corpus cases, 76 VB6 corpus cases, generated
+suite covers 262 focused VBA corpus cases, 80 VB6 corpus cases, generated
 `Select Case` stress coverage through 500 clauses, and 481 checked-in VBA
 example files without `ERROR` or `MISSING` recovery nodes. The `vb6` parser is
 additionally measured against 1,436 real VB6 source files from 71 public
@@ -68,7 +68,7 @@ vba/test/corpus/           262 VBA corpus cases
 vb6/grammar.js             module.exports = require("../common/define-grammar")("vb6")
 vb6/src/scanner.c          the external scanner (see Design principles)
 vb6/src/                   generated vb6 parser
-vb6/test/corpus/           76 VB6 corpus cases
+vb6/test/corpus/           80 VB6 corpus cases
 corpus/                    provenance of the VB6 acceptance corpus; the source files are fetched, not vendored
 examples/                  481 VBA example files
 ```
@@ -327,7 +327,8 @@ and adds:
   `name:` is a call followed by a separator (`Case Else: Beep2: Exit Sub`);
   a line continued with ` _` does not start a new line
 - `End` followed by a comment or by `Else`, `Line` without a start point
-  (`pic.Line -(x2, y2)`), a `Type` member without `As`, a comparison as a `For`
+  (`pic.Line -(x2, y2)`), a `Type` member without `As` when its bounds hold a
+  range (`Items(0 To n)`), a comparison as a `For`
   bound or step, and `ReDim` targets with an indexed receiver
   (`ReDim a(i).b(0)`)
 - date literals restricted to the MS-VBAL date and time forms (`#1/2/2000#`,
@@ -702,7 +703,7 @@ Measured on 2026-11-27 with tree-sitter CLI 0.26.9:
 | VB6 corpus, transcoded | 1,433 of 1,436 files parse with zero `ERROR` and zero `MISSING`. The other three carry syntax errors VB6 itself rejects and are listed with the defect in `corpus/EXCLUDED.json`; the runner reports them separately |
 | VB6 corpus, raw bytes | nine further files fail on non-ASCII identifiers in legacy code pages |
 | VBA corpus under `vba` | 262 of 262 cases; 481 of 481 example files without `ERROR` or `MISSING` |
-| VB6 corpus cases under `vb6` | 76 of 76 |
+| VB6 corpus cases under `vb6` | 80 of 80 |
 | VBA corpus under `vb6` | 229 of 229 cases run, 33 skipped by design as listed above |
 | Parse time | the largest corpus file, a 2.2 MB module, parses in about 320 ms (6.9 MB/s); a 500 KB `.frm` in about 75 ms (`tree-sitter parse --time` on Windows 11 with MinGW gcc, where v0.14.5 takes about 990 ms and 225 ms) |
 

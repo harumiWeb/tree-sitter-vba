@@ -155,6 +155,10 @@ module.exports = function defineGrammar(dialect) {
       // `Foo(...)`) or of a condition (parenthesized first argument); see
       // _logical_comparison.
       ...(isVB6 ? [[$._logical_comparison, $._condition_expression]] : []),
+      // VB6 only. `Items(0 To 5) As Long` / `Items(0 To 5)`: a Type member's bounds
+      // are those of a member with As or the ranged bounds of one without, and
+      // only the token after the `)` tells which; see type_member.
+      ...(isVB6 ? [[$._plain_array_bound, $.array_bound], [$._array_range, $.array_bound]] : []),
       // VB6 only. `Foo a.b, c` / `Foo f(x), c`: the first argument can be read as the
       // implicit-member-first list or as an ordinary argument; the trees are the same
       // shape and prec.dynamic picks the former, which is the one that also covers
@@ -422,13 +426,21 @@ module.exports = function defineGrammar(dialect) {
       // `Items(0 To n)`; MS-VBAL requires the clause. A member named `End` keeps the
       // required `As`, or it could not be told from `End Type`. Like a member after a
       // dot, a VB6 Type member may be named by a reserved word (`Next As Long`).
+      // VB6: the As clause may be left out only when the bounds hold a range:
+      // `Items(0 To 5)` and `Items(5, 0 To 3)` are Variant arrays, while `Flags`,
+      // `Total!`, `Items(5)` and `Items()` are compile errors (checked with VB6 SP6).
+      // Without a `To` the line reads as a statement, which a Type block rejects.
       type_member: ($) =>
         isVB6
           ? choice(
               seq(
                 field("name", choice(reserved("member", $.identifier), $.bang_identifier)),
                 optional(field("bounds", $.array_bounds)),
-                optional(field("type", $.as_type_clause)),
+                field("type", $.as_type_clause),
+              ),
+              seq(
+                field("name", reserved("member", $.identifier)),
+                field("bounds", alias($._ranged_array_bounds, $.array_bounds)),
               ),
               seq(
                 field("name", alias(caseInsensitive("End"), $.identifier)),
@@ -1047,6 +1059,25 @@ module.exports = function defineGrammar(dialect) {
       fixed_string_length: ($) => seq("*", field("length", $._expression)),
 
       array_bounds: ($) => seq("(", optional(commaSep1($.array_bound)), ")"),
+
+      // VB6: array bounds with at least one range, for a Type member without As (see
+      // type_member). The bounds before the first range are plain, so each list has
+      // one reading.
+      ...(isVB6
+        ? {
+            _ranged_array_bounds: ($) =>
+              seq(
+                "(",
+                repeat(seq(alias($._plain_array_bound, $.array_bound), ",")),
+                alias($._array_range, $.array_bound),
+                repeat(seq(",", $.array_bound)),
+                ")",
+              ),
+            _plain_array_bound: ($) => $._expression,
+            _array_range: ($) =>
+              seq(field("lower", $._expression), caseInsensitive("To"), field("upper", $._expression)),
+          }
+        : {}),
 
       array_bound: ($) =>
         choice(
