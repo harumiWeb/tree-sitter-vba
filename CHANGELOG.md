@@ -2,7 +2,7 @@
 
 All notable changes to tree-sitter-vba will be documented in this file.
 
-## Unreleased
+## [v0.14.6] - 2026-11-30
 
 All entries concern the `vb6` parser; the `vba` parser is unchanged. See
 [ADR 0006](docs/adr/0006-vb6-statements-require-separators.md) for the

@@ -5,6 +5,10 @@
 - A construct that is valid in both dialects still belongs behind `isVB6` if the base `vba` grammar never accepted it. Widening `vba` changes trees downstream consumers already handle and costs parse states, and the browser artifact sits at 89% of Chromium's 8 MiB synchronous-instantiation limit before any addition. Measure the state delta and the artifact size before un-gating anything.
 - When a corpus test expectation looks wrong, check the test before the grammar: the split call was baked into a `vb6` expectation and `tree-sitter test` was green.
 
+## Release metadata and generated parsers
+
+- A version bump changes the semantic-version metadata embedded in generated `parser.c`, even when the grammar is unchanged. After updating `tree-sitter.json`, regenerate the parsers, synchronize `bindings/go/parser.c`, and run `pnpm check:go-parser` before pushing a release PR.
+
 ## Call syntax whitespace
 
 - VBA call forms such as `Foo (x)` and `Foo(x)` can be semantically different, but this grammar treats whitespace as `extras`; document that limitation whenever call syntax behavior is changed.
