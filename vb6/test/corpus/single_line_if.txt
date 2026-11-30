@@ -1,0 +1,265 @@
+==================
+single-line if branches ending in colons
+==================
+
+Sub TrailingColons()
+    If s <> "" Then n = 2:
+    If x Then GoSub calc:  'note
+    If x Then a = b: 'Call f(1)
+    If x Then a = 1: b = 2:
+    If x Then a = 1:: b = 2
+    If x Then Exit Sub:
+    If x Then If y Then a = 1: b = 2:
+End Sub
+
+---
+
+(source_file
+  (newline)
+  (sub_declaration
+    name: (identifier)
+    parameters: (parameter_list)
+    (newline)
+    body: (block
+      (single_line_if_statement
+        condition: (comparison_expression
+          left: (identifier)
+          operator: (comparison_operator)
+          right: (string_literal))
+        consequence: (assignment_statement
+          left: (identifier)
+          right: (number_literal)))
+      (newline)
+      (single_line_if_statement
+        condition: (identifier)
+        consequence: (gosub_statement
+          target: (identifier)))
+      (comment)
+      (newline)
+      (single_line_if_statement
+        condition: (identifier)
+        consequence: (assignment_statement
+          left: (identifier)
+          right: (identifier)))
+      (comment)
+      (newline)
+      (single_line_if_statement
+        condition: (identifier)
+        consequence: (inline_statement_sequence
+          (assignment_statement
+            left: (identifier)
+            right: (number_literal))
+          (assignment_statement
+            left: (identifier)
+            right: (number_literal))))
+      (newline)
+      (single_line_if_statement
+        condition: (identifier)
+        consequence: (inline_statement_sequence
+          (assignment_statement
+            left: (identifier)
+            right: (number_literal))
+          (assignment_statement
+            left: (identifier)
+            right: (number_literal))))
+      (newline)
+      (single_line_if_statement
+        condition: (identifier)
+        consequence: (exit_statement))
+      (newline)
+      (single_line_if_statement
+        condition: (identifier)
+        consequence: (single_line_if_statement
+          condition: (identifier)
+          consequence: (inline_statement_sequence
+            (assignment_statement
+              left: (identifier)
+              right: (number_literal))
+            (assignment_statement
+              left: (identifier)
+              right: (number_literal)))))
+      (newline))
+    end: (end_sub_statement))
+  (newline))
+
+==================
+single-line if with an empty branch
+==================
+
+Sub EmptyBranches()
+    If x Then Else y = 2
+    If x Then a = 1: Else b = 2:
+    If x Then a = 1 Else
+    If x Then a = 1 _
+    Else: b = 2
+End Sub
+
+---
+
+(source_file
+  (newline)
+  (sub_declaration
+    name: (identifier)
+    parameters: (parameter_list)
+    (newline)
+    body: (block
+      (single_line_if_statement
+        condition: (identifier)
+        alternative: (assignment_statement
+          left: (identifier)
+          right: (number_literal)))
+      (newline)
+      (single_line_if_statement
+        condition: (identifier)
+        consequence: (assignment_statement
+          left: (identifier)
+          right: (number_literal))
+        alternative: (assignment_statement
+          left: (identifier)
+          right: (number_literal)))
+      (newline)
+      (single_line_if_statement
+        condition: (identifier)
+        consequence: (assignment_statement
+          left: (identifier)
+          right: (number_literal)))
+      (newline)
+      (single_line_if_statement
+        condition: (identifier)
+        consequence: (assignment_statement
+          left: (identifier)
+          right: (number_literal))
+        (line_continuation)
+        alternative: (assignment_statement
+          left: (identifier)
+          right: (number_literal)))
+      (newline))
+    end: (end_sub_statement))
+  (newline))
+
+==================
+a single-line if runs to the end of the line
+==================
+
+Sub WholeLine()
+    If x Then GoSub calc: a = 1: b = 2
+    If c Then Log s: Stop: Resume
+    If x Then If y Then a = 1: b = 2: Else c = 3
+End Sub
+
+---
+
+(source_file
+  (newline)
+  (sub_declaration
+    name: (identifier)
+    parameters: (parameter_list)
+    (newline)
+    body: (block
+      (single_line_if_statement
+        condition: (identifier)
+        consequence: (inline_statement_sequence
+          (gosub_statement
+            target: (identifier))
+          (assignment_statement
+            left: (identifier)
+            right: (number_literal))
+          (assignment_statement
+            left: (identifier)
+            right: (number_literal))))
+      (newline)
+      (single_line_if_statement
+        condition: (identifier)
+        consequence: (inline_statement_sequence
+          (call_statement
+            callee: (identifier)
+            arguments: (unparenthesized_argument_list
+              (identifier)))
+          (stop_statement)
+          (resume_statement)))
+      (newline)
+      (single_line_if_statement
+        condition: (identifier)
+        consequence: (single_line_if_statement
+          condition: (identifier)
+          consequence: (inline_statement_sequence
+            (assignment_statement
+              left: (identifier)
+              right: (number_literal))
+            (assignment_statement
+              left: (identifier)
+              right: (number_literal)))
+          alternative: (assignment_statement
+            left: (identifier)
+            right: (number_literal))))
+      (newline))
+    end: (end_sub_statement))
+  (newline))
+
+==================
+a single-line if inside an inline loop swallows its Next
+:error
+==================
+
+Sub SwallowedNext()
+    For i = 1 To 2: If ready Then total = total + 1: Next i
+End Sub
+
+---
+
+==================
+line-numbered single-line if
+==================
+
+Sub Numbered()
+134   s = s & d
+135   If bWaiting Then Exit Sub
+529:  If e >= 1 Then GoTo 530
+140   If x Then
+150   End If
+End Sub
+
+---
+
+(source_file
+  (newline)
+  (sub_declaration
+    name: (identifier)
+    parameters: (parameter_list)
+    (newline)
+    body: (block
+      (line_number_statement
+        number: (line_number_literal)
+        statement: (assignment_statement
+          left: (identifier)
+          right: (binary_expression
+            (identifier)
+            (identifier))))
+      (newline)
+      (single_line_if_statement
+        start_line: (line_number_prefix
+          (line_number_literal))
+        condition: (identifier)
+        consequence: (exit_statement))
+      (newline)
+      (single_line_if_statement
+        start_line: (line_number_prefix
+          (line_number_literal))
+        condition: (comparison_expression
+          left: (identifier)
+          operator: (comparison_operator)
+          right: (number_literal))
+        consequence: (goto_statement
+          target: (line_number_literal)))
+      (newline)
+      (if_statement
+        start_line: (line_number_prefix
+          (line_number_literal))
+        condition: (identifier))
+      (newline)
+      (end_if_fragment
+        start_line: (line_number_prefix
+          (line_number_literal)))
+      (newline))
+    end: (end_sub_statement))
+  (newline))

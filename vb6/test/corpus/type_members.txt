@@ -1,0 +1,92 @@
+==================
+a type member without As has a range in its bounds
+==================
+
+Private Type ItemState
+    Items(0 To MAX_ITEMS)
+    Grid(3, 1 To 2)
+    End As Long
+    Name As String * 20
+End Type
+
+---
+
+(source_file
+  (newline)
+  (type_declaration
+    visibility: (visibility)
+    name: (identifier)
+    (newline)
+    (type_member
+      name: (identifier)
+      bounds: (array_bounds
+        (array_bound
+          lower: (number_literal)
+          upper: (identifier))))
+    (newline)
+    (type_member
+      name: (identifier)
+      bounds: (array_bounds
+        (array_bound
+          (number_literal))
+        (array_bound
+          lower: (number_literal)
+          upper: (number_literal))))
+    (newline)
+    (type_member
+      name: (identifier)
+      type: (as_type_clause
+        type: (type_expression)))
+    (newline)
+    (type_member
+      name: (identifier)
+      type: (as_type_clause
+        type: (type_expression)
+        (fixed_string_length
+          length: (number_literal))))
+    (newline))
+  (newline))
+
+==================
+a scalar type member needs As
+:error
+==================
+
+Private Type ItemState
+    Flags
+End Type
+
+---
+
+==================
+a type member with a type suffix needs As
+:error
+==================
+
+Private Type ItemState
+    Total!
+End Type
+
+---
+
+==================
+a type member whose bounds hold no range needs As
+:error
+==================
+
+Private Type ItemState
+    Items(5)
+End Type
+
+---
+
+==================
+a type member with empty bounds needs As
+:error
+==================
+
+Private Type ItemState
+    Items()
+End Type
+
+---

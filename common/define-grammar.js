@@ -42,6 +42,9 @@ module.exports = function defineGrammar(dialect) {
   // VB6 anchors `#If` / `#ElseIf` to a following blank; VBA keeps the base's token.
   const preprocessorKeyword = (word) =>
     isVB6 ? token(seq(caseInsensitive(word), /[ \t]/)) : caseInsensitive(word);
+  // The comparison on the left of And/Or in a logical_value_expression. VB6 reads
+  // it through a hidden unit rule; see _logical_comparison.
+  const logicalComparison = ($) => (isVB6 ? $._logical_comparison : $.comparison_expression);
 
   // The vba grammar retains the bang_identifier node and unsplit omitted-argument
   // lists. VB6-specific syntax remains behind isVB6 where its parse-table cost
@@ -53,16 +56,47 @@ module.exports = function defineGrammar(dialect) {
 
     extras: ($) => [/[ \t\f]/, $.line_continuation, $.comment],
 
+    // VB6: the four member-operator tokens and the zero-width start of a named
+    // line label, which the scanner emits only at the start of a line. The scanner
+    // also produces `newline`, `line_continuation` and `end_statement`, whose token
+    // can take the newline after `End` (their rules below stay the internal
+    // fallback), so that it knows whether a line was continued. It reads the `Rem`
+    // form of `comment` as well; see the comment rule.
     externals: ($) =>
-      isVB6 ? [$._dot_immediate, $._dot_spaced, $._bang_immediate, $._bang_spaced] : [],
+      isVB6
+        ? [
+            $._dot_immediate,
+            $._dot_spaced,
+            $._bang_immediate,
+            $._bang_spaced,
+            $._label_start,
+            $.newline,
+            $.line_continuation,
+            $.comment,
+            $.end_statement,
+          ]
+        : [],
 
     word: ($) => $.identifier,
 
     // Keep the permissive identifier vocabulary globally, but reserve
     // declaration keywords where a variable declarator name is expected.
+    // VB6 reserves `Else` and `ElseIf`: a single-line If branch may end in colons
+    // (`If a Then If b Then x = 1: Else y = 2`), and where GLR still holds the
+    // reading that continues the colon run, a permissive identifier would let
+    // `Else y = 2` pass as a call to a procedure named Else. It also reserves the
+    // loop terminators `Loop`, `Next` and `Wend`, so that a terminator never
+    // passes as a call to a procedure of that name: in
+    // `For i = 1 To 2: For j = 1 To 2: v = j: Next j: v = i: Next i` the shared-Next
+    // reading otherwise closed the outer loop at `Next j` and called `Next i`.
+    // After a member operator any name is allowed (`node.Next`, the `member` set).
     reserved: {
-      global: (_) => [],
+      global: (_) =>
+        isVB6
+          ? ["Else", "ElseIf", "Loop", "Next", "Wend"].map((word) => caseInsensitive(word))
+          : [],
       variable_declarator: ($) => [$._dim_keyword, $._redim_keyword],
+      ...(isVB6 ? { member: (_) => [] } : {}),
     },
 
     supertypes: ($) => [$.member_expression],
@@ -84,14 +118,21 @@ module.exports = function defineGrammar(dialect) {
       ...(isVB6
         ? [[$.single_line_block, $._colon_for_inline_statement_sequence]]
         : [[$._colon_prefixed_for_block, $._colon_for_inline_statement_sequence]]),
-      [$.goto_statement],
       [$._statement_separator, $._conditional_sub_headers],
       [$._statement_separator, $._conditional_function_headers],
-      [$._print_output_expression, $._primary_expression],
-      [$._unparenthesized_print_output_expression, $._callable_expression],
-      [$._unparenthesized_print_output_expression, $._primary_expression],
-      [$._unparenthesized_print_output_expression, $._expression],
-      [$._unparenthesized_print_output_expression, $._print_output_call_operand],
+      // VBA only. These arise because a VBA block needs no separator between
+      // statements, so a print output or an inline GoTo may end early and leave the
+      // rest of the line to a new statement; VB6 blocks require the separator.
+      ...(isVBA
+        ? [
+            [$.goto_statement],
+            [$._print_output_expression, $._primary_expression],
+            [$._unparenthesized_print_output_expression, $._callable_expression],
+            [$._unparenthesized_print_output_expression, $._primary_expression],
+            [$._unparenthesized_print_output_expression, $._expression],
+            [$._unparenthesized_print_output_expression, $._print_output_call_operand],
+          ]
+        : []),
       // VB6 only. `a.b!` type suffix versus `a.b!c` bang member access; see
       // _member_bang_suffixed_identifier.
       ...(isVB6 ? [[$._member_property, $._member_bang_suffixed_identifier]] : []),
@@ -99,11 +140,25 @@ module.exports = function defineGrammar(dialect) {
       // spaced-first-argument alternative and the generic call; GLR keeps both and
       // the alternative's prec.dynamic 2 settles it.
       ...(isVB6 ? [[$._spaced_implicit_member_expression, $.implicit_member_expression]] : []),
-      // VB6 only. `Line (x1, y1)-(x2, y2)` and the identifier `Line` called with
-      // arguments look identical up to the `)`; the coordinate pair is not an
-      // expression, so GLR drops the call reading at the `-`, and prec.dynamic on
-      // line_statement breaks the tie for the one-pair prefix `Line (a, b)`.
+      // VB6 only. `Line -(x2, y2)` (no start point) and the identifier `Line` in an
+      // expression `Line - (a)` look alike up to the `,` inside the pair; the
+      // coordinate pair is not an expression, so GLR drops one reading there.
       ...(isVB6 ? [[$.line_statement, $._primary_expression]] : []),
+      // VB6 only. `If c Then a: b:` — a colon run after a statement either continues
+      // the sequence or ends the branch; the token after the run decides.
+      ...(isVB6 ? [[$.inline_statement_sequence]] : []),
+      // VB6 only. `ReDim a(i).b(0)`: after `ReDim a` the `(` opens either the bounds
+      // of `a` or the arguments of the receiver `a(i)`; the `.` after `)` decides.
+      ...(isVB6 ? [[$.redim_declarator, $._callable_expression]] : []),
+      // VB6 only. `Foo (a = b And c = d) Or e`: inside the parentheses the first
+      // comparison is the left operand of a logical value (argument list of
+      // `Foo(...)`) or of a condition (parenthesized first argument); see
+      // _logical_comparison.
+      ...(isVB6 ? [[$._logical_comparison, $._condition_expression]] : []),
+      // VB6 only. `Items(0 To 5) As Long` / `Items(0 To 5)`: a Type member's bounds
+      // are those of a member with As or the ranged bounds of one without, and
+      // only the token after the `)` tells which; see type_member.
+      ...(isVB6 ? [[$._plain_array_bound, $.array_bound], [$._array_range, $.array_bound]] : []),
       // VB6 only. `Foo a.b, c` / `Foo f(x), c`: the first argument can be read as the
       // implicit-member-first list or as an ordinary argument; the trees are the same
       // shape and prec.dynamic picks the former, which is the one that also covers
@@ -154,14 +209,14 @@ module.exports = function defineGrammar(dialect) {
       // VB6 only: a comment whose line ends in ` _` continues onto the next line, as
       // in `' Declare Function X Lib "y" ( _` / `ByRef p() As Any) As Long`, which
       // three unrelated corpus projects rely on. The VBA parser keeps the base rule.
+      // VB6 reads the `Rem` form in vb6/src/scanner.c, with the same continuation
+      // rule; this rule is the internal fallback for the `'` form. As an internal
+      // token, `Rem ...` starts like an identifier yet is valid where no identifier
+      // is, and tree-sitter then extracts no keyword that can stand in such a place:
+      // the lexer matched those keywords as prefixes (`Elsey` as `Else` plus `y`).
       comment: (_) =>
         isVB6
-          ? token(
-              choice(
-                seq("'", /(?:[^\r\n]*[ \t]_[ \t]*\r?\n)*[^\r\n]*/),
-                seq(caseInsensitive("Rem"), /(?:[^A-Za-z0-9_\r\n](?:[^\r\n]*[ \t]_[ \t]*\r?\n)*[^\r\n]*)?/),
-              ),
-            )
+          ? token(seq("'", /(?:[^\r\n]*[ \t]_[ \t]*\r?\n)*[^\r\n]*/))
           : token(choice(seq("'", /.*/), seq(caseInsensitive("Rem"), /([ \t].*)?/))),
 
       frm_version_statement: ($) =>
@@ -367,19 +422,37 @@ module.exports = function defineGrammar(dialect) {
 
       // A Type member may be named `End` (`End As KeyState`); `End Type` is told apart
       // by the following token.
+      // VB6 also compiles a member without `As` (a Variant, or the Def* type), as in
+      // `Items(0 To n)`; MS-VBAL requires the clause. A member named `End` keeps the
+      // required `As`, or it could not be told from `End Type`. Like a member after a
+      // dot, a VB6 Type member may be named by a reserved word (`Next As Long`).
+      // VB6: the As clause may be left out only when the bounds hold a range:
+      // `Items(0 To 5)` and `Items(5, 0 To 3)` are Variant arrays, while `Flags`,
+      // `Total!`, `Items(5)` and `Items()` are compile errors (checked with VB6 SP6).
+      // Without a `To` the line reads as a statement, which a Type block rejects.
       type_member: ($) =>
-        seq(
-          field(
-            "name",
-            choice(
-              $.identifier,
-              $.bang_identifier,
-              ...(isVB6 ? [alias(caseInsensitive("End"), $.identifier)] : []),
+        isVB6
+          ? choice(
+              seq(
+                field("name", choice(reserved("member", $.identifier), $.bang_identifier)),
+                optional(field("bounds", $.array_bounds)),
+                field("type", $.as_type_clause),
+              ),
+              seq(
+                field("name", reserved("member", $.identifier)),
+                field("bounds", alias($._ranged_array_bounds, $.array_bounds)),
+              ),
+              seq(
+                field("name", alias(caseInsensitive("End"), $.identifier)),
+                optional(field("bounds", $.array_bounds)),
+                field("type", $.as_type_clause),
+              ),
+            )
+          : seq(
+              field("name", choice($.identifier, $.bang_identifier)),
+              optional(field("bounds", $.array_bounds)),
+              field("type", $.as_type_clause),
             ),
-          ),
-          optional(field("bounds", $.array_bounds)),
-          field("type", $.as_type_clause),
-        ),
 
       type_preprocessor_if: ($) =>
         seq(
@@ -421,7 +494,10 @@ module.exports = function defineGrammar(dialect) {
         ),
 
       enum_member: ($) =>
-        seq(field("name", $.identifier), optional(seq("=", field("value", $._expression)))),
+        seq(
+          field("name", isVB6 ? reserved("member", $.identifier) : $.identifier),
+          optional(seq("=", field("value", $._expression))),
+        ),
 
       declare_sub_statement: ($) =>
         prec.right(
@@ -479,10 +555,12 @@ module.exports = function defineGrammar(dialect) {
 
       preprocessor_block: ($) => repeat1(choice($._preprocessor_item)),
 
+      // VB6: statements inside `#If` follow the block rule (see block);
+      // declarations keep the base shape.
       _preprocessor_item: ($) =>
         choice(
           $.newline,
-          $._statement,
+          ...(isVB6 ? [seq($._statement, $._statement_separator), $._open_statement] : [$._statement]),
           $.declare_sub_statement,
           $.declare_function_statement,
           $.type_declaration,
@@ -781,17 +859,49 @@ module.exports = function defineGrammar(dialect) {
 
       set_accessor: (_) => caseInsensitive("Set"),
 
-      block: ($) => repeat1(choice($._statement_separator, $._statement)),
+      // VB6 follows MS-VBAL 5.4.1: every statement in a block ends at a newline
+      // or a colon. Without that rule GLR may end a statement early and start a
+      // new one on the same line, and the split parses clean: `arr(1).Name = x`
+      // as the call `arr(1)` plus the assignment `.Name = x`, `Set a = New X.Y`
+      // as `New X` plus `.Y`, `Loop Until (p - 1) Mod 8 = 0` as a condition
+      // `(p - 1)` plus the call `Mod 8 = 0`, and `If c Then a Else b` as the flat
+      // fragments `If c Then`, `a`, `Else`, `b`. Which reading won depended on
+      // unrelated context such as a comment on the line before. VBA keeps the
+      // base rule; its consumers depend on the trees it produces.
+      block: ($) =>
+        isVB6 ? repeat1($._block_item) : repeat1(choice($._statement_separator, $._statement)),
 
       conditional_branch_body: ($) =>
-        seq($._statement, repeat(choice($._statement_separator, $._statement))),
+        isVB6
+          ? seq(
+              choice(seq($._statement, $._statement_separator), $._open_statement),
+              repeat($._block_item),
+            )
+          : seq($._statement, repeat(choice($._statement_separator, $._statement))),
+
+      ...(isVB6
+        ? {
+            _block_item: ($) =>
+              choice(
+                $._statement_separator,
+                seq($._statement, $._statement_separator),
+                $._open_statement,
+              ),
+
+            // Statements that a statement may follow on the same line without a
+            // separator: a label (`Retry: x = 1`), the block-If fragments `Else`
+            // and `ElseIf c Then` (`Else x = 1`), and End, whose token already
+            // carries the newline or colon.
+            _open_statement: ($) =>
+              choice($.label_statement, $.elseif_fragment, $.else_fragment, $.end_statement),
+          }
+        : {}),
 
       _statement: ($) =>
         choice(
           $.single_line_if_statement,
           $.if_statement,
-          $.elseif_fragment,
-          $.else_fragment,
+          ...(isVB6 ? [] : [$.elseif_fragment, $.else_fragment]),
           $.end_if_fragment,
           $.select_statement,
           $.for_statement,
@@ -817,10 +927,12 @@ module.exports = function defineGrammar(dialect) {
                 $.rset_statement,
               ]
             : []),
-          $.label_statement,
+          ...(isVB6 ? [] : [$.label_statement]),
           $.line_number_statement,
           $.exit_statement,
-          $.end_statement,
+          // VB6: the End token (newline or colon included) is an _open_statement;
+          // a bare `End` before a comment or `Else` needs a separator like any other.
+          ...(isVB6 ? [alias($._bare_end_statement, $.end_statement)] : [$.end_statement]),
           $.redim_statement,
           $.erase_statement,
           $.open_statement,
@@ -948,6 +1060,25 @@ module.exports = function defineGrammar(dialect) {
 
       array_bounds: ($) => seq("(", optional(commaSep1($.array_bound)), ")"),
 
+      // VB6: array bounds with at least one range, for a Type member without As (see
+      // type_member). The bounds before the first range are plain, so each list has
+      // one reading.
+      ...(isVB6
+        ? {
+            _ranged_array_bounds: ($) =>
+              seq(
+                "(",
+                repeat(seq(alias($._plain_array_bound, $.array_bound), ",")),
+                alias($._array_range, $.array_bound),
+                repeat(seq(",", $.array_bound)),
+                ")",
+              ),
+            _plain_array_bound: ($) => $._expression,
+            _array_range: ($) =>
+              seq(field("lower", $._expression), caseInsensitive("To"), field("upper", $._expression)),
+          }
+        : {}),
+
       array_bound: ($) =>
         choice(
           seq(field("lower", $._expression), caseInsensitive("To"), field("upper", $._expression)),
@@ -1025,35 +1156,74 @@ module.exports = function defineGrammar(dialect) {
           ),
         ),
 
+      // VB6 follows MS-VBAL 5.4.2.9, where each branch is `[":"] statement
+      // *(":" [statement])`: a branch may end in colons (`Then x = 2:`, `Then
+      // GoSub lbl: 'note`), the Then branch may be empty when an Else follows
+      // (`If c Then Else x = 1`), and so may the Else branch. The trailing
+      // colons stay anonymous children of the If, so the branch fields keep
+      // their shape. A VB6 line number may precede it (`135 If c Then Exit Sub`),
+      // as it may precede the block If it shares its prefix with.
       single_line_if_statement: ($) =>
         prec.right(
           seq(
+            ...(isVB6 ? [optional(field("start_line", $.line_number_prefix))] : []),
             caseInsensitive("If"),
             field("condition", $._condition_expression),
             caseInsensitive("Then"),
-            optional(":"),
-            field("consequence", choice($.inline_statement_sequence, $._inline_statement)),
-            optional(
-              seq(
-                caseInsensitive("Else"),
-                isVB6
-                  ? optional(
-                      field(
-                        "alternative",
-                        choice($.inline_statement_sequence, $._inline_statement),
-                      ),
-                    )
-                  : field("alternative", choice($.inline_statement_sequence, $._inline_statement)),
-              ),
-            ),
+            ...(isVB6
+              ? [
+                  choice(
+                    seq(
+                      optional(":"),
+                      field("consequence", choice($.inline_statement_sequence, $._inline_statement)),
+                      repeat(":"),
+                      optional($._single_line_else_branch),
+                    ),
+                    $._single_line_else_branch,
+                  ),
+                ]
+              : [
+                  optional(":"),
+                  field("consequence", choice($.inline_statement_sequence, $._inline_statement)),
+                  optional(
+                    seq(
+                      caseInsensitive("Else"),
+                      field("alternative", choice($.inline_statement_sequence, $._inline_statement)),
+                    ),
+                  ),
+                ]),
           ),
         ),
 
+      ...(isVB6
+        ? {
+            _single_line_else_branch: ($) =>
+              prec.right(
+                seq(
+                  caseInsensitive("Else"),
+                  repeat(":"),
+                  optional(
+                    seq(
+                      field("alternative", choice($.inline_statement_sequence, $._inline_statement)),
+                      repeat(":"),
+                    ),
+                  ),
+                ),
+              ),
+          }
+        : {}),
+
+      // VB6: a run of colons between statements is one repeat1(":"), the same
+      // auxiliary rule as the trailing colons of a single-line If branch. Whether a
+      // run continues the sequence or ends the branch shows only after the run (a
+      // statement, or a newline / Else / comment), so VB6 leaves the choice to GLR
+      // (see conflicts) instead of an associativity: left ends `If c Then a: b: c`
+      // before `c`, right leaves `If c Then a: b:` without a statement to end on.
       inline_statement_sequence: ($) =>
-        prec.left(
+        (isVB6 ? (rule) => rule : prec.left)(
           seq(
             $._inline_statement,
-            repeat1(seq(":", ...(isVB6 ? [repeat(":")] : []), $._inline_statement)),
+            repeat1(seq(isVB6 ? repeat1(":") : ":", $._inline_statement)),
           ),
         ),
 
@@ -1070,7 +1240,10 @@ module.exports = function defineGrammar(dialect) {
           $.with_statement,
           alias($._inline_with_statement, $.with_statement),
           $.exit_statement,
-          $.end_statement,
+          // VB6: only the bare `End`. The End token would take the line's newline
+          // (`If c Then End`) or the colon of an inline loop (`Do: End: Loop`) that
+          // the enclosing block or loop needs as its separator.
+          ...(isVB6 ? [alias($._bare_end_statement, $.end_statement)] : [$.end_statement]),
           $.on_error_statement,
           $.let_statement,
           $.resume_statement,
@@ -1250,17 +1423,21 @@ module.exports = function defineGrammar(dialect) {
           ),
         ),
 
-      _for_header: ($) =>
-        seq(
+      // VB6: the bounds and the step are ordinary expressions, so a comparison is
+      // one too: `For i = 1 To UBound(a) > 0` runs to the Boolean -1 or 0.
+      _for_header: ($) => {
+        const bound = isVB6 ? choice($.comparison_expression, $._expression) : $._expression;
+        return seq(
           optional(field("start_line", $.line_number_prefix)),
           caseInsensitive("For"),
           field("variable", $._assignable_expression),
           "=",
-          field("start", $._expression),
+          field("start", bound),
           caseInsensitive("To"),
-          field("end", $._expression),
-          optional(seq(caseInsensitive("Step"), field("step", $._expression))),
-        ),
+          field("end", bound),
+          optional(seq(caseInsensitive("Step"), field("step", bound))),
+        );
+      },
 
       _for_each_header: ($) =>
         seq(
@@ -1368,7 +1545,7 @@ module.exports = function defineGrammar(dialect) {
               $._inline_statement,
             ),
             $.newline,
-            repeat(choice($._statement_separator, $._statement)),
+            isVB6 ? repeat($._block_item) : repeat(choice($._statement_separator, $._statement)),
           ),
         ),
 
@@ -1410,6 +1587,14 @@ module.exports = function defineGrammar(dialect) {
 
       end_statement: (_) => token(/[Ee][Nn][Dd][ \t]*(?:\r?\n|:)/),
 
+      // VB6: `End` followed by a comment or by `Else`, which the token above cannot
+      // match since it needs the newline or colon right after the keyword:
+      // `End  'exit the program`, `If c Then Stop Else End 'note`. The parser tells
+      // it from `End If` / `End Sub` by the next token, which must be a separator
+      // since VB6 blocks require one after every statement; GLR already forks on
+      // the `End` keyword for `End If` inside a block (the block conflict).
+      ...(isVB6 ? { _bare_end_statement: (_) => caseInsensitive("End") } : {}),
+
       on_goto_statement: ($) =>
         seq(
           caseInsensitive("On"),
@@ -1439,11 +1624,13 @@ module.exports = function defineGrammar(dialect) {
           ),
         ),
 
+      // VBA absorbs a colon and newline after an inline GoTo (`If c Then GoTo X:`).
+      // In VB6 that colon ends the statement like any other, so it stays out.
       goto_statement: ($) =>
         seq(
           caseInsensitive("GoTo"),
           field("target", choice($.identifier, lineNumber($))),
-          optional(seq(":", $.newline)),
+          ...(isVBA ? [optional(seq(":", $.newline))] : []),
         ),
 
       gosub_statement: ($) =>
@@ -1478,7 +1665,19 @@ module.exports = function defineGrammar(dialect) {
           field("right", $._expression),
         ),
 
-      label_statement: ($) => prec(5, seq(field("name", choice($.identifier, lineNumber($))), ":")),
+      // VB6: a named label exists only at the start of a line (MS-VBAL 5.4.1.1); the
+      // scanner's zero-width _label_start marks it. Elsewhere `Beep2:` is a call to
+      // Beep2 followed by a separator, as in `Case Else: Beep2: Exit Sub`.
+      label_statement: ($) =>
+        prec(
+          5,
+          isVB6
+            ? choice(
+                seq($._label_start, field("name", $.identifier), ":"),
+                seq(field("name", lineNumber($)), ":"),
+              )
+            : seq(field("name", choice($.identifier, lineNumber($))), ":"),
+        ),
 
       line_number_prefix: ($) => prec.dynamic(1, prec.right(6, seq(lineNumber($), optional(":")))),
 
@@ -1553,9 +1752,13 @@ module.exports = function defineGrammar(dialect) {
           $.expression_statement,
         ),
 
+      // The base folds a ReDim line containing `).name(` into one opaque token.
+      // The token runs to the last `)` on the line, so in VB6 `ReDim a(0 To
+      // t(0).Item("n")) As Long` left `As Long` behind as a call statement;
+      // VB6 parses the declarators instead (see redim_declarator).
       redim_statement: ($) =>
         choice(
-          $._ambiguous_redim_statement,
+          ...(isVBA ? [$._ambiguous_redim_statement] : []),
           seq($._redim_keyword, optional(caseInsensitive("Preserve")), commaSep1($.redim_declarator)),
         ),
 
@@ -1563,8 +1766,7 @@ module.exports = function defineGrammar(dialect) {
         token(prec(2, /[Rr][Ee][Dd][Ii][Mm][^\r\n]*\)[.!][A-Za-z_][A-Za-z0-9_]*\([^\r\n]*\)/)),
 
       redim_declarator: ($) =>
-        prec(
-          4,
+        (isVB6 ? (rule) => rule : (rule) => prec(4, rule))(
           seq(
             field("name", choice($.identifier, $.bang_identifier, $.member_expression)),
             $.array_bounds,
@@ -1895,19 +2097,20 @@ module.exports = function defineGrammar(dialect) {
       ...(isVB6
         ? {
             // Form / PictureBox / UserControl graphics methods, statement form only:
-            //   Line [Step] (x1, y1) - [Step] (x2, y2) [, [color] [, B[F]]]
+            //   Line [[Step] (x1, y1)] - [Step] (x2, y2) [, [color] [, B[F]]]
             //   [obj.]PSet [Step] (x, y) [, color]
             //   [obj.]Circle [Step] (x, y), radius [, [color] [, [start] [, [end] [, aspect]]]]
             // The `(x, y)` pair is not an expression, so these cannot be calls; the
             // dynamic precedence beats the call_statement reading of `Line (a, b)`.
             // The qualified `obj.Line (...)-(...)` form already exists in the base.
+            // Without a start point Line draws from CurrentX/CurrentY: `Line -(x, y)`,
+            // `Line -Step(dx, dy)`.
             line_statement: ($) =>
               prec.dynamic(
                 10,
                 seq(
                   caseInsensitive("Line"),
-                  optional(caseInsensitive("Step")),
-                  field("start", $.coordinate_pair),
+                  optional(seq(optional(caseInsensitive("Step")), field("start", $.coordinate_pair))),
                   "-",
                   optional(caseInsensitive("Step")),
                   field("end", $.coordinate_pair),
@@ -2051,8 +2254,10 @@ module.exports = function defineGrammar(dialect) {
       // `arr(i) = x` is also readable as a call to `arr` with the comparison `(i) = x`
       // as its argument, and GLR holds both to the end of the line. The base breaks
       // that tie by tree shape, so vba keeps whatever it produced before. VB6 has no
-      // consumers to keep stable and takes the assignment, prec.dynamic 1, which the
-      // spaced-first-argument call (prec.dynamic 2) still outranks for `Foo .Bar = 1`.
+      // consumers to keep stable and takes the assignment with a prec.dynamic bonus.
+      // (`Foo .Bar = 1`, the spaced-first-argument call, has no call-shaped target
+      // and so no assignment reading; since VB6 blocks require separators it can no
+      // longer split into `Foo` plus `.Bar = 1` either.)
       // The bonus is confined to a call-shaped target: on a plain name it would also
       // steer error recovery, turning `x = Foo(` from a MISSING `)` into an ERROR.
       assignment_statement: ($) => {
@@ -2061,8 +2266,11 @@ module.exports = function defineGrammar(dialect) {
           choice($.logical_value_expression, $.comparison_expression, $._expression),
         );
         if (isVB6) {
+          // prec.dynamic 2, not 1: the call reading of `t.C("a") = f(x) Or y` takes
+          // `("a") = f(x) Or y` as one logical_value_expression argument, which
+          // carries prec.dynamic 1 of its own and tied with the assignment.
           return choice(
-            prec.dynamic(1, seq(field("left", $.call_expression), "=", right)),
+            prec.dynamic(2, seq(field("left", $.call_expression), "=", right)),
             seq(
               // `Load = True` inside `Property Get Load()`: Load is a statement keyword
               // only when followed by a target, so a bare `Load =` is an assignment.
@@ -2134,7 +2342,13 @@ module.exports = function defineGrammar(dialect) {
             choice(
               seq(
                 caseInsensitive("Call"),
-                field("callee", choice($.identifier, $.member_expression)),
+                // VB6: any callable as the callee, so that `Call t(i).Close` can read
+                // `t(i)` as the receiver; with an identifier-only callee the parser
+                // committed to `Call t(i)` at the `(` and left `.Close` behind.
+                field(
+                  "callee",
+                  isVB6 ? $._callable_expression : choice($.identifier, $.member_expression),
+                ),
                 optional(field("arguments", $.argument_list)),
               ),
               seq(
@@ -2147,11 +2361,37 @@ module.exports = function defineGrammar(dialect) {
               isVB6
                 ? prec(-1, field("callee", $._callable_expression))
                 : field("callee", $._callable_expression),
-              seq(
-                field("callee", $._callable_expression),
-                field("arguments", choice($.argument_list, $.unparenthesized_argument_list)),
-              ),
-              field("callee", $.call_expression),
+              // VB6: `Foo (x)` is a callee, an unparenthesized list and a
+              // parenthesized argument, as in vba. It also reads as `Foo` with the
+              // argument list `(x)`, as the callee `Foo(x)` and as an expression
+              // statement; negative dynamic precedence on those keeps the tie from
+              // being settled by unrelated context. The callee `Foo(x)` comes next
+              // (-100), so that `Foo(1, 2)`, where the parenthesized argument does not
+              // apply, is always that callee, then `Foo` with the argument list (-101),
+              // then the expression statement (-102). The gaps are wide because the
+              // readings differ inside the parentheses too: in `Foo (a = b And c = d)`
+              // the argument list holds a logical_value_expression, +1 for each
+              // And/Or, where the parenthesized argument holds a
+              // condition_binary_expression, which carries nothing.
+              ...(isVB6
+                ? [
+                    prec.dynamic(
+                      -101,
+                      seq(field("callee", $._callable_expression), field("arguments", $.argument_list)),
+                    ),
+                    seq(
+                      field("callee", $._callable_expression),
+                      field("arguments", $.unparenthesized_argument_list),
+                    ),
+                    prec.dynamic(-100, field("callee", $.call_expression)),
+                  ]
+                : [
+                    seq(
+                      field("callee", $._callable_expression),
+                      field("arguments", choice($.argument_list, $.unparenthesized_argument_list)),
+                    ),
+                    field("callee", $.call_expression),
+                  ]),
             ),
           ),
         ),
@@ -2172,8 +2412,10 @@ module.exports = function defineGrammar(dialect) {
       // text split into a statement plus a trailing expression statement (`GetIndex` +
       // `Key, , x`, or `pointers` + `(0)` in VB6; `Foo` + `GetName("x"), True`
       // in VBA, where `GetName ("x"), True` is a conceivable but invalid call), the
-      // split loses. Unambiguous expression statements are unaffected.
-      expression_statement: ($) => prec.dynamic(-1, $._expression),
+      // split loses. Unambiguous expression statements are unaffected. VB6 has no
+      // expression statements and ranks it below every call reading of
+      // `Foo (...)`; see call_statement.
+      expression_statement: ($) => prec.dynamic(isVB6 ? -102 : -1, $._expression),
 
       ...(isVB6
         ? {
@@ -2253,11 +2495,25 @@ module.exports = function defineGrammar(dialect) {
 
       unparenthesized_argument_list: ($) => $._unparenthesized_argument_sequence,
 
+      // VB6: the start point is optional (`pic.Line -(x2, y2), color` draws from
+      // CurrentX/CurrentY); see line_statement.
       line_range_argument_list: ($) =>
         seq(
-          optional(caseInsensitive("Step")),
-          field("start", $.coordinate_pair),
-          optional(caseInsensitive("Step")),
+          ...(isVB6
+            ? [
+                optional(
+                  seq(
+                    optional(caseInsensitive("Step")),
+                    field("start", $.coordinate_pair),
+                    optional(caseInsensitive("Step")),
+                  ),
+                ),
+              ]
+            : [
+                optional(caseInsensitive("Step")),
+                field("start", $.coordinate_pair),
+                optional(caseInsensitive("Step")),
+              ]),
           "-",
           ...(isVB6 ? [optional(caseInsensitive("Step"))] : []),
           field("end", $.coordinate_pair),
@@ -2392,12 +2648,12 @@ module.exports = function defineGrammar(dialect) {
             prec.left(
               5,
               seq(
-                choice($.comparison_expression, $._expression),
+                choice(logicalComparison($), $._expression),
                 caseInsensitive("And"),
                 $.comparison_expression,
               ),
             ),
-            prec.left(5, seq($.comparison_expression, caseInsensitive("And"), $._expression)),
+            prec.left(5, seq(logicalComparison($), caseInsensitive("And"), $._expression)),
             prec.left(
               5,
               seq(
@@ -2409,12 +2665,12 @@ module.exports = function defineGrammar(dialect) {
             prec.left(
               4,
               seq(
-                choice($.comparison_expression, $._expression),
+                choice(logicalComparison($), $._expression),
                 caseInsensitive("Or"),
                 $.comparison_expression,
               ),
             ),
-            prec.left(4, seq($.comparison_expression, caseInsensitive("Or"), $._expression)),
+            prec.left(4, seq(logicalComparison($), caseInsensitive("Or"), $._expression)),
             prec.left(
               4,
               seq(
@@ -2425,6 +2681,17 @@ module.exports = function defineGrammar(dialect) {
             ),
           ),
         ),
+
+      // VB6: `Foo (a = b And c = d) Or e = 0`. After `Foo (` the parser holds both
+      // the argument list of `Foo(...)` and a parenthesized first argument. On the
+      // `And` the first wants the comparison as the left operand of a
+      // logical_value_expression (a shift), the second as a _condition_expression of
+      // a condition_binary_expression (a reduce), and precedence settled that in the
+      // generator in favour of the shift, so the parenthesized reading died at the
+      // `)` and `Or e = 0` was left over. Reading the left operand through this unit
+      // rule makes both readings reductions, which the declared conflict hands to
+      // GLR; the token after the `)` decides.
+      ...(isVB6 ? { _logical_comparison: ($) => $.comparison_expression } : {}),
 
       condition_binary_expression: ($) =>
         choice(
@@ -2598,7 +2865,13 @@ module.exports = function defineGrammar(dialect) {
       // associativity; see _member_bang_suffixed_identifier.
       _member_property: ($) =>
         choice(
-          prec(6, choice($.identifier, alias(caseInsensitive("Line"), $.identifier))),
+          prec(
+            6,
+            choice(
+              isVB6 ? reserved("member", $.identifier) : $.identifier,
+              alias(caseInsensitive("Line"), $.identifier),
+            ),
+          ),
           ...(isVB6 ? [alias($._member_bang_suffixed_identifier, $.bang_identifier)] : []),
         ),
 
@@ -2667,8 +2940,12 @@ module.exports = function defineGrammar(dialect) {
 
       empty_literal: (_) => caseInsensitive("Empty"),
 
-      // No `"` inside: otherwise `Print #1, "# ..."` lexes `#1, "#` as a date.
-      date_literal: (_) => (isVB6 ? token(/#[^#"\r\n]+#/) : token(/#[^#\r\n]+#/)),
+      // VB6: the MS-VBAL 3.3.3 shape, not "anything between two `#`". The loose
+      // form wins the longest match against the `#` of a file number whenever a
+      // second `#` follows on the line: `Close #i, #j`, `Seek #i, 1 '#1#`,
+      // `Get #b, , s: Close #b`. A date must be numbers and month names joined by
+      // date and time separators, which an identifier, a `(` or a `'` breaks.
+      date_literal: (_) => (isVB6 ? token(vb6DateLiteral()) : token(/#[^#\r\n]+#/)),
 
       guid_literal: (_) => token(/\{[0-9A-Fa-f-]+\}/),
 
@@ -2692,6 +2969,52 @@ function commaSep1(rule) {
 
 function lineNumber($) {
   return prec(1, alias($.number_literal, $.line_number_literal));
+}
+
+// MS-VBAL 3.3.3 date-literal:
+//   "#" *WSC date-or-time *WSC "#"
+//   date-or-time = (date-value 1*WSC time-value) / date-value / time-value
+//   date-value   = part date-separator part [date-separator part], part = digits / month name
+//   date-separator = 1*WSC / (*WSC ("/" / "-" / ",") *WSC)
+//   time-value   = (hour ampm) / (hour time-separator minute [time-separator second] [ampm])
+//   time-separator = *WSC (":" / ".") *WSC,  ampm = *WSC ("am" / "pm" / "a" / "p")
+// Month names are the English names and their three-letter abbreviations.
+// The token is the same everywhere, as in VB6, whose lexer reads a date without
+// regard to the statement: compiled with VB6 SP6, `Print #1, 5#` in a form prints
+// the date January 5, and `Write #1, 1#, 2#` and `Put #1, 1, 0#` are syntax
+// errors. A file number of a name, as in `Close #i, #j`, never has the shape.
+function vb6DateLiteral() {
+  const ws = "[ \\t]";
+  const digits = "\\d+";
+  const month = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+  ]
+    .map((name) => {
+      const abbreviation = caseInsensitive(name.slice(0, 3)).source;
+      const rest = name.slice(3);
+      return rest ? `${abbreviation}(?:${caseInsensitive(rest).source})?` : abbreviation;
+    })
+    .join("|");
+  const part = `(?:${digits}|${month})`;
+  const dateSeparator = `(?:${ws}*[/,\\-]${ws}*|${ws}+)`;
+  const numericDate = `${digits}${dateSeparator}${digits}(?:${dateSeparator}${digits})?`;
+  const namedDate = `(?:(?:${month})${dateSeparator}${digits}|${digits}${dateSeparator}(?:${month}))(?:${dateSeparator}${part})?`;
+  const date = `(?:${numericDate}|${namedDate})`;
+  const timeSeparator = `${ws}*[:.]${ws}*`;
+  const ampm = `${ws}*[AaPp][Mm]?`;
+  const time = `(?:${digits}${ampm}|${digits}${timeSeparator}${digits}(?:${timeSeparator}${digits})?(?:${ampm})?)`;
+  return new RegExp(`#${ws}*(?:${date}${ws}+${time}|${date}|${time})${ws}*#`);
 }
 
 function caseInsensitive(keyword) {

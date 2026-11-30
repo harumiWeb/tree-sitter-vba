@@ -1,0 +1,167 @@
+==================
+a word that begins with a keyword is one identifier
+==================
+
+Sub Words()
+    If c Then Foo Elsewhere
+    Thenb = Tox
+    For Stepper = 1 To Toggle Step Stepsize: Next Stepper
+    Do Until Untilx: Loop
+    r = a Mod Modb
+End Sub
+
+---
+
+(source_file
+  (newline)
+  (sub_declaration
+    name: (identifier)
+    parameters: (parameter_list)
+    (newline)
+    body: (block
+      (single_line_if_statement
+        condition: (identifier)
+        consequence: (call_statement
+          callee: (identifier)
+          arguments: (unparenthesized_argument_list
+            (identifier))))
+      (newline)
+      (assignment_statement
+        left: (identifier)
+        right: (identifier))
+      (newline)
+      (for_statement
+        variable: (identifier)
+        start: (number_literal)
+        end: (identifier)
+        step: (identifier)
+        next_variables: (next_variable_list
+          (identifier)))
+      (newline)
+      (do_statement
+        (do_condition
+          condition: (identifier)))
+      (newline)
+      (assignment_statement
+        left: (identifier)
+        right: (binary_expression
+          (identifier)
+          (identifier)))
+      (newline))
+    end: (end_sub_statement))
+  (newline))
+
+==================
+Elsey after a statement in a single-line If is not Else plus y
+:error
+==================
+
+Sub A()
+    If c Then x = 1 Elsey = 2
+End Sub
+
+---
+
+==================
+Tox after the start value of a For is not To plus x
+:error
+==================
+
+Sub A()
+    For i = 1 Tox
+    Next
+End Sub
+
+---
+
+==================
+Thenb after an If condition is not Then plus b
+:error
+==================
+
+Sub A()
+    If c Thenb
+    End If
+End Sub
+
+---
+
+==================
+Untilx after Do is not Until plus x
+:error
+==================
+
+Sub A()
+    Do Untilx > 1
+    Loop
+End Sub
+
+---
+
+==================
+Modb after an operand is not Mod plus b
+:error
+==================
+
+Sub A()
+    r = a Modb
+End Sub
+
+---
+
+==================
+Rem comments, continued Rem comments and words that begin with Rem
+==================
+
+Rem top
+REM
+Sub A()
+    Rem foo _
+    continued
+    x = 1: Rem c
+    Remark = 1
+Remark: x = 1
+Rem: x
+    Rem _
+    y = 2
+    Rem-dash
+End Sub
+
+---
+
+(source_file
+  (newline)
+  (comment)
+  (newline)
+  (comment)
+  (newline)
+  (sub_declaration
+    name: (identifier)
+    parameters: (parameter_list)
+    (newline)
+    (comment)
+    body: (block
+      (newline)
+      (assignment_statement
+        left: (identifier)
+        right: (number_literal))
+      (comment)
+      (newline)
+      (assignment_statement
+        left: (identifier)
+        right: (number_literal))
+      (newline)
+      (label_statement
+        name: (identifier))
+      (assignment_statement
+        left: (identifier)
+        right: (number_literal))
+      (newline)
+      (comment)
+      (newline)
+      (comment)
+      (newline)
+      (comment)
+      (newline))
+    end: (end_sub_statement))
+  (newline))

@@ -3547,6 +3547,11 @@
     "fields": {}
   },
   {
+    "type": "end_statement",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "end_sub_statement",
     "named": true,
     "fields": {}
@@ -4496,6 +4501,10 @@
             "named": true
           },
           {
+            "type": "comparison_expression",
+            "named": true
+          },
+          {
             "type": "date_literal",
             "named": true
           },
@@ -4594,6 +4603,10 @@
             "named": true
           },
           {
+            "type": "comparison_expression",
+            "named": true
+          },
+          {
             "type": "date_literal",
             "named": true
           },
@@ -4679,6 +4692,10 @@
           },
           {
             "type": "call_expression",
+            "named": true
+          },
+          {
+            "type": "comparison_expression",
             "named": true
           },
           {
@@ -5323,16 +5340,6 @@
           }
         ]
       }
-    },
-    "children": {
-      "multiple": false,
-      "required": false,
-      "types": [
-        {
-          "type": "newline",
-          "named": true
-        }
-      ]
     }
   },
   {
@@ -6302,7 +6309,7 @@
       },
       "start": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "coordinate_pair",
@@ -6406,7 +6413,7 @@
       },
       "start": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "coordinate_pair",
@@ -9083,7 +9090,7 @@
     "fields": {},
     "children": {
       "multiple": true,
-      "required": false,
+      "required": true,
       "types": [
         {
           "type": "redim_declarator",
@@ -10105,7 +10112,7 @@
       },
       "consequence": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "assignment_statement",
@@ -10297,6 +10304,16 @@
           },
           {
             "type": "write_statement",
+            "named": true
+          }
+        ]
+      },
+      "start_line": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "line_number_prefix",
             "named": true
           }
         ]
@@ -10596,7 +10613,7 @@
       },
       "type": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "as_type_clause",
@@ -11727,10 +11744,6 @@
   },
   {
     "type": "empty_literal",
-    "named": true
-  },
-  {
-    "type": "end_statement",
     "named": true
   },
   {

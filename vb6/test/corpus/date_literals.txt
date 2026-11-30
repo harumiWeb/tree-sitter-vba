@@ -1,0 +1,250 @@
+==================
+date literals in the MS-VBAL date and time forms
+==================
+
+Sub Dates()
+    d = #1/2/2000#
+    d = #2026-01-31#
+    d = #1/1/2000 12:00:00 AM#
+    d = #Jan 1, 2000#
+    t = #12:30:00 PM#
+    t = #12 PM#
+    Print #1, #1/2/2000#
+End Sub
+
+---
+
+(source_file
+  (newline)
+  (sub_declaration
+    name: (identifier)
+    parameters: (parameter_list)
+    (newline)
+    body: (block
+      (assignment_statement
+        left: (identifier)
+        right: (date_literal))
+      (newline)
+      (assignment_statement
+        left: (identifier)
+        right: (date_literal))
+      (newline)
+      (assignment_statement
+        left: (identifier)
+        right: (date_literal))
+      (newline)
+      (assignment_statement
+        left: (identifier)
+        right: (date_literal))
+      (newline)
+      (assignment_statement
+        left: (identifier)
+        right: (date_literal))
+      (newline)
+      (assignment_statement
+        left: (identifier)
+        right: (date_literal))
+      (newline)
+      (print_statement
+        number: (file_number
+          (file_number_literal
+            number: (number_literal)))
+        output: (output_list
+          value: (date_literal)))
+      (newline))
+    end: (end_sub_statement))
+  (newline))
+
+==================
+file numbers are not swallowed by a later hash on the line
+==================
+
+Sub FileNumbers()
+    Close #i, #j
+    Seek #i, 1 '#1# 2008-06-05
+    Get #f, l * n + 1, rec '#2# ...
+    Put #j, , buf(1) '#3# 2003-12-04
+    s = Space$(LOF(b)): Get #b, , s: Close #b
+    Print #b, a(0);: Close #b
+End Sub
+
+---
+
+(source_file
+  (newline)
+  (sub_declaration
+    name: (identifier)
+    parameters: (parameter_list)
+    (newline)
+    body: (block
+      (close_statement
+        (file_number
+          (file_number_literal
+            number: (identifier)))
+        (file_number
+          (file_number_literal
+            number: (identifier))))
+      (newline)
+      (seek_statement
+        number: (file_number
+          (file_number_literal
+            number: (identifier)))
+        position: (number_literal))
+      (comment)
+      (newline)
+      (get_statement
+        number: (file_number
+          (file_number_literal
+            number: (identifier)))
+        record: (binary_expression
+          (binary_expression
+            (identifier)
+            (identifier))
+          (number_literal))
+        target: (identifier))
+      (comment)
+      (newline)
+      (put_statement
+        number: (file_number
+          (file_number_literal
+            number: (identifier)))
+        source: (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (number_literal))))
+      (comment)
+      (newline)
+      (assignment_statement
+        left: (identifier)
+        right: (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (call_expression
+              function: (identifier)
+              arguments: (argument_list
+                (identifier))))))
+      (get_statement
+        number: (file_number
+          (file_number_literal
+            number: (identifier)))
+        target: (identifier))
+      (close_statement
+        (file_number
+          (file_number_literal
+            number: (identifier))))
+      (newline)
+      (print_statement
+        number: (file_number
+          (file_number_literal
+            number: (identifier)))
+        output: (output_list
+          value: (call_expression
+            function: (identifier)
+            arguments: (argument_list
+              (number_literal)))
+          position: (char_position)))
+      (close_statement
+        (file_number
+          (file_number_literal
+            number: (identifier))))
+      (newline))
+    end: (end_sub_statement))
+  (newline))
+
+==================
+VB6 reads a date where a file statement could take its file number
+==================
+
+Sub DatesWhereAFileNumberCouldStand()
+    Print #1, 5#
+    Print #1, 1, 2#
+    Print #1/1/2000#
+    Close #1, 2#
+End Sub
+
+---
+
+(source_file
+  (newline)
+  (sub_declaration
+    name: (identifier)
+    parameters: (parameter_list)
+    (newline)
+    body: (block
+      (call_statement
+        callee: (identifier)
+        arguments: (output_list
+          value: (date_literal)))
+      (newline)
+      (call_statement
+        callee: (identifier)
+        arguments: (output_list
+          value: (date_literal)))
+      (newline)
+      (call_statement
+        callee: (identifier)
+        arguments: (output_list
+          value: (date_literal)))
+      (newline)
+      (close_statement
+        (file_number
+          (date_literal)))
+      (newline))
+    end: (end_sub_statement))
+  (newline))
+
+==================
+numeric dates may separate their parts with blanks or commas
+==================
+
+Sub SeparatedDates()
+    d = #1 2 2000#
+    d = #1,2,2000#
+    d = #1, 2, 2000#
+    d = #1 2 2000 10:30 PM#
+    v = Array(#1,2#, #3 4 2001#)
+    Me.Print #1 2 2000#
+End Sub
+
+---
+
+(source_file
+  (newline)
+  (sub_declaration
+    name: (identifier)
+    parameters: (parameter_list)
+    (newline)
+    body: (block
+      (assignment_statement
+        left: (identifier)
+        right: (date_literal))
+      (newline)
+      (assignment_statement
+        left: (identifier)
+        right: (date_literal))
+      (newline)
+      (assignment_statement
+        left: (identifier)
+        right: (date_literal))
+      (newline)
+      (assignment_statement
+        left: (identifier)
+        right: (date_literal))
+      (newline)
+      (assignment_statement
+        left: (identifier)
+        right: (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (date_literal)
+            (date_literal))))
+      (newline)
+      (call_statement
+        callee: (qualified_member_expression
+          receiver: (identifier)
+          member: (identifier))
+        arguments: (output_list
+          value: (date_literal)))
+      (newline))
+    end: (end_sub_statement))
+  (newline))

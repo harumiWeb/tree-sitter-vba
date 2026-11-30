@@ -1,0 +1,205 @@
+==================
+named labels only at the start of a line
+==================
+
+Sub Labels()
+Retry:
+ErrHandler: x = 1
+    Indented: y = 2
+10: z = 3
+    Select Case n
+        Case Else: Beep2: Exit Sub
+    End Select
+    a = Time$: DoIt: b = 1
+    Log "x": Beep2: If c Then Stop
+    Foo name:=1
+Else1:
+End Sub
+
+---
+
+(source_file
+  (newline)
+  (sub_declaration
+    name: (identifier)
+    parameters: (parameter_list)
+    (newline)
+    body: (block
+      (label_statement
+        name: (identifier))
+      (newline)
+      (label_statement
+        name: (identifier))
+      (assignment_statement
+        left: (identifier)
+        right: (number_literal))
+      (newline)
+      (label_statement
+        name: (identifier))
+      (assignment_statement
+        left: (identifier)
+        right: (number_literal))
+      (newline)
+      (label_statement
+        name: (line_number_literal))
+      (assignment_statement
+        left: (identifier)
+        right: (number_literal))
+      (newline)
+      (select_statement
+        value: (identifier)
+        (newline)
+        (case_clause
+          body: (block
+            (call_statement
+              callee: (identifier))
+            (exit_statement)
+            (newline))))
+      (newline)
+      (assignment_statement
+        left: (identifier)
+        right: (identifier))
+      (call_statement
+        callee: (identifier))
+      (assignment_statement
+        left: (identifier)
+        right: (number_literal))
+      (newline)
+      (call_statement
+        callee: (identifier)
+        arguments: (unparenthesized_argument_list
+          (string_literal)))
+      (call_statement
+        callee: (identifier))
+      (single_line_if_statement
+        condition: (identifier)
+        consequence: (stop_statement))
+      (newline)
+      (call_statement
+        callee: (identifier)
+        arguments: (unparenthesized_argument_list
+          (named_argument
+            name: (identifier)
+            value: (number_literal))))
+      (newline)
+      (label_statement
+        name: (identifier))
+      (newline))
+    end: (end_sub_statement))
+  (newline))
+
+==================
+a continued line does not start a label; keywords before a colon stay statements
+==================
+
+Sub Continued()
+    x = 1: _
+Retry: y = 2
+    If a Then
+        b = 1
+    Else: c = 1
+    End If
+    Do
+    Loop: d = 1
+    For i = 1 To 2
+    Next: e = 1
+End Sub
+
+---
+
+(source_file
+  (newline)
+  (sub_declaration
+    name: (identifier)
+    parameters: (parameter_list)
+    (newline)
+    body: (block
+      (assignment_statement
+        left: (identifier)
+        right: (number_literal))
+      (line_continuation)
+      (call_statement
+        callee: (identifier))
+      (assignment_statement
+        left: (identifier)
+        right: (number_literal))
+      (newline)
+      (if_statement
+        condition: (identifier))
+      (newline)
+      (assignment_statement
+        left: (identifier)
+        right: (number_literal))
+      (newline)
+      (else_fragment)
+      (assignment_statement
+        left: (identifier)
+        right: (number_literal))
+      (newline)
+      (end_if_fragment)
+      (newline)
+      (do_statement
+        (newline))
+      (assignment_statement
+        left: (identifier)
+        right: (number_literal))
+      (newline)
+      (for_statement
+        variable: (identifier)
+        start: (number_literal)
+        end: (number_literal)
+        (newline))
+      (assignment_statement
+        left: (identifier)
+        right: (number_literal))
+      (newline))
+    end: (end_sub_statement))
+  (newline))
+
+==================
+a label on the line after a continued End starts a new line
+==================
+
+Sub AfterEnd()
+    x = 1: _
+    End
+Retry: y = 2
+    If c Then Stop Else _
+    End:
+Again: z = 3
+End Sub
+
+---
+
+(source_file
+  (newline)
+  (sub_declaration
+    name: (identifier)
+    parameters: (parameter_list)
+    (newline)
+    body: (block
+      (assignment_statement
+        left: (identifier)
+        right: (number_literal))
+      (line_continuation)
+      (end_statement)
+      (label_statement
+        name: (identifier))
+      (assignment_statement
+        left: (identifier)
+        right: (number_literal))
+      (newline)
+      (single_line_if_statement
+        condition: (identifier)
+        consequence: (stop_statement)
+        (line_continuation)
+        alternative: (end_statement))
+      (newline)
+      (label_statement
+        name: (identifier))
+      (assignment_statement
+        left: (identifier)
+        right: (number_literal))
+      (newline))
+    end: (end_sub_statement))
+  (newline))

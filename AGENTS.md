@@ -17,7 +17,9 @@ root: .   (shared grammar core in common/, dialect dirs vba/ and vb6/, VB6 corpu
 │   │   ├── 0001-stable-ast-field-contract.md
 │   │   ├── 0002-generated-parser-artifacts.md
 │   │   ├── 0003-conditional-procedure-branch-bodies.md
-│   │   └── 0004-xlflow-lint-compatible-cst-evolution.md
+│   │   ├── 0004-xlflow-lint-compatible-cst-evolution.md
+│   │   ├── 0005-vba-parser-stays-the-base-grammar.md
+│   │   └── 0006-vb6-statements-require-separators.md
 │   ├── specs/
 │   │   ├── inline-statement-sequences.md
 │   │   └── wasm-artifact.md
