@@ -103,5 +103,10 @@
       "optional": true
     }
   },
-  "packageManager": "pnpm@10.28.1"
+  "packageManager": "pnpm@10.28.1",
+  "pnpm": {
+    "overrides": {
+      "tinypool": "2.1.2"
+    }
+  }
 }
