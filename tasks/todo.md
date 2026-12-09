@@ -1,3 +1,14 @@
+# Item82: independent Pass1 remediation
+
+- Start: `708df920cf7cbc4201105344fe35094041ecaae7`, base `be61eda1631d68cf3065756a4f02707bb15892e5`; preserve prior evidence and keep parser hashes/CST/ABI/CLI/VB6/gate unchanged.
+- [x] Validate all three P2 findings against implementation, specification and isolated reproductions; all three are confirmed. New assertions fail in three places on the pre-fix target and pass after remediation.
+- [x] Invalidate the generated VBA parser around every supported VBA generation attempt so CLI/spawn/compaction failure cannot leave a usable stale artifact; regress syntax failure, independent native/install/Wasm/Go guards, and successful regeneration recovery.
+- [x] Fix the tracked Go C checkout EOL contract without normalizing unknown generator output; test real Git checkouts with core.autocrlf=true/false, exact hashes and non-EOL corruption rejection.
+- [x] Remove the constant-only sentinel self-comparison and all current proof/count claims; state runtime sentinel paths are outside this table verifier, preserving all actual lookup/iterator verification.
+- [x] Run focused tests, full pnpm check (including pnpm test), Go, all lookup/iterator proof, 481-example CST and related positioned/recovery/native-Wasm comparisons; measure Wasm against the unchanged gate.
+- [x] Prepare a local corrective commit and Japanese report/JSON/log/ZIP under `.implementation-item82-review-fixes/`; distinguish deferred broad-matrix/performance/remote checks and leave independent Pass2 to the coordinator.
+- Results: pre-fix regressions 1 pass / 3 failures; corrected 4/4 pass; pnpm check exit0 (677.12s), Go exit0, 6,727,883 lookups and 16,057 iterator sequences equal. Runtime sentinel paths are explicitly not exercised; the prior claimed count is withdrawn. 481 CSTs unchanged, 63 related full-position fixtures / 126 native-Wasm pairs and 2,198 recovery pairs unchanged. Wasm remains 7,861,188 bytes / 3,132-byte margin with identical SHA. Wider original real-code/acceptance matrices and performance/remote checks are not rerun for these byte-identical parser artifacts.
+
 # Item 80: VBA form component references
 
 - Base: PR76 squash `c69e0db0c28d8247fd08d03f9049e63f0aa0e239`; branch `fix/vba-form-com-reference`; preserve all existing untracked evidence.

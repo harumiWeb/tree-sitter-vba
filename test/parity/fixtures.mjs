@@ -24,6 +24,16 @@ function example(path, category, expectedRecovery = cleanRecovery) {
 }
 
 export const parityFixtures = [
+  corpus(
+    "vba/test/corpus/designer_resource_offsets.txt",
+    "Designer offset root-003B",
+    "designer hex resource",
+  ),
+  corpus(
+    "vba/test/corpus/designer_resource_offsets.txt",
+    "Designer offset begin-0a1CfE",
+    "designer hex resource",
+  ),
   corpus("vba/test/corpus/form_component_references.txt", "COM frm header", "UserForm source"),
   corpus(
     "vba/test/corpus/form_component_references.txt",

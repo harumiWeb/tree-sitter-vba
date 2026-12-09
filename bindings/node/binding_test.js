@@ -2,6 +2,128 @@ const assert = require("node:assert");
 const { test } = require("node:test");
 const Parser = require("tree-sitter");
 
+test("invalid designer offset retains blob recovery after table compaction", () => {
+  const parser = new Parser();
+  parser.setLanguage(require("."));
+  for (const nested of [false, true]) {
+    const property = 'Picture = "X.ctx":&9\n';
+    const source = (nested ? "Begin VB.UserControl X\n" + property + "End\n" : property) +
+      "Sub Later()\nCall AfterTarget(2)\nEnd Sub\n";
+    const root = parser.parse(source).rootNode;
+    assert.equal(root.hasError, true);
+    const refs = root.descendantsOfType("frm_blob_reference");
+    assert.equal(refs.length, 1);
+    assert.equal(refs[0].descendantsOfType("ERROR")[0].text, "&");
+    assert.equal(refs[0].children.at(-1).text, "9");
+    assert.equal(root.descendantsOfType("line_number_top_level_item").length, 0);
+    assert.deepEqual(root.descendantsOfType("call_statement").map(n => n.childForFieldName("callee").text), ["AfterTarget"]);
+  }
+});
+
+test("designer hex offsets preserve the VBA number literal contract and following calls", () => {
+  const parser = new Parser();
+  parser.setLanguage(require("."));
+  const tail =
+    'Attribute VB_Name = "X"\r\nSub Probe()\r\nCall Target(1)\r\nEnd Sub\r\nSub Later()\r\nCall AfterTarget(2)\r\nEnd Sub\r\n';
+  for (const context of ["root", "begin"]) {
+    for (const offset of [
+      "0000",
+      "0123",
+      "003B",
+      "003b",
+      "ABCDEF",
+      "abcdef",
+      "0a1CfE",
+      "000000000F",
+      "1E3",
+    ]) {
+      const line = `Picture = "X.ctx":${offset} ' blob\r\n`;
+      const source =
+        "VERSION 5.00\r\n" +
+        (context === "root"
+          ? line + "Begin VB.UserControl X\r\nEnd\r\n"
+          : "Begin VB.UserControl X\r\n" + line + "End\r\n") +
+        tail;
+      const root = parser.parse(source).rootNode;
+      assert.equal(root.hasError, false, context + offset);
+      const refs = root.descendantsOfType("frm_blob_reference");
+      assert.equal(refs.length, 1);
+      const ref = refs[0];
+      assert.equal(ref.parent.childForFieldName("value").id, ref.id);
+      assert.equal(ref.childForFieldName("offset"), null);
+      assert.deepEqual(
+        ref.children.map((n) => [n.type, n.isNamed]),
+        [
+          ["string_literal", true],
+          [":", false],
+          ["number_literal", true],
+        ],
+      );
+      assert.equal(ref.children[2].text, offset);
+      assert.equal(root.descendantsOfType("frm_blob_offset").length, 0);
+      for (const n of [ref, ...ref.children]) {
+        assert.equal(source.slice(n.startIndex, n.endIndex), n.text);
+        assert.equal(n.startIndex, source.indexOf(n.text));
+      }
+      assert.equal(ref.endIndex, source.indexOf(" ' blob"));
+      assert.deepEqual(
+        root.descendantsOfType("sub_declaration").map((n) => n.childForFieldName("name").text),
+        ["Probe", "Later"],
+      );
+      assert.deepEqual(
+        root.descendantsOfType("call_statement").map((n) => n.childForFieldName("callee").text),
+        ["Target", "AfterTarget"],
+      );
+    }
+  }
+  for (const offset of [
+    "123$",
+    "123%",
+    "123&",
+    "123!",
+    "123#",
+    "123@",
+    "123^",
+    "&H2A&",
+    "-1",
+    "1.25",
+    "1E+3",
+  ]) {
+    const root = parser.parse(`Picture = "X.ctx":${offset}\n`).rootNode;
+    assert.equal(root.hasError, false, offset);
+    assert.equal(root.descendantsOfType("frm_blob_reference")[0].children[2].text, offset);
+  }
+  for (const offset of [
+    "003B$",
+    "003B%",
+    "003B&",
+    "003B!",
+    "003B#",
+    "003B@",
+    "003B^",
+    "003G",
+    "",
+    "0x003B",
+    "&H",
+    "003B.1",
+  ]) {
+    const root = parser.parse(
+      `Begin VB.UserControl X\nPicture = "X.ctx":${offset}\nEnd\n`,
+    ).rootNode;
+    assert.equal(root.hasError, true, offset);
+  }
+  const procedure = parser.parse(
+    'Sub Probe()\nx = 003B\nPicture = "X.ctx":003B\nCall Target(1)\nEnd Sub\n',
+  ).rootNode;
+  assert.equal(procedure.descendantsOfType("frm_blob_reference").length, 0);
+  // These inputs already have ambiguous statement splits; this change does
+  // not claim semantic validation of procedure expressions.
+  assert.equal(
+    procedure.descendantsOfType("call_statement").at(-1).childForFieldName("callee").text,
+    "Target",
+  );
+});
+
 test("designer COM references retain class/file fields and punctuation without changing Object statements", () => {
   const parser = new Parser();
   parser.setLanguage(require("."));

@@ -1,4 +1,5 @@
-import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { checkPackedVbaParser } from "./compact-vba-parser.mjs";
 import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
@@ -16,6 +17,7 @@ export function buildWasm(outputPath = defaultOutput) {
   if (!existsSync(parserSource)) {
     throw new Error(`Missing generated parser source directory: ${parserSource}`);
   }
+  checkPackedVbaParser(readFileSync(join(parserSource, "parser.c"), "utf8"));
 
   mkdirSync(dirname(parserOutput), { recursive: true });
 
