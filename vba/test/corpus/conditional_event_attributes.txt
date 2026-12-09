@@ -1,0 +1,507 @@
+==================
+Event attributes ordinary
+==================
+Attribute VB_Name = "Events"
+Public Event Probe(ByVal value As Long)
+Attribute Probe.VB_Description = "ordinary"
+Public Sub Later()
+Call AfterTarget(2)
+End Sub
+
+---
+
+(source_file
+  (attribute_statement
+    (identifier)
+    (string_literal))
+  (newline)
+  (event_declaration
+    (visibility)
+    (identifier)
+    (parameter_list
+      (parameter
+        (byval_modifier)
+        (identifier)
+        (as_type_clause
+          (type_expression)))))
+  (newline)
+  (attribute_statement
+    (qualified_member_expression
+      (identifier)
+      (identifier))
+    (string_literal))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline))
+
+==================
+Event attributes conditional
+==================
+#If Win64 Then
+Public Event Probe(ByVal value As Long)
+Attribute Probe.VB_Description = "first"
+#End If
+Public Sub Later()
+Call AfterTarget(2)
+End Sub
+
+---
+
+(source_file
+  (preprocessor_if
+    (identifier)
+    (newline)
+    (preprocessor_block
+      (event_declaration
+        (visibility)
+        (identifier)
+        (parameter_list
+          (parameter
+            (byval_modifier)
+            (identifier)
+            (as_type_clause
+              (type_expression)))))
+      (newline)
+      (attribute_statement
+        (qualified_member_expression
+          (identifier)
+          (identifier))
+        (string_literal))
+      (newline)))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline))
+
+==================
+Event attributes branches
+==================
+#If Win64 Then
+Public Event Probe(ByVal value As LongPtr)
+Attribute Probe.VB_Description = "first"
+Attribute Probe.VB_UserMemId = 0
+#ElseIf VBA7 Then
+Public Event Probe(ByVal value As Long)
+Attribute Probe.VB_Description = "second"
+#Else
+Public Event Probe(ByVal value As Long)
+Attribute Probe.VB_Description = "third"
+#End If
+Public Sub Later()
+Call AfterTarget(2)
+End Sub
+
+---
+
+(source_file
+  (preprocessor_if
+    (identifier)
+    (newline)
+    (preprocessor_block
+      (event_declaration
+        (visibility)
+        (identifier)
+        (parameter_list
+          (parameter
+            (byval_modifier)
+            (identifier)
+            (as_type_clause
+              (type_expression)))))
+      (newline)
+      (attribute_statement
+        (qualified_member_expression
+          (identifier)
+          (identifier))
+        (string_literal))
+      (newline)
+      (attribute_statement
+        (qualified_member_expression
+          (identifier)
+          (identifier))
+        (number_literal))
+      (newline))
+    (preprocessor_elseif
+      (identifier)
+      (newline)
+      (preprocessor_block
+        (event_declaration
+          (visibility)
+          (identifier)
+          (parameter_list
+            (parameter
+              (byval_modifier)
+              (identifier)
+              (as_type_clause
+                (type_expression)))))
+        (newline)
+        (attribute_statement
+          (qualified_member_expression
+            (identifier)
+            (identifier))
+          (string_literal))
+        (newline)))
+    (preprocessor_else
+      (newline)
+      (preprocessor_block
+        (event_declaration
+          (visibility)
+          (identifier)
+          (parameter_list
+            (parameter
+              (byval_modifier)
+              (identifier)
+              (as_type_clause
+                (type_expression)))))
+        (newline)
+        (attribute_statement
+          (qualified_member_expression
+            (identifier)
+            (identifier))
+          (string_literal))
+        (newline))))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline))
+
+==================
+Event attributes no-attributes
+==================
+#If Win64 Then
+Public Event Probe(ByVal value As Long)
+#Else
+Private Event Legacy()
+#End If
+Public Sub Later()
+Call AfterTarget(2)
+End Sub
+
+---
+
+(source_file
+  (preprocessor_if
+    (identifier)
+    (newline)
+    (preprocessor_block
+      (event_declaration
+        (visibility)
+        (identifier)
+        (parameter_list
+          (parameter
+            (byval_modifier)
+            (identifier)
+            (as_type_clause
+              (type_expression)))))
+      (newline))
+    (preprocessor_else
+      (newline)
+      (preprocessor_block
+        (event_declaration
+          (visibility)
+          (identifier)
+          (parameter_list))
+        (newline))))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline))
+
+==================
+Event attributes following
+==================
+#If Win64 Then
+Public Event Probe(ByVal value As Long)
+Attribute Probe.VB_Description = "first"
+Public Event NextEvent()
+Attribute NextEvent.VB_Description = "next"
+Public Sub BranchProc()
+Call BranchTarget(1)
+End Sub
+#End If
+Public Sub Later()
+Call AfterTarget(2)
+End Sub
+
+---
+
+(source_file
+  (preprocessor_if
+    (identifier)
+    (newline)
+    (preprocessor_block
+      (event_declaration
+        (visibility)
+        (identifier)
+        (parameter_list
+          (parameter
+            (byval_modifier)
+            (identifier)
+            (as_type_clause
+              (type_expression)))))
+      (newline)
+      (attribute_statement
+        (qualified_member_expression
+          (identifier)
+          (identifier))
+        (string_literal))
+      (newline)
+      (event_declaration
+        (visibility)
+        (identifier)
+        (parameter_list))
+      (newline)
+      (attribute_statement
+        (qualified_member_expression
+          (identifier)
+          (identifier))
+        (string_literal))
+      (newline)
+      (sub_declaration
+        (visibility)
+        (identifier)
+        (parameter_list)
+        (newline)
+        (block
+          (call_statement
+            (identifier)
+            (argument_list
+              (number_literal)))
+          (newline))
+        (end_sub_statement))
+      (newline)))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline))
+
+==================
+Event attributes separators
+==================
+#If Win64 Then
+Event First(): Event Second()
+
+' Separator comment
+#End If
+Public Sub Later()
+Call AfterTarget(2)
+End Sub
+
+---
+
+(source_file
+  (preprocessor_if
+    (identifier)
+    (newline)
+    (preprocessor_block
+      (event_declaration
+        (identifier)
+        (parameter_list))
+      (event_declaration
+        (identifier)
+        (parameter_list))
+      (newline)
+      (newline)
+      (comment)
+      (newline)))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline))
+
+==================
+Event attributes trailing-separators
+==================
+#If Win64 Then
+Public Event Probe()
+Attribute Probe.VB_Description = "first"
+Attribute Probe.VB_UserMemId = 0
+
+' Separator comment
+#End If
+Public Sub Later()
+Call AfterTarget(2)
+End Sub
+
+---
+
+(source_file
+  (preprocessor_if
+    (identifier)
+    (newline)
+    (preprocessor_block
+      (event_declaration
+        (visibility)
+        (identifier)
+        (parameter_list))
+      (newline)
+      (attribute_statement
+        (qualified_member_expression
+          (identifier)
+          (identifier))
+        (string_literal))
+      (newline)
+      (attribute_statement
+        (qualified_member_expression
+          (identifier)
+          (identifier))
+        (number_literal))
+      (newline)
+      (newline)
+      (comment)
+      (newline)))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline))
+
+==================
+Event attributes nested
+==================
+#If Win64 Then
+#If Feature Then
+Public Event Probe()
+Attribute Probe.VB_Description = "inner"
+#Else
+Public Event Legacy()
+Attribute Legacy.VB_Description = "legacy"
+#End If
+Public Event Outer()
+Attribute Outer.VB_Description = "outer"
+#End If
+Public Sub Later()
+Call AfterTarget(2)
+End Sub
+
+---
+
+(source_file
+  (preprocessor_if
+    (identifier)
+    (newline)
+    (preprocessor_block
+      (preprocessor_if
+        (identifier)
+        (newline)
+        (preprocessor_block
+          (event_declaration
+            (visibility)
+            (identifier)
+            (parameter_list))
+          (newline)
+          (attribute_statement
+            (qualified_member_expression
+              (identifier)
+              (identifier))
+            (string_literal))
+          (newline))
+        (preprocessor_else
+          (newline)
+          (preprocessor_block
+            (event_declaration
+              (visibility)
+              (identifier)
+              (parameter_list))
+            (newline)
+            (attribute_statement
+              (qualified_member_expression
+                (identifier)
+                (identifier))
+              (string_literal))
+            (newline))))
+      (newline)
+      (event_declaration
+        (visibility)
+        (identifier)
+        (parameter_list))
+      (newline)
+      (attribute_statement
+        (qualified_member_expression
+          (identifier)
+          (identifier))
+        (string_literal))
+      (newline)))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline))

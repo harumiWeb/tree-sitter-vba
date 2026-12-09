@@ -24,6 +24,11 @@ function example(path, category, expectedRecovery = cleanRecovery) {
 }
 
 export const parityFixtures = [
+  corpus(
+    "vba/test/corpus/conditional_event_attributes.txt",
+    "Event attributes branches",
+    "conditional compilation",
+  ),
   corpus("vba/test/corpus/nested_control_flow.txt", "nested if for exit", "nested control flow"),
   corpus(
     "vba/test/corpus/inline_control_equivalence.txt",

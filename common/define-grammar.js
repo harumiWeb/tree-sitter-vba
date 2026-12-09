@@ -573,7 +573,13 @@ module.exports = function defineGrammar(dialect) {
           $.property_get_declaration,
           $.property_let_declaration,
           $.property_set_declaration,
-          $.event_declaration,
+          // Exported Event attributes are siblings of their declaration, as at
+          // module level, but must stay inside the selected preprocessor branch.
+          // Both optionals matter: bare Events keep their separator behavior,
+          // and a consumed newline need not be followed by an Attribute.
+          prec.right(
+            seq($.event_declaration, optional(seq($.newline, optional($._procedure_attributes)))),
+          ),
           ":",
         ),
 

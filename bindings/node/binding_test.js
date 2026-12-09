@@ -2,6 +2,100 @@ const assert = require("node:assert");
 const { test } = require("node:test");
 const Parser = require("tree-sitter");
 
+test("conditional Event attributes remain siblings inside their selected branch", () => {
+  const parser = new Parser();
+  parser.setLanguage(require("."));
+  const source = `Attribute VB_Name = "Events"
+Public Event Ordinary()
+Attribute Ordinary.VB_Description = "ordinary"
+#If Win64 Then
+Public Event Probe(ByVal value As LongPtr)
+Attribute Probe.VB_Description = "first"
+Attribute Probe.VB_UserMemId = 0
+#ElseIf VBA7 Then
+Public Event Probe(ByVal value As Long)
+Attribute Probe.VB_Description = "second"
+#Else
+Public Event Probe(ByVal value As Long)
+Attribute Probe.VB_Description = "third"
+Public Event NextEvent()
+Attribute NextEvent.VB_Description = "next"
+Public Sub BranchProc()
+Call BranchTarget(1)
+End Sub
+#End If
+Public Sub Later()
+Call AfterTarget(2)
+End Sub
+`;
+  const root = parser.parse(source).rootNode;
+  assert.equal(root.hasError, false);
+  const conditional = root.namedChildren.find((node) => node.type === "preprocessor_if");
+  const branches = [
+    conditional,
+    ...conditional.namedChildren.filter((node) =>
+      ["preprocessor_elseif", "preprocessor_else"].includes(node.type),
+    ),
+  ];
+  for (const [index, branch] of branches.entries()) {
+    const body = branch.childForFieldName("body");
+    const events = body.namedChildren.filter((node) => node.type === "event_declaration");
+    assert.equal(events[0].childForFieldName("name").text, "Probe");
+    assert.equal(events[0].childForFieldName("visibility").text, "Public");
+    assert.equal(events[0].endIndex, source.indexOf("\n", events[0].startIndex));
+    assert.equal(
+      events[0].childForFieldName("parameters").text,
+      `(ByVal value As ${index === 0 ? "LongPtr" : "Long"})`,
+    );
+    const attrs = body.namedChildren.filter((node) => node.type === "attribute_statement");
+    assert.equal(attrs.length, [2, 1, 2][index]);
+    assert.equal(attrs[0].childForFieldName("name").text, "Probe.VB_Description");
+    assert.equal(
+      attrs[0].childForFieldName("value").text,
+      ['"first"', '"second"', '"third"'][index],
+    );
+    for (const attr of attrs) {
+      assert.equal(source.slice(attr.startIndex, attr.endIndex), attr.text);
+      assert.equal(source.indexOf(attr.text), attr.startIndex);
+      assert.equal(attr.text.includes("\n"), false);
+      assert.equal(attr.parent.id, body.id);
+      assert(attr.startIndex >= body.startIndex && attr.endIndex <= body.endIndex);
+    }
+    assert.equal(events[0].descendantsOfType("attribute_statement").length, 0);
+  }
+  const lastBody = branches[2].childForFieldName("body");
+  assert.equal(
+    lastBody.namedChildren
+      .filter((node) => node.type === "event_declaration")[1]
+      .childForFieldName("name").text,
+    "NextEvent",
+  );
+  assert.equal(
+    lastBody.namedChildren.find((node) => node.type === "sub_declaration").childForFieldName("name")
+      .text,
+    "BranchProc",
+  );
+  const rootAttrs = root.namedChildren.filter((node) => node.type === "attribute_statement");
+  assert.deepEqual(
+    rootAttrs.map((node) => node.childForFieldName("name").text),
+    ["VB_Name", "Ordinary.VB_Description"],
+  );
+  assert.equal(
+    root.namedChildren.find((node) => node.type === "event_declaration").childForFieldName("name")
+      .text,
+    "Ordinary",
+  );
+  assert.equal(
+    root.namedChildren.find((node) => node.type === "sub_declaration").childForFieldName("name")
+      .text,
+    "Later",
+  );
+  assert.deepEqual(
+    root.descendantsOfType("call_statement").map((node) => node.childForFieldName("callee").text),
+    ["BranchTarget", "AfterTarget"],
+  );
+});
+
 test("conditional procedure attributes retain branch ownership", () => {
   const parser = new Parser();
   parser.setLanguage(require("."));
