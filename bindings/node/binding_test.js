@@ -2,6 +2,24 @@ const assert = require("node:assert");
 const { test } = require("node:test");
 const Parser = require("tree-sitter");
 
+test("invalid designer offset retains blob recovery after table compaction", () => {
+  const parser = new Parser();
+  parser.setLanguage(require("."));
+  for (const nested of [false, true]) {
+    const property = 'Picture = "X.ctx":&9\n';
+    const source = (nested ? "Begin VB.UserControl X\n" + property + "End\n" : property) +
+      "Sub Later()\nCall AfterTarget(2)\nEnd Sub\n";
+    const root = parser.parse(source).rootNode;
+    assert.equal(root.hasError, true);
+    const refs = root.descendantsOfType("frm_blob_reference");
+    assert.equal(refs.length, 1);
+    assert.equal(refs[0].descendantsOfType("ERROR")[0].text, "&");
+    assert.equal(refs[0].children.at(-1).text, "9");
+    assert.equal(root.descendantsOfType("line_number_top_level_item").length, 0);
+    assert.deepEqual(root.descendantsOfType("call_statement").map(n => n.childForFieldName("callee").text), ["AfterTarget"]);
+  }
+});
+
 test("designer hex offsets preserve the VBA number literal contract and following calls", () => {
   const parser = new Parser();
   parser.setLanguage(require("."));

@@ -21,6 +21,7 @@ root: .   (shared grammar core in common/, dialect dirs vba/ and vb6/, VB6 corpu
 │   │   ├── 0005-vba-parser-stays-the-base-grammar.md
 │   │   └── 0006-vb6-statements-require-separators.md
 │   ├── specs/
+│   │   ├── parser-table-layout.md
 │   │   ├── designer-resource-offsets.md
 │   │   ├── form-component-references.md
 │   │   ├── conditional-event-attributes.md
@@ -45,6 +46,9 @@ root: .   (shared grammar core in common/, dialect dirs vba/ and vb6/, VB6 corpu
 │   ├── unsupported-or-ambiguous-syntax.md
 │   └── vba-syntax-checklist.md
 ├── scripts/
+│   ├── compact-vba-parser.mjs
+│   ├── verify-vba-parser-tables.mjs
+│   ├── verify-vba-parser-tables.c
 │   ├── build-browser-consumer.mjs
 │   ├── build-playground.mjs
 │   ├── build-wasm.mjs
@@ -69,7 +73,8 @@ root: .   (shared grammar core in common/, dialect dirs vba/ and vb6/, VB6 corpu
 │   ├── parity/
 │   ├── playground/
 │   ├── wasm/
-│   └── third-party-licenses.test.mjs
+│   ├── third-party-licenses.test.mjs
+│   └── parser-table-compaction.test.mjs
 ├── AGENTS.md
 ├── CLAUDE.md
 ├── common/

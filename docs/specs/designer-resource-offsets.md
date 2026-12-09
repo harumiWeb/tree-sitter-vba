@@ -1,7 +1,9 @@
 # Designer resource offsets
 
-This describes the local Item82 implementation candidate. Its browser size
-gate is not satisfied; it must not be treated as a releasable change yet.
+The hidden-token implementation preserves the existing recovery CST. Its
+reviewed generated-table storage step is described in
+[parser table storage](parser-table-layout.md); the unchanged browser size gate
+applies to the resulting artifact.
 
 Both dialects accept bare hexadecimal resource offsets in root header and
 `Begin` designer properties, for example `Picture = "X.ctx":003B` in exported

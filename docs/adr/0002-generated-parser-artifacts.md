@@ -86,3 +86,26 @@ same generated-artifact policy and are rebuilt from the tagged source by CI.
 The repository now generates two parsers from one grammar core. The paths above
 read `vba/src/...` and `vb6/src/...`; the rule is unchanged for both dialects,
 and `bindings/go/parser.c` remains the tracked copy of the `vba` parser.
+
+## Addendum: reviewed VBA table storage
+
+The Item82 hidden-hex parser fits the CST contract but exceeds the browser size
+gate by 6,132 bytes. Removing features, changing recovery expectations or raising
+the gate is not acceptable. After raw generation, a narrowly pinned deterministic
+step moves the last 16 dense VBA states into the runtime's existing sparse
+storage. It changes no grammar, state/action/token IDs, aliases, ABI or runtime.
+Keeping symbol iteration order avoids a separate recovery-order change.
+
+This is a generated-artifact storage step, not a second grammar or hand-edited
+parser. Keep raw C in ignored `build/parser-raw/vba.c`, compact C at
+`vba/src/parser.c`, and the exact compact Go copy at `bindings/go/parser.c`.
+The standard generation wrapper applies it, while an independent compiled-C
+verifier proves all lookup values and lookahead sequences equal. Unknown CLI or
+raw hashes stop generation; reviewed updates must re-establish equivalence and
+size rather than silently accepting another parser layout.
+
+The storage step adds tooling and a review obligation on future grammar/version
+updates. That bounded maintenance cost is accepted instead of changing the CST,
+browser loading contract or unrelated grammar features. VB6 and the existing
+generated-file tracking/distribution policy remain unchanged. See
+[the layout contract](../specs/parser-table-layout.md) for entry points and gates.

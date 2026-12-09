@@ -2,6 +2,8 @@ import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { assertGeneratorVersion, compactVbaParser } from "./compact-vba-parser.mjs";
 
 // Usage: node scripts/run-tree-sitter.mjs [--cwd <dir>] <tree-sitter args...>
 //
@@ -26,6 +28,16 @@ if (args.length === 0) {
 }
 
 const cli = require.resolve("tree-sitter-cli/cli.js");
+let generatedDialect;
+if (args[0] === "generate") {
+  assertGeneratorVersion(require("tree-sitter-cli/package.json").version);
+  generatedDialect = ["vba", "vb6"].find((dialect) =>
+    cwd === repoRoot && JSON.stringify(args) === JSON.stringify([
+      "generate", "--abi", "15", "--output", `${dialect}/src`, `${dialect}/grammar.js`,
+    ]),
+  );
+  if (!generatedDialect) throw new Error("Unsupported generation arguments; use pnpm generate, generate:vba or generate:vb6.");
+}
 const result = spawnSync(process.execPath, [cli, ...args], {
   cwd,
   stdio: "inherit",
@@ -40,6 +52,21 @@ const result = spawnSync(process.execPath, [cli, ...args], {
 if (result.error) {
   console.error(result.error.message);
   process.exit(1);
+}
+
+if (result.status === 0 && generatedDialect === "vba") {
+  const parserPath = join(repoRoot, "vba/src/parser.c");
+  const raw = readFileSync(parserPath, "utf8");
+  mkdirSync(join(repoRoot, "build/parser-raw"), { recursive: true });
+  writeFileSync(join(repoRoot, "build/parser-raw/vba.c"), raw);
+  try {
+    writeFileSync(parserPath, compactVbaParser(raw));
+  } catch (error) {
+    // A rejected generator output must not remain usable as an unverified
+    // native/Go/Wasm artifact. Preserve it only under the ignored raw path.
+    writeFileSync(parserPath, "#error Unreviewed VBA parser layout; see build/parser-raw/vba.c\n");
+    throw error;
+  }
 }
 
 process.exit(result.status ?? 1);

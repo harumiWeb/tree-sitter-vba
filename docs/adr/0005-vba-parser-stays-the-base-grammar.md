@@ -90,13 +90,23 @@ See [the offset contract](../specs/designer-resource-offsets.md) for the
 compatibility boundary and regression coverage. This does not enable general
 VB6 syntax or add semantic validation.
 
-The local Item82 candidate preserves all 481 existing example CSTs and both
+The initial local Item82 candidate preserves all 481 existing example CSTs and both
 node-types files, with VBA states unchanged at 16,057. On the pinned CLI 0.26.9 /
 ABI 15 toolchain its Wasm is 7,870,452 bytes (+16,664), exceeding the unchanged
 7,864,320-byte gate by 6,132 bytes. It is not release-ready. A smaller inline
 token variant changes two existing invalid-ReDim recovery expectations and
-was rejected; combining legacy numeric patterns in one token still exceeds
-the gate. No unrelated feature or recovery-accuracy reduction is used to fit.
+was rejected. A later combined low-precedence token fits the gate but changes
+the existing invalid `Picture = "X.ctx":&9` recovery tree and is also rejected.
+No unrelated feature or recovery-accuracy reduction is used to fit.
+
+The approved table experiment keeps the hidden-token grammar unchanged and
+re-encodes 16 dense states in the runtime's existing sparse representation.
+Every lookup, action, alias and lookahead order is preserved. The resulting
+Wasm is 7,861,188 bytes, 3,132 below the unchanged gate, with the code-section
+size unchanged and only the data-section size reduced. This is a narrow generated-storage
+exception, not permission to broaden the VBA grammar or optimize other features.
+ADR0002 and [the layout contract](../specs/parser-table-layout.md) require strict
+generator pins and independent table equivalence checks for future updates.
 
 - At the initial gating, `vba` trees for the 481 examples differed from the
   base in six files, all

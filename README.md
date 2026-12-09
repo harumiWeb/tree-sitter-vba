@@ -84,6 +84,12 @@ Generated artifacts follow [ADR 0002](docs/adr/0002-generated-parser-artifacts.m
 directory, `src/node-types.json` is, and `bindings/go/parser.c` is a tracked copy
 of the `vba` parser.
 
+VBA generation includes a narrowly pinned, equivalent table-storage step.
+Raw CLI output is kept under ignored `build/parser-raw/`; native, Go and Wasm
+consume the verified compact parser. Unknown CLI/grammar snapshots fail closed
+and require renewed equivalence and size review. See
+[parser table storage](docs/specs/parser-table-layout.md).
+
 Both dialects accept designer resource references such as `"X.ctx":003B`.
 VBA preserves its `number_literal` child; VB6 keeps `offset: frm_blob_offset`.
 See [designer resource offsets](docs/specs/designer-resource-offsets.md) for

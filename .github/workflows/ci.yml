@@ -51,6 +51,9 @@ jobs:
       - name: Generate parser artifacts
         run: pnpm generate
 
+      - name: Verify parser table compaction independently
+        run: pnpm test:parser-layout
+
       - name: Run corpus tests
         run: pnpm test
 

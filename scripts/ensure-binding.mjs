@@ -1,8 +1,10 @@
-import { existsSync, statSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
+import { checkPackedVbaParser } from "./compact-vba-parser.mjs";
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 
 const root = process.cwd();
+checkPackedVbaParser(readFileSync(join(root, "vba/src/parser.c"), "utf8"));
 const treeSitterRuntimeRoot = join(root, "node_modules", "tree-sitter");
 
 function isStale(outputPath, inputPaths) {
