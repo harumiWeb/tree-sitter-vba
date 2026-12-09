@@ -32,9 +32,17 @@ The containing conditional declaration exposes the first branch through the
 shared procedure body after `#End If`.
 
 `conditional_branch_body` accepts the same syntactic statements as a procedure
-block but must begin with a statement. This keeps directive boundaries
-unambiguous and avoids consuming blank separators that belong to the
-surrounding conditional-header structure.
+block and may begin with procedure attributes. Without attributes it must begin
+with a statement. This keeps directive boundaries unambiguous and avoids
+consuming blank separators that belong to the surrounding conditional-header
+structure.
+
+Procedure attributes immediately following a selected header belong to that
+branch's `conditional_branch_body`, including when the branch has no executable
+statements. They precede its statements, as in ordinary procedures. Allowing
+attributes in every block instead would erase this placement constraint and
+hide malformed procedure recovery; attributes are therefore not general block
+items. The shared `body` still begins only after `#End If`.
 
 ## Consequences
 
@@ -46,6 +54,12 @@ This adds a public CST node and two optional fields to conditional procedure
 declarations. Consumers that enumerate every possible child or field must
 account for `conditional_branch_body`, `consequence_body`, and
 `alternative_body`.
+
+Branch attributes reuse `attribute_statement` beneath the existing branch-body
+node; no node or field is renamed or removed. Attribute-free branch bodies keep
+their existing shape. Both dialects pin this ownership in
+`test/corpus/conditional_procedure_attributes.txt`; the Node binding tests also
+check the fields, later-procedure recovery, and absence of false Attribute calls.
 
 The grammar remains syntactic. It does not evaluate compilation constants,
 choose an active branch, or verify that branch-local statements are compatible

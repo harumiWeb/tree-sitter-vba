@@ -50,6 +50,11 @@ export const parityFixtures = [
     "conditional compilation",
   ),
   corpus(
+    "vba/test/corpus/conditional_procedure_attributes.txt",
+    "Conditional Function branch attributes mixed",
+    "conditional compilation",
+  ),
+  corpus(
     "vba/test/corpus/conditional_procedure_headers.txt",
     "conditional sub header",
     "conditional compilation",

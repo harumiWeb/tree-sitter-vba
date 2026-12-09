@@ -15,3 +15,16 @@
 - [x] Bump release metadata to v0.14.4 and document all fixes since v0.14.3.
 - [x] Regenerate both dialects, synchronize the Go parser, and run the full required validation.
 - [x] Commit, push, update the PR description, and verify the GitHub read-back and checks.
+
+## Item 70: conditional procedure branch attributes
+
+- Start: HEAD `7c1fd727bc1175f031275c4e4549d0ca98e0cd2c`; tracked tree clean; existing untracked `.investigation-item69/` preserved.
+- [x] Keep existing header/body fields; admit procedure attributes only at the start of conditional branch bodies.
+- [x] Add Sub/Function/Get/Let/Set, ElseIf/Else, attribute/no-attribute, branch/shared body, normal attributes and recovery controls in both dialects.
+- [x] Regenerate node-types and Go parser; compare all 481 example CSTs (zero differences) and Item69 minimal/VBCCR extraction.
+- [x] Run pnpm test/check (exit 0), Go binding tests, VB6 raw/transcoded acceptance, state/C/WASM size checks without changing the gate.
+- [x] Validate affected xlflow consumers with local dependency replacement; document limits and final SHA in an attachable Japanese report (`.implementation-item70/report.ja.md`).
+- VBA/VB6 states each +10; VBA C +44,420 bytes, VB6 C +42,903 bytes; WASM 7,849,648 bytes with 14,672 bytes gate headroom.
+- VBCCR procedure extraction now survives outside ERROR; residual Event attributes and VBA7/other syntax remain outside this change.
+- VB6 acceptance: 1,433 non-excluded transcoded files clean, 3 existing exclusions; raw remains 9 failing files / 485 ERROR. Shared corpus skips 33 by design.
+- xlflow full suite attempted with local replacement: analyze hit its default 10-minute timeout; real bridge doctor failed, and isolated baseline/current reruns skip on CS0579. Lint/LSP/formatter/AST/symbol/procedure consumers passed; the analyze retry passed in 648.793s with `-timeout=30m -parallel=4`. Do not claim an unconditionally green xlflow full suite or real bridge validation.
