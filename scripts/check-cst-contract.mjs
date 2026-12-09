@@ -180,7 +180,9 @@ export function check(opts) {
   // Both archives use an explicitly identical pinned dependency lock; do not
   // silently load a candidate runtime for a base with another toolchain.
   for (const sha of [opts.base, opts.head]) {
-    if (!blob(root, sha, "pnpm-lock.yaml").bytes.equals(readFileSync(join(root, "pnpm-lock.yaml")))) throw new Error("Lockfile differs from installed comparison toolchain; provision matching runtimes explicitly");
+    // This is source-text EOL adaptation only; generated JSON and raw/packed C
+    // below still use strict bytes in canonical archives.
+    if (blob(root, sha, "pnpm-lock.yaml").bytes.toString("utf8").replaceAll("\r\n", "\n") !== readFileSync(join(root, "pnpm-lock.yaml"), "utf8").replaceAll("\r\n", "\n")) throw new Error("Lockfile differs from installed comparison toolchain; provision matching runtimes explicitly");
   }
   const cli = require.resolve("tree-sitter-cli/cli.js");
   if (require("tree-sitter-cli/package.json").version !== "0.26.9" || !run(process.execPath, [cli, "--version"]).startsWith("tree-sitter 0.26.9")) throw new Error("Contract CLI must be 0.26.9");
