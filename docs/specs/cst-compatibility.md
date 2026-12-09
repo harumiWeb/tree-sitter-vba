@@ -108,7 +108,10 @@ be fetched. A new branch explicitly computes merge-base with fetched main and
 fails if it has no predecessor. Missing commits, shallow/fork fetch failures,
 unrelated histories or unsupported events fail; no quiet skip or empty baseline.
 Reports and base-selection provenance are uploaded even when comparison fails.
-Release/tag workflows are not added here.
+The contract comparison step explicitly applies to branch pushes and PRs;
+tag pushes retain the existing grammar tests without this new comparison step.
+Release/tag baseline policy is deferred. This event scoping never exempts a
+branch/PR with a missing base or failed fetch.
 
 Only base `34d5d0d9ad4c6b77352105944d482ab074544d5d` may use
 `--bootstrap 34d5d0d9ad4c6b77352105944d482ab074544d5d` and only when it has no
