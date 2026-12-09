@@ -2,6 +2,53 @@ const assert = require("node:assert");
 const { test } = require("node:test");
 const Parser = require("tree-sitter");
 
+test("literal omitted tails preserve callee, fields, punctuation and Unicode ranges", () => {
+  const parser = new Parser();
+  parser.setLanguage(require("."));
+  const source = `Sub 日本語()
+    obj.M "𠮷""x", , &H2A&, _
+      #1/2/2020#, True, Nothing, Null, Empty
+End Sub
+`;
+  const root = parser.parse(source).rootNode;
+  assert.equal(root.hasError, false);
+  const calls = root.descendantsOfType("call_statement");
+  assert.equal(calls.length, 1, "an omitted tail must not split into another call");
+  const call = calls[0];
+  const callee = call.childForFieldName("callee");
+  assert.equal(callee.text, "obj.M");
+  assert.equal(callee.childForFieldName("receiver").text, "obj");
+  assert.equal(callee.childForFieldName("member").text, "M");
+  const args = call.childForFieldName("arguments");
+  assert.equal(args.type, "unparenthesized_argument_list");
+  assert.deepEqual(
+    args.namedChildren.map((node) => [node.type, node.text]),
+    [
+      ["string_literal", '"𠮷""x"'],
+      ["number_literal", "&H2A&"],
+      ["line_continuation", "_\n"],
+      ["date_literal", "#1/2/2020#"],
+      ["boolean_literal", "True"],
+      ["nothing_literal", "Nothing"],
+      ["null_literal", "Null"],
+      ["empty_literal", "Empty"],
+    ],
+  );
+  const commas = args.children.filter((node) => node.type === ",");
+  assert.equal(commas.length, 7);
+  assert(commas.every((node) => !node.isNamed && node.endIndex - node.startIndex === 1));
+  for (const node of args.namedChildren) {
+    assert.equal(node.startIndex, source.indexOf(node.text));
+    assert.equal(node.endIndex, node.startIndex + node.text.length);
+    assert.equal(source.slice(node.startIndex, node.endIndex), node.text);
+    assert.equal(node.parent.id, args.id);
+  }
+  assert.equal(args.startIndex, source.indexOf('"𠮷""x"'));
+  assert.equal(args.endIndex, source.indexOf("Empty") + "Empty".length);
+  assert.deepEqual(args.startPosition, { row: 1, column: 10 });
+  assert.deepEqual(args.endPosition, { row: 2, column: 44 });
+});
+
 test("conditional Event attributes remain siblings inside their selected branch", () => {
   const parser = new Parser();
   parser.setLanguage(require("."));

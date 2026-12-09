@@ -1,0 +1,349 @@
+==================
+literal kinds remain arguments of one bare call
+==================
+Sub 日本語()
+Probe "a""b", 42, 1.25E-2, &H2A&, #1/2/2020#, True, False, Nothing, Null, Empty
+End Sub
+
+---
+
+(source_file
+  (sub_declaration
+    name: (identifier)
+    parameters: (parameter_list)
+    (newline)
+    body: (block
+      (call_statement
+        callee: (identifier)
+        arguments: (unparenthesized_argument_list
+          (string_literal)
+          (number_literal)
+          (number_literal)
+          (number_literal)
+          (date_literal)
+          (boolean_literal)
+          (boolean_literal)
+          (nothing_literal)
+          (null_literal)
+          (empty_literal)))
+      (newline))
+    end: (end_sub_statement))
+  (newline))
+
+==================
+literal assignments retain value nodes and numeric suffixes
+==================
+Sub 日本語()
+value = "s"
+value = -42%
+value = .5!
+value = 1E3#
+value = 12.5@
+value = &hFF&
+value = #12:34:56#
+value = True
+Set value = Nothing
+value = Null
+value = Empty
+End Sub
+
+---
+
+(source_file
+  (sub_declaration
+    name: (identifier)
+    parameters: (parameter_list)
+    (newline)
+    body: (block
+      (assignment_statement
+        left: (identifier)
+        right: (string_literal))
+      (newline)
+      (assignment_statement
+        left: (identifier)
+        right: (number_literal))
+      (newline)
+      (assignment_statement
+        left: (identifier)
+        right: (number_literal))
+      (newline)
+      (assignment_statement
+        left: (identifier)
+        right: (number_literal))
+      (newline)
+      (assignment_statement
+        left: (identifier)
+        right: (number_literal))
+      (newline)
+      (assignment_statement
+        left: (identifier)
+        right: (number_literal))
+      (newline)
+      (assignment_statement
+        left: (identifier)
+        right: (date_literal))
+      (newline)
+      (assignment_statement
+        left: (identifier)
+        right: (boolean_literal))
+      (newline)
+      (set_statement
+        left: (identifier)
+        right: (nothing_literal))
+      (newline)
+      (assignment_statement
+        left: (identifier)
+        right: (null_literal))
+      (newline)
+      (assignment_statement
+        left: (identifier)
+        right: (empty_literal))
+      (newline))
+    end: (end_sub_statement))
+  (newline))
+
+==================
+literal comparisons retain inline condition and branch boundaries
+==================
+Sub 日本語()
+If True And 42 > .5 Then Probe "yes" Else Probe Null
+If value = Empty Then value = False
+End Sub
+
+---
+
+(source_file
+  (sub_declaration
+    name: (identifier)
+    parameters: (parameter_list)
+    (newline)
+    body: (block
+      (single_line_if_statement
+        condition: (comparison_expression
+          left: (binary_expression
+            (boolean_literal)
+            (number_literal))
+          operator: (comparison_operator)
+          right: (number_literal))
+        consequence: (call_statement
+          callee: (identifier)
+          arguments: (unparenthesized_argument_list
+            (string_literal)))
+        alternative: (call_statement
+          callee: (identifier)
+          arguments: (unparenthesized_argument_list
+            (null_literal))))
+      (newline)
+      (single_line_if_statement
+        condition: (comparison_expression
+          left: (identifier)
+          operator: (comparison_operator)
+          right: (empty_literal))
+        consequence: (assignment_statement
+          left: (identifier)
+          right: (boolean_literal)))
+      (newline))
+    end: (end_sub_statement))
+  (newline))
+
+==================
+explicit and nested member calls retain literal arguments
+==================
+Sub 日本語()
+Call obj.Probe("s", 42, .5, &HFF, #1/2/2020#, False, Nothing, Null, Empty)
+value = obj.Probe("s", True).Member
+End Sub
+
+---
+
+(source_file
+  (sub_declaration
+    name: (identifier)
+    parameters: (parameter_list)
+    (newline)
+    body: (block
+      (call_statement
+        callee: (qualified_member_expression
+          receiver: (identifier)
+          member: (identifier))
+        arguments: (argument_list
+          (string_literal)
+          (number_literal)
+          (number_literal)
+          (number_literal)
+          (date_literal)
+          (boolean_literal)
+          (nothing_literal)
+          (null_literal)
+          (empty_literal)))
+      (newline)
+      (assignment_statement
+        left: (identifier)
+        right: (qualified_member_expression
+          receiver: (call_expression
+            function: (qualified_member_expression
+              receiver: (identifier)
+              member: (identifier))
+            arguments: (argument_list
+              (string_literal)
+              (boolean_literal)))
+          member: (identifier)))
+      (newline))
+    end: (end_sub_statement))
+  (newline))
+
+==================
+literal omitted tails stay under their original callee
+==================
+Sub 日本語()
+X.Y , , "tail"
+Probe "s", &H2A, , #1/2/2020#, True, Nothing, Null, Empty
+obj.M "s", , 10
+End Sub
+
+---
+
+(source_file
+  (sub_declaration
+    name: (identifier)
+    parameters: (parameter_list)
+    (newline)
+    body: (block
+      (call_statement
+        callee: (qualified_member_expression
+          receiver: (identifier)
+          member: (identifier))
+        arguments: (unparenthesized_argument_list
+          (string_literal)))
+      (newline)
+      (call_statement
+        callee: (identifier)
+        arguments: (unparenthesized_argument_list
+          (string_literal)
+          (number_literal)
+          (date_literal)
+          (boolean_literal)
+          (nothing_literal)
+          (null_literal)
+          (empty_literal)))
+      (newline)
+      (call_statement
+        callee: (qualified_member_expression
+          receiver: (identifier)
+          member: (identifier))
+        arguments: (unparenthesized_argument_list
+          (string_literal)
+          (number_literal)))
+      (newline))
+    end: (end_sub_statement))
+  (newline))
+
+==================
+literal Unicode continuation and colon preserve call boundaries
+==================
+Sub 日本語()
+obj.M "𠮷""x", , &H2A&, _
+  #1/2/2020#, True, Nothing, Null, Empty: Call NextTarget(7)
+End Sub
+
+---
+
+(source_file
+  (sub_declaration
+    name: (identifier)
+    parameters: (parameter_list)
+    (newline)
+    body: (block
+      (call_statement
+        callee: (qualified_member_expression
+          receiver: (identifier)
+          member: (identifier))
+        arguments: (unparenthesized_argument_list
+          (string_literal)
+          (number_literal)
+          (line_continuation)
+          (date_literal)
+          (boolean_literal)
+          (nothing_literal)
+          (null_literal)
+          (empty_literal)))
+      (call_statement
+        callee: (identifier)
+        arguments: (argument_list
+          (number_literal)))
+      (newline))
+    end: (end_sub_statement))
+  (newline))
+
+==================
+literal recovery preserves later procedure and call
+==================
+Sub 日本語()
+value = "unterminated
+Call NextTarget(2)
+End Sub
+Sub Later()
+Call AfterTarget(7)
+End Sub
+
+---
+
+(source_file
+  (sub_declaration
+    name: (identifier)
+    parameters: (parameter_list)
+    (newline)
+    body: (block
+      (call_statement
+        callee: (identifier))
+      (ERROR
+        (frm_quoted_property_text))
+      (newline)
+      (call_statement
+        callee: (identifier)
+        arguments: (argument_list
+          (number_literal)))
+      (newline))
+    end: (end_sub_statement))
+  (newline)
+  (sub_declaration
+    name: (identifier)
+    parameters: (parameter_list)
+    (newline)
+    body: (block
+      (call_statement
+        callee: (identifier)
+        arguments: (argument_list
+          (number_literal)))
+      (newline))
+    end: (end_sub_statement))
+  (newline))
+
+==================
+literal VB6 octal tokens remain call arguments and assignment values
+==================
+Sub Test()
+Probe &O77&, -&o10
+value = &O1
+End Sub
+
+---
+
+(source_file
+  (sub_declaration
+    name: (identifier)
+    parameters: (parameter_list)
+    (newline)
+    body: (block
+      (call_statement
+        callee: (identifier)
+        arguments: (unparenthesized_argument_list
+          (number_literal)
+          (number_literal)))
+      (newline)
+      (assignment_statement
+        left: (identifier)
+        right: (number_literal))
+      (newline))
+    end: (end_sub_statement))
+  (newline))
