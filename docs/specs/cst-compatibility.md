@@ -4,7 +4,8 @@
 
 ADR 0007 supplements ADRs 0001/0004/0005. Core compatibility items are named
 node identities and fields used by consumers, cardinality, accepted child type
-sets, named/anonymous identity and supertype membership. The checker observes
+sets, named/anonymous identity and supertype membership. Root/extra markers
+are observed and their changes conservatively reviewed. The checker observes
 all schema identities, including anonymous tokens; it does not claim equal
 stability or coverage for every identity. Type and subtype arrays are sets;
 their order is noise. Runtime child order and field ownership are not sets.
@@ -33,6 +34,8 @@ as committed candidate input. Commit a local candidate before checking it.
 
 ```sh
 pnpm test:cst-contract
+pnpm generate
+pnpm test:cst-contract:runtime
 node scripts/cst-contract-diff.mjs --base <SHA> --head <SHA> --report schema.json
 pnpm check:cst-contract --base <SHA> --head <SHA> --report contract.json
 ```

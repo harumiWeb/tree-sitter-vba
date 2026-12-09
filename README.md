@@ -747,7 +747,8 @@ analysis tools.
 
 Node names should remain stable once introduced because downstream query files
 and integrations may depend on them. However, because this is a `v0.x` release,
-node names and tree shapes may still change before `v1.0.0`.
+node names and tree shapes may still change before `v1.0.0`, with exact
+difference review and migration guidance under ADR 0007.
 
 Over-acceptance is preferred to ambiguity: where a choice exists between
 rejecting invalid code and keeping the tree unambiguous, the grammar keeps the
@@ -794,12 +795,12 @@ The `vba` parser has no scanner.
 
 ## Versioning
 
-Recommended interpretation of the current release line:
+Policy for the current release line (one package/release version):
 
-- `0.1.x`: parser coverage fixes, query fixes, and non-breaking improvements
-- `0.2.x`: expanded real-world VBA coverage; tree shapes may still evolve
-- `0.x.0`: notable grammar expansion or tree-shape changes
-- `1.0.0`: node names and tree shapes are considered stable for downstream use
+- `0.x.y`: contract-preserving repairs and non-breaking improvements
+- `0.next.0`: grammar additions or public structure/capture changes, normally
+  with migration guidance even when correcting a bug
+- `1.0.0`: a future stability decision; this release does not declare it
 
 ## Related projects
 

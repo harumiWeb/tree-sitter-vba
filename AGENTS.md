@@ -79,6 +79,7 @@ root: .   (shared grammar core in common/, dialect dirs vba/ and vb6/, VB6 corpu
 │   ├── corpus/
 │   ├── contracts/  (human-authored cases, fixtures and exact approvals)
 │   ├── cst-contract-diff.test.mjs
+│   ├── cst-contract-runtime.test.mjs
 │   ├── parity/
 │   ├── playground/
 │   ├── wasm/
