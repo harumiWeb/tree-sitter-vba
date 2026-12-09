@@ -1,5 +1,24 @@
 {
-  "base": null,
-  "input_digest": null,
-  "entries": []
+  "base": "34d5d0d9ad4c6b77352105944d482ab074544d5d",
+  "input_digest": "bf4ba7af29ea5813b6a0f25efc710eba3d48cb1d1ed29d3e7eb7cddde102699b",
+  "entries": [
+    {
+      "id": "55bb24bf4640e6b25e10b8c40c35464189b0f53671b15395b81a6e7d3fbac7d4",
+      "reason": "Item124 e1359 approved the scoped VB6 highlights repair; this exact diff remains subject to PR owner review.",
+      "migration": "Use queries/highlights-vb6.scm for VB6; see docs/specs/migrations-cst-contract.md. The old VBA-only ptrsafe_modifier pattern did not compile for VB6.",
+      "expires": "2026-12-24"
+    },
+    {
+      "id": "e2105d8868ea11996849c1d270033511f355bc5f5eebdf5123f279112e534653",
+      "reason": "Item124 e1359 approved the scoped VB6 highlights repair; this exact diff remains subject to PR owner review.",
+      "migration": "Use queries/highlights-vb6.scm for VB6; see docs/specs/migrations-cst-contract.md. The old VBA-only ptrsafe_modifier pattern did not compile for VB6.",
+      "expires": "2026-12-24"
+    },
+    {
+      "id": "c5fb0f8ec5a3e8a07d1f4f683a0febe2628c893c0d6f8f4e5b821cc8ceaf6251",
+      "reason": "Item124 e1359 approved the scoped VB6 highlights repair; this exact diff remains subject to PR owner review.",
+      "migration": "Use queries/highlights-vb6.scm for VB6; see docs/specs/migrations-cst-contract.md. The old VBA-only ptrsafe_modifier pattern did not compile for VB6.",
+      "expires": "2026-12-24"
+    }
+  ]
 }
