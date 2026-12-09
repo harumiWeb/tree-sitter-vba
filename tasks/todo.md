@@ -1,3 +1,12 @@
+# Item127: public CST compatibility detection
+
+- Base fixed after fetch: `34d5d0d9ad4c6b77352105944d482ab074544d5d`; branch `feat/cst-contract-item127`. Item124 report and errata read; node-types are tracked generated artifacts in both dialects.
+- [ ] Implement Git-blob schema comparison, conservative classification, exact approvals and explicit bootstrap; keep generation freshness and runtime layers separate.
+- [ ] Add three human-authored declaration/call/unresolved fixtures per dialect, positioned CLI CST and capture multisets; repair only VB6 highlights and test dialect query drift.
+- [ ] Add PR actual head/base CI, artifact reporting, package entrypoints, migration/spec/ADR0007 and README policy. ADR required: augments ADR0004 without removing xlflow lint validation; owner approved Item124 e1359.
+- [ ] Prove failure injection matrix; run full pnpm check/test, Go, both-dialect freshness/query/runtime and 481 examples; preserve generated C, version and WASM pins.
+- [ ] Self-review, preserve all previous evidence, save Japanese report/JSON/log/ZIP and make local commit; coordinator owns independent review. No push/PR/publication.
+
 # Item82: independent Pass1 remediation
 
 - Start: `708df920cf7cbc4201105344fe35094041ecaae7`, base `be61eda1631d68cf3065756a4f02707bb15892e5`; preserve prior evidence and keep parser hashes/CST/ABI/CLI/VB6/gate unchanged.

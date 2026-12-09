@@ -15,6 +15,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
@@ -35,6 +38,22 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Test CST contract checker
+        run: pnpm test:cst-contract
+
+      - name: Compare public CST contract against event base
+        run: node scripts/cst-contract-ci.mjs
+
+      - name: Save CST contract evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cst-contract-report
+          path: |
+            build/cst-contract.json
+            build/cst-selection.json
+          if-no-files-found: error
 
       - name: Check browser artifact contract
         run: pnpm check:browser-artifact

@@ -56,6 +56,10 @@ lexical block scanner even when the accepting CST has no recovery node.
 
 ## Consequences
 
+ADR 0007 supplements this decision with public difference observation and exact
+approval/migration evidence. Raw CST changes remain allowed; the xlflow lint
+validation requirement below remains in force.
+
 Existing CST consumers must migrate from `elseif_clause` and `else_clause` to
 the flat fragment nodes. Multiline `if_statement` no longer owns consequence,
 alternative, or closing nodes.

@@ -44,6 +44,17 @@ class header as the VB6 IDE writes them, and the constructs that predate VBA.
 
 This is a `v0.x` public release.
 
+Public CST/schema and existing query capture changes are observed against fixed
+Git revisions by the [CST compatibility gate](docs/specs/cst-compatibility.md).
+Pure schema additions are reported; existing structure/capture changes require
+exact difference explanations, migration guidance and owner review. The three
+representative fixtures per dialect do not guarantee every downstream use.
+In 0.x, public structure/capture changes normally require a minor release;
+contract-preserving repairs may use patch releases. One package/release version
+is maintained; only the JSON report format is independently versioned.
+See [ADR 0007](docs/adr/0007-observe-and-approve-public-cst-differences.md) and the
+[initial VB6 query migration](docs/specs/migrations-cst-contract.md).
+
 The grammar is already usable for syntax-aware tooling such as highlighting,
 folding, tags, outline extraction, and initial symbol analysis. The current test
 suite covers 262 focused VBA corpus cases, 80 VB6 corpus cases, generated
