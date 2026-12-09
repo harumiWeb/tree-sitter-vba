@@ -1,3 +1,14 @@
+# Item 78: literal inline
+
+- Base: merged main `1f2fbfb9087f31e42ecae0124c54a65bea75778c`; branch `perf/literal-inline`; preserve all existing untracked evidence.
+- [x] Inline only `_literal`; leave literal choices, regex, precedence, fields, scanner, runtime, ABI and gate unchanged.
+- [x] Add focused literal/call-ownership/boundary corpus regressions to both dialects and structural field/token/range checks (VBA +7, VB6 +8, Node binding +1).
+- [x] Generate both dialects and synchronize Go C; confirm unchanged node-types and state counts, and compare generated outputs with and without new corpus files.
+- [x] Run pnpm check (including pnpm test), Go binding, 481-example CST comparison, all-child/field/position/native-WASM comparisons and fixed VB6 raw/transcode acceptance.
+- [x] Re-measure baseline/final C/WASM hashes and headroom; prepare Japanese report, JSON, logs and ZIP under `.implementation-item78/`; make local commit only.
+- Results: pnpm check 366.38s, examples 481 clean / CST delta 0, full-tree position comparisons 1,240 / native-WASM 1,616 with zero differences; raw acceptance unchanged (9 failures / 485 ERROR), transcoded non-excluded 1,433 clean, exclusions 3. WASM 7,838,110 bytes, gate headroom 26,210; state counts and node-types unchanged. Exact sources in the final LF snapshot match the workspace; new corpus source is unchanged by final EOF whitespace cleanup and all new cases pass on both base and candidate parsers.
+- Independent review is coordinator-owned; COM/hex-offset implementation, release preparation and external publishing are outside this task.
+
 # Item 75: conditional Event attributes
 
 - Base: merged main `d19ba8fd36a0e564612268661ea0d99ebe0e0aad`; dedicated branch `fix/conditional-event-attributes`; existing untracked evidence preserved.

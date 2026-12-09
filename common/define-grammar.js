@@ -101,6 +101,9 @@ module.exports = function defineGrammar(dialect) {
 
     supertypes: ($) => [$.member_expression],
 
+    // Remove the hidden literal helper's table column without changing public nodes.
+    inline: ($) => [$._literal],
+
     conflicts: ($) => [
       [$._primary_expression, $._callable_expression],
       [$._expression, $._comparison_operand],

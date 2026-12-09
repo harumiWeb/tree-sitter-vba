@@ -95,6 +95,22 @@ Raising the gate is not a way to pass it. Either the generated parser becomes
 smaller, or grammar loading moves to an asynchronous instantiation path that
 supports a larger artifact.
 
+### Literal helper footprint regression
+
+The shared grammar inlines only the hidden `_literal` helper to reduce the
+generated table width. Literal choices, token patterns, precedence and public
+literal nodes remain unchanged. This does not require a runtime or ABI change.
+
+The `literal_inline.txt` corpus in each dialect fixes literal kinds in calls,
+assignments, conditions and member expressions, including omitted arguments,
+Unicode, continuation and recovery. The Node binding test also checks call
+ownership, fields, comma tokens and exact ranges. In particular, trailing
+arguments after an omitted slot must stay under the original callee. Do not
+combine other helper inlining with this change based on size alone: the
+`_literal` plus `_omitted_argument_tail_item` combination split an existing call
+in the investigation corpus. Recovery expectations are dialect-specific;
+preserve each dialect's existing tree rather than equating their recovery.
+
 ## Release and versioning contract
 
 The browser artifact is published as a GitHub Release asset. A release tag
