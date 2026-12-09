@@ -58,10 +58,14 @@ export function schema(value) {
   if (!Array.isArray(value) || value.length === 0) throw new Error("Invalid/empty node-types schema");
   const nodes = {};
   for (const node of value) {
-    keys(node, ["type", "named", "fields", "children", "subtypes"], "schema node");
+    keys(node, ["type", "named", "fields", "children", "subtypes", "root", "extra"], "schema node");
     const id = identity({ type: node.type, named: node.named });
     if (nodes[id]) throw new Error(`Duplicate node ${id}`);
     const normalized = { type: node.type, named: node.named };
+    for (const key of ["root", "extra"]) if (node[key] !== undefined) {
+      if (typeof node[key] !== "boolean") throw new Error(`Invalid ${key}`);
+      normalized[key] = node[key];
+    }
     if (node.fields !== undefined) {
       keys(node.fields, Object.keys(node.fields), "fields");
       normalized.fields = Object.fromEntries(Object.entries(node.fields).map(([k, v]) => [k, slot(v)]));
@@ -92,7 +96,7 @@ export function compareSchema(before, after, dialect) {
         if (json(old[key]) !== json(next[key])) diffs.push(difference(`schema-${key}`, dialect, [id, "fields", field, key], old[key], next[key], "breaking-candidate"));
       }
     }
-    for (const key of ["children", "subtypes"]) {
+    for (const key of ["children", "subtypes", "root", "extra"]) {
       if (json(a[id][key]) !== json(b[id][key])) diffs.push(difference(`schema-${key}`, dialect, [id, key], a[id][key], b[id][key], "breaking-candidate"));
     }
   }
