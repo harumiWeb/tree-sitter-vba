@@ -57,7 +57,7 @@
     "test:stress": "pnpm generate && node scripts/ensure-binding.mjs && node scripts/stress-select-case.mjs",
     "test": "pnpm test:corpus && pnpm test:stress",
     "test:binding": "node scripts/ensure-binding.mjs && node --test bindings/node/*_test.js",
-    "test:parser-layout": "pnpm generate:vba && node --test test/parser-table-compaction.test.mjs",
+    "test:parser-layout": "pnpm generate:vba && node --test test/parser-table-compaction.test.mjs test/parser-generation-guards.test.mjs",
     "parse:examples": "node scripts/parse-examples.mjs",
     "test:third-party": "node --test test/third-party-licenses.test.mjs",
     "check:third-party": "node scripts/check-third-party-licenses.mjs",

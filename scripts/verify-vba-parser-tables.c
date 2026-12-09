@@ -81,14 +81,6 @@ static unsigned lookaheads(const TSLanguage *l, uint32_t state, uint32_t length,
   return count;
 }
 
-/* language.c handles these sentinels before calling lookup, avoiding OOB. */
-static void sentinel_entry(const TSLanguage *l, uint16_t symbol,
-                           unsigned *count, int *reusable, const TSParseAction **actions) {
-  (void)l;
-  REQUIRE(symbol == UINT16_MAX || symbol == UINT16_MAX - 1);
-  *count = 0; *reusable = 0; *actions = NULL;
-}
-
 int main(int argc, char **argv) {
   REQUIRE(argc == 3);
   const TSLanguage *a = raw_language(), *b = packed_language();
@@ -108,7 +100,7 @@ int main(int argc, char **argv) {
   REQUIRE(a->keyword_capture_token == b->keyword_capture_token);
   FILE *before = fopen(argv[1], "wb"), *after = fopen(argv[2], "wb");
   REQUIRE(before && after);
-  uint64_t entries = 0, zero = 0, terminals = 0, gotos = 0, sentinels = 0;
+  uint64_t entries = 0, zero = 0, terminals = 0, gotos = 0;
   uint32_t raw_max_map = 0, packed_max_map = 0;
   for (uint32_t i = 0; i < raw_map_count(); i++) if (a->small_parse_table_map[i] > raw_max_map) raw_max_map = a->small_parse_table_map[i];
   for (uint32_t i = 0; i < packed_map_count(); i++) if (b->small_parse_table_map[i] > packed_max_map) packed_max_map = b->small_parse_table_map[i];
@@ -135,17 +127,11 @@ int main(int argc, char **argv) {
         REQUIRE(!memcmp(ax + 1, by + 1, ax->entry.count * sizeof(TSParseActionEntry)));
       } else { gotos++; REQUIRE(x < a->state_count); }
     }
-    for (unsigned j = 0; j < 2; j++) {
-      unsigned ca, cb; int ra, rb; const TSParseAction *aa, *ab;
-      sentinel_entry(a, (uint16_t)(UINT16_MAX - j), &ca, &ra, &aa);
-      sentinel_entry(b, (uint16_t)(UINT16_MAX - j), &cb, &rb, &ab);
-      REQUIRE(ca == cb && ra == rb && aa == ab); sentinels++;
-    }
   }
   REQUIRE(!fclose(before) && !fclose(after));
-  printf("{\"lookupEntries\":%llu,\"zeroEntries\":%llu,\"terminalEntries\":%llu,\"gotoEntries\":%llu,\"sentinelEntryChecks\":%llu,\"lookaheadSequences\":16057,\"differences\":0,\"rawLargeStates\":7527,\"packedLargeStates\":7511,\"rawSmallValues\":%u,\"packedSmallValues\":%u,\"rawMaxMapOffset\":%u,\"packedMaxMapOffset\":%u}\n",
+  printf("{\"lookupEntries\":%llu,\"zeroEntries\":%llu,\"terminalEntries\":%llu,\"gotoEntries\":%llu,\"lookaheadSequences\":16057,\"differences\":0,\"rawLargeStates\":7527,\"packedLargeStates\":7511,\"rawSmallValues\":%u,\"packedSmallValues\":%u,\"rawMaxMapOffset\":%u,\"packedMaxMapOffset\":%u}\n",
     (unsigned long long)entries, (unsigned long long)zero, (unsigned long long)terminals,
-    (unsigned long long)gotos, (unsigned long long)sentinels,
+    (unsigned long long)gotos,
     raw_small_count(), packed_small_count(), raw_max_map, packed_max_map);
   return 0;
 }

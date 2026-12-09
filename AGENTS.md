@@ -74,7 +74,8 @@ root: .   (shared grammar core in common/, dialect dirs vba/ and vb6/, VB6 corpu
 │   ├── playground/
 │   ├── wasm/
 │   ├── third-party-licenses.test.mjs
-│   └── parser-table-compaction.test.mjs
+│   ├── parser-table-compaction.test.mjs
+│   └── parser-generation-guards.test.mjs
 ├── AGENTS.md
 ├── CLAUDE.md
 ├── common/

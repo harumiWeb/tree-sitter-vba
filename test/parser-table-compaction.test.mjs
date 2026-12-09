@@ -39,7 +39,8 @@ test("independent compiled runtime lookups and iterator order agree; storage cor
     const proof = JSON.parse(readFileSync(join(evidence, "comparison.json")));
     assert.equal(proof.lookupEntries, 6727883);
     assert.equal(proof.lookaheadSequences, 16057);
-    assert.equal(proof.sentinelEntryChecks, 32114);
+    assert.equal("sentinelEntryChecks" in proof, false);
+    assert.equal(proof.sentinelValidation.performed, false);
     assert.equal(proof.differences, 0);
     assert.equal(proof.rawLookupSha256, proof.packedLookupSha256);
     const packed = readFileSync(packedPath, "utf8");

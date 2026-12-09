@@ -27,9 +27,18 @@ if (args.length === 0) {
   process.exit(1);
 }
 
-const cli = require.resolve("tree-sitter-cli/cli.js");
 let generatedDialect;
+let generatesVba = false;
+const parserPath = join(repoRoot, "vba/src/parser.c");
+function invalidateVbaParser() {
+  mkdirSync(dirname(parserPath), { recursive: true });
+  writeFileSync(parserPath, "#error VBA parser generation did not complete; rerun pnpm generate:vba\n");
+}
 if (args[0] === "generate") {
+  generatesVba = resolve(cwd, args.at(-1)) === join(repoRoot, "vba/grammar.js");
+  // Invalidate before loading/starting the CLI as well as on its failure. A
+  // failed grammar load must never leave the previous pinned parser usable.
+  if (generatesVba) invalidateVbaParser();
   assertGeneratorVersion(require("tree-sitter-cli/package.json").version);
   generatedDialect = ["vba", "vb6"].find((dialect) =>
     cwd === repoRoot && JSON.stringify(args) === JSON.stringify([
@@ -38,6 +47,7 @@ if (args[0] === "generate") {
   );
   if (!generatedDialect) throw new Error("Unsupported generation arguments; use pnpm generate, generate:vba or generate:vb6.");
 }
+const cli = require.resolve("tree-sitter-cli/cli.js");
 const result = spawnSync(process.execPath, [cli, ...args], {
   cwd,
   stdio: "inherit",
@@ -49,22 +59,23 @@ const result = spawnSync(process.execPath, [cli, ...args], {
   },
 });
 
+if (generatesVba && (result.error || result.status !== 0)) invalidateVbaParser();
+
 if (result.error) {
   console.error(result.error.message);
   process.exit(1);
 }
 
 if (result.status === 0 && generatedDialect === "vba") {
-  const parserPath = join(repoRoot, "vba/src/parser.c");
-  const raw = readFileSync(parserPath, "utf8");
-  mkdirSync(join(repoRoot, "build/parser-raw"), { recursive: true });
-  writeFileSync(join(repoRoot, "build/parser-raw/vba.c"), raw);
   try {
+    const raw = readFileSync(parserPath, "utf8");
+    mkdirSync(join(repoRoot, "build/parser-raw"), { recursive: true });
+    writeFileSync(join(repoRoot, "build/parser-raw/vba.c"), raw);
     writeFileSync(parserPath, compactVbaParser(raw));
   } catch (error) {
     // A rejected generator output must not remain usable as an unverified
     // native/Go/Wasm artifact. Preserve it only under the ignored raw path.
-    writeFileSync(parserPath, "#error Unreviewed VBA parser layout; see build/parser-raw/vba.c\n");
+    invalidateVbaParser();
     throw error;
   }
 }

@@ -40,6 +40,10 @@ const exe = resolve(output, process.platform === "win32" ? "verify.exe" : "verif
 run([cc, "-std=c11", "-O0", "-I", include, resolve(root, "scripts/verify-vba-parser-tables.c"), resolve(output, "raw.o"), resolve(output, "packed.o"), "-o", exe]);
 const rawLookup = resolve(output, "raw-lookups.u16le"), packedLookup = resolve(output, "packed-lookups.u16le");
 const result = JSON.parse(run([exe, rawLookup, packedLookup]));
+result.sentinelValidation = {
+  performed: false,
+  reason: "Runtime sentinel paths are outside generated-table lookups and are not exercised by this verifier.",
+};
 result.rawSourceSha256 = hash(before); result.packedSourceSha256 = hash(after);
 result.nonStorageSourceSha256 = hash(nonTable(before));
 result.rawLookupSha256 = hash(readFileSync(rawLookup)); result.packedLookupSha256 = hash(readFileSync(packedLookup));

@@ -1,5 +1,7 @@
 ## Clean parses hide structural regressions
 
+- Generation guards need a failure-path regression with an already valid artifact: a CLI failure must not leave that artifact reusable by an independent build. Verify strict generated-file hashes under real Git autocrlf checkouts, and do not present constant self-comparisons as runtime-path evidence; exclude untested runtime behavior explicitly.
+
 - A worker's decision to stop an experiment is not an owner decision to defer it. Preserve explicit owner approvals across dispatches and report an agent-side stop as such. Once the owner authorizes a previously pending generation experiment, resume that scope without asking for the same permission again; request a decision only for additional scope.
 
 - `ERROR = 0` and `MISSING = 0` say nothing about which node is the callee. A bare call split into an expression statement plus a call to its first argument parses clean; 131 of 481 example files regressed that way and every acceptance check passed. Before changing calls, arguments or precedence in `common/define-grammar.js`, run `scripts/compare-cst.mjs` against a `main` worktree and account for every hunk.

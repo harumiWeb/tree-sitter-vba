@@ -109,3 +109,11 @@ updates. That bounded maintenance cost is accepted instead of changing the CST,
 browser loading contract or unrelated grammar features. VB6 and the existing
 generated-file tracking/distribution policy remain unchanged. See
 [the layout contract](../specs/parser-table-layout.md) for entry points and gates.
+
+The tracked Go C copy is explicitly checked out with LF (`text eol=lf`) so the
+strict reviewed-byte guard works with ordinary Windows autocrlf checkouts as
+well as canonical snapshots. Unknown generator bytes are not normalized. A VBA
+generation attempt invalidates its generated native source before invoking the
+CLI and keeps it unusable on failure; a prior pinned parser is not a fallback.
+The independent verifier covers generated-table lookups and iterator order,
+not runtime error-sentinel code outside those tables.
