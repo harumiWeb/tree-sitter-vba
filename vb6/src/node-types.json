@@ -7724,6 +7724,10 @@
           "named": true
         },
         {
+          "type": "attribute_statement",
+          "named": true
+        },
+        {
           "type": "beep_statement",
           "named": true
         },

@@ -1,3 +1,14 @@
+# Item 75: conditional Event attributes
+
+- Base: merged main `d19ba8fd36a0e564612268661ea0d99ebe0e0aad`; dedicated branch `fix/conditional-event-attributes`; existing untracked evidence preserved.
+- [x] Reproduce both dialects, compare ordinary/conditional Event and Attribute ownership, and preserve baseline structural evidence.
+- [x] Add eight focused cases per dialect and structural regression; accept attributes only immediately after Events in conditional branches while preserving existing declaration fields and procedure regressions.
+- [x] Regenerate both dialects and Go artifact; pnpm check and Go binding pass, all 481 example CSTs match, pinned VB6 raw/transcoded acceptance is unchanged, and each real RichTextBox input loses six false Attribute calls without other definition/call/error range changes.
+- [x] Measure states/C/WASM; keep the 7,864,320-byte gate unchanged. Final WASM 7,858,288 bytes (+8,640, headroom 6,032); states +12 per dialect. Initial oversized candidates were rejected without raising the gate.
+- [x] Verify affected xlflow AST/calls/callgraph/symbols/procedure/formatter/lint/LSP consumers via local replacement. Full suite/doctor/COM and independent review remain separate.
+- [x] Review the scoped tracked changes and prepare local commit and Japanese report/JSON/ZIP under untracked `.implementation-item75/`; no push/PR/release.
+- Final check: VBA 285, VB6-specific 104, shared 251; 34 shared cases skipped by design. Fixed acceptance: 1,433 non-excluded transcoded files clean, 3 exclusions; raw 9 failing files / 485 ERROR / 0 MISSING. See the report for measured sizes, exact hashes, and limits.
+
 # Issue #68: colon-separated For/For Each body ending in single-line If
 
 - [x] Reproduce all four reduced cases and identify the ownership conflict.
