@@ -65,6 +65,37 @@ accepted only with observed recovery nodes and the explicit recovery fixture.
 No parse failure becomes an empty tree; no query failure becomes zero captures.
 The current adapter deliberately supports these fixtures, not arbitrary inputs.
 
+The pinned stdout grammar is the output of CLI **0.26.9** invoked as
+`parse --cst <one absolute path>` or `query <query path> <one absolute path>`
+without timing/capture-order flags. Every nonblank line is consumed; only ANSI
+SGR color sequences and CRLF output line endings are normalized. Nonempty
+output must finish with LF. Unknown lines, malformed/truncated records, invalid
+UTF-8 coordinates, reversed ranges, a root not covering the source, or extra
+roots fail with exit2. Named CST rows, optional field labels/recovery bullets,
+quoted anonymous tokens, backtick leaf text and `MISSING:` tokens are validated;
+anonymous rows are not silently skipped by the named-node adapter. Leaf text
+uses the pinned CLI's JSON-style escaping for the representative sources.
+Recovery is identified from parsed ERROR/MISSING nodes, not words inside text.
+Its exit1 and one trailing `<exact input path>\tParse: ... ms\t... bytes/ms\t...`
+summary must agree with a reported recovery node and its range. Clean parse
+exit0 has no summary. Dynamic timings/path metadata are validated and excluded
+from the ordered CST observation.
+
+Query stdout starts with the exact input path even for legitimate zero matches.
+Each `  pattern: <integer>` group must contain at least one fully parsed capture.
+Single-row captures use `    capture: <id> - <name>, start: (r, c), end: (r, c),
+text: ` followed by backtick-delimited exact source text; multirow captures use
+the name/ranges without the numeric id/text suffix. Pattern/header metadata are
+validated, while capture equality remains a multiset rather than pattern order.
+A filename-only result is zero captures; empty stdout or arbitrary successful
+query stdout is not a valid zero-capture observation. A signaled/spawn-failed
+process is never a success. The initial VB6 compile exception additionally
+requires empty stdout; unrelated output cannot be hidden by its known stderr.
+The CLI has no total-record trailer, so syntactically complete output truncated
+at a record boundary cannot generally be distinguished from a smaller valid
+tree/capture result by format validation alone; base comparison and independent
+fixture expectations remain necessary.
+
 `queries/highlights.scm` is VBA's public entrypoint;
 `queries/highlights-vb6.scm` is VB6's. Only the explicit `ptrsafe_modifier`
 pattern is omitted; a test rejects any other drift. Both use shared `tags.scm`

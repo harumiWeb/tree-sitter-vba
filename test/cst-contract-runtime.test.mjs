@@ -36,7 +36,7 @@ for (const d of ["vba", "vb6"])
     test(`${d}/${fixture.id}: real positioned CLI and all query captures`, () => {
       const path = join(root, fixture.path),
         source = readFileSync(path, "utf8");
-      const cst = parseCLI(invoke(d, ["parse", "--cst", path]), fixture.recovery);
+      const cst = parseCLI(invoke(d, ["parse", "--cst", path]), fixture.recovery, source, path);
       const nodes = positionedNodes(cst, source);
       assert.equal(
         json(candidates(nodes, source)),
@@ -51,7 +51,7 @@ for (const d of ["vba", "vb6"])
         );
         const p = invoke(d, ["query", query, path]);
         assert.equal(p.status, 0, p.stderr);
-        captures[kind] = captureMultiset(p.stdout, source, nodes);
+        captures[kind] = captureMultiset(p.stdout, source, nodes, path);
         assert.ok(
           captures[kind].length > 0,
           `${d}/${fixture.id}/${kind} must observe real captures`,
@@ -67,7 +67,10 @@ for (const d of ["vba", "vb6"])
         const next = {
           ["vba/normal"]: {
             cst,
-            captures: { ...captures, highlights: captureMultiset(renamed.stdout, source, nodes) },
+            captures: {
+              ...captures,
+              highlights: captureMultiset(renamed.stdout, source, nodes, path),
+            },
           },
         };
         const diff = compareObservations({ "vba/normal": { cst, captures } }, next);
@@ -91,3 +94,16 @@ for (const d of ["vba", "vb6"])
         );
       }
     });
+
+for (const d of ["vba", "vb6"])
+  test(`${d}: real zero capture is a validated filename-only result`, () => {
+    const path = join(scratch, `empty-${d}.bas`),
+      query = join(scratch, `empty-${d}.scm`);
+    const source = "Sub Empty()\r\nEnd Sub\r\n";
+    writeFileSync(path, source);
+    writeFileSync(query, "(number_literal) @n\n");
+    const cst = parseCLI(invoke(d, ["parse", "--cst", path]), false, source, path);
+    const p = invoke(d, ["query", query, path]);
+    assert.equal(p.status, 0, p.stderr);
+    assert.deepEqual(captureMultiset(p.stdout, source, positionedNodes(cst, source), path), []);
+  });

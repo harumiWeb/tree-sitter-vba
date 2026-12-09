@@ -1,3 +1,12 @@
+# Item127: Pass1 output-parser remediation
+
+- Start: `ffff24f5f6be310f850db373bc6d20fe71965d30`, base `34d5d0d9ad4c6b77352105944d482ab074544d5d`; preserve all prior evidence. Review P2 concerns ignored nonempty stdout in CST/query adapters.
+- [x] Reproduce on pinned CLI 0.26.9 output and injected process output, add focused regression tests and prove failure on the old target before implementation.
+- [x] Consume every nonempty CST/query stdout line with explicit syntax and status/position validation; preserve normal/recovery and legitimate zero captures. Audit adjacent fail-open paths without unrelated policy changes.
+- [x] Document the pinned output formats and lesson; rebind only the existing three exact bootstrap diffs after checking unchanged before/after IDs.
+- Pin the final tracked tree before full validation, then record exact-SHA pnpm check/test, unit/runtime/fixed-base gate/Go, immutable 481 CST comparison and C/Wasm results in `.implementation-item127-review-fixes/`. Keep completion evidence untracked so the tested SHA is not changed afterward.
+- Save Japanese report, before/after matrix, commands/logs/JSON/ZIP there; local commits only, coordinator owns independent Pass2. Initial focused results: unit45/runtime9 pass; new pure-parser tests on the old implementation fail19/pass4.
+
 # Item127: public CST compatibility detection
 
 - Base fixed after fetch: `34d5d0d9ad4c6b77352105944d482ab074544d5d`; branch `feat/cst-contract-item127`. Item124 report and errata read; node-types are tracked generated artifacts in both dialects.

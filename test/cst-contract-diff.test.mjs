@@ -181,12 +181,13 @@ test("position adapter handles Unicode/CRLF and capture multisets retain duplica
   const nodes = positionedNodes(cst, source);
   assert.equal(nodes[2].parent, 1);
   const row = "    capture: 0 - function, start: (1, 4), end: (1, 9), text: `Probe`\n";
-  const caps = captureMultiset(row + row, source, nodes);
+  const header = "fixture.bas\n  pattern: 0\n";
+  const caps = captureMultiset(header + row + row, source, nodes, "fixture.bas");
   assert.equal(caps.length, 2);
   assert.deepEqual(caps[0], caps[1]);
   assert.equal(caps[0].type, "identifier");
   assert.throws(() => captureMultiset(" capture: unsupported", source, nodes));
-  assert.throws(() => captureMultiset(row, source, []));
+  assert.throws(() => captureMultiset(header + row, source, [], "fixture.bas"));
 });
 test("explicit VB6 query entrypoint has only approved VBA-only omission", () =>
   assertQueryDrift(resolve(".")));

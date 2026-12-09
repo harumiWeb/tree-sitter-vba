@@ -48,9 +48,16 @@ export function assertQueryDrift(root) {
       throw new Error("Unexpected dialect query entrypoint");
   }
 }
-export function byteAt(source, row, column) {
+export function byteAt(source, row, column, lineEnding = false) {
   const lines = source.split("\n");
-  if (row >= lines.length || column > Buffer.byteLength(lines[row]))
+  if (
+    !Number.isSafeInteger(row) ||
+    !Number.isSafeInteger(column) ||
+    row < 0 ||
+    column < 0 ||
+    row >= lines.length ||
+    column > Buffer.byteLength(lines[row] + (lineEnding && row < lines.length - 1 ? "\n" : ""))
+  )
     throw new Error("Invalid CLI UTF-8 position");
   const offset =
     Buffer.byteLength(
@@ -67,23 +74,79 @@ export function byteAt(source, row, column) {
 }
 // Small adapter for pinned CLI 0.26.9 pretty CST only. Preserve its complete
 // ordered text separately; do not advertise this as a generic tree serializer.
+function outputLines(output) {
+  if (typeof output !== "string") throw new Error("Missing CLI stdout");
+  if (output && !output.endsWith("\n")) throw new Error("Truncated CLI output line");
+  return output
+    .replace(/\x1b\[[0-9;]*m/g, "")
+    .replaceAll("\r\n", "\n")
+    .split("\n");
+}
+function cstRow(line, source) {
+  const match = /^(\d+):(\d+) +- +(\d+):(\d+)( +)(.*)$/d.exec(line);
+  if (!match) throw new Error(`Unsupported CLI CST row: ${line}`);
+  const [, sr, sc, er, ec, spaces, content] = match;
+  const fieldMatch = /^(\w+): (.*)$/.exec(content);
+  const field = fieldMatch && fieldMatch[1] !== "MISSING" ? fieldMatch[1] : null;
+  const token = field ? fieldMatch[2] : content;
+  const named = /^•?([A-Za-z_]\w*)(?: (`[^\r\n]*`))?$/.exec(token);
+  const quoted = '"(?:[^"\\\\\r\n]|\\\\[^\r\n])*"';
+  const missing = new RegExp(`^MISSING: (${quoted}|[A-Za-z_]\\w*)$`).exec(token);
+  const anonymous = new RegExp(`^(?:${quoted}|\u0060[^\r\n]*\u0060)$`).test(token);
+  if (!named && !missing && !anonymous) throw new Error(`Unsupported CLI CST node: ${line}`);
+  if (token.startsWith('"')) JSON.parse(token);
+  if (missing?.[1].startsWith('"')) JSON.parse(missing[1]);
+  const rawText = token.startsWith("`");
+  const start = byteAt(source, +sr, +sc),
+    end = byteAt(source, +er, +ec, rawText);
+  if (start > end || (missing && start !== end)) throw new Error(`Invalid CLI CST range: ${line}`);
+  if (
+    (named?.[2] || rawText) &&
+    (named?.[2] ?? token).slice(1, -1) !==
+      JSON.stringify(Buffer.from(source).subarray(start, end).toString("utf8")).slice(1, -1)
+  )
+    throw new Error(`Invalid CLI CST text: ${line}`);
+  return {
+    type: named?.[1] ?? (missing ? "MISSING" : null),
+    field,
+    start,
+    end,
+    depth: match.indices[6][0],
+    named: Boolean(named),
+    missing: missing?.[1] ?? null,
+    position: [+sr, +sc, +er, +ec],
+  };
+}
+function cstRows(cst, source) {
+  const rows = [];
+  for (const line of outputLines(cst)) {
+    if (!line.trim()) continue;
+    rows.push(cstRow(line, source));
+  }
+  if (
+    !rows.length ||
+    rows[0].type !== "source_file" ||
+    rows[0].field ||
+    rows[0].start !== 0 ||
+    rows[0].end !== Buffer.byteLength(source)
+  )
+    throw new Error("Missing/unsupported CLI CST root range");
+  if (rows.slice(1).some((row) => row.type === "source_file"))
+    throw new Error("Unexpected extra CLI CST root");
+  return rows;
+}
 export function positionedNodes(cst, source) {
   const nodes = [],
     stack = [];
-  for (const line of cst.split("\n")) {
-    const match = /^(\d+):(\d+)\s+-\s+(\d+):(\d+)(\s+)(?:(\w+): )?•?([A-Za-z_][\w]*)(?:\s|$)/d.exec(
-      line,
-    );
-    if (!match) continue;
-    const [, sr, sc, er, ec, spaces, field, type] = match;
-    let depth = (match.indices[6] ?? match.indices[7])[0];
-    if (line[depth - 1] === "•") depth--;
+  for (const row of cstRows(cst, source)) {
+    if (!row.named) continue; // Anonymous/MISSING rows were fully validated above.
+    const { type, field, start, end, depth } = row;
     while (stack.length && stack.at(-1).depth >= depth) stack.pop();
     const node = {
       type,
-      field: field ?? null,
-      start: byteAt(source, +sr, +sc),
-      end: byteAt(source, +er, +ec),
+      field,
+      start,
+      end,
       parent: stack.at(-1)?.index ?? null,
       depth,
     };
@@ -94,16 +157,44 @@ export function positionedNodes(cst, source) {
     throw new Error("Missing/unsupported CLI CST output");
   return nodes;
 }
-export function captureMultiset(output, source, nodes) {
+export function captureMultiset(output, source, nodes, path) {
   const captures = [];
-  for (const line of output.split("\n")) {
-    if (!line.trimStart().startsWith("capture:")) continue;
+  const lines = outputLines(output);
+  if (!path || lines.shift() !== path)
+    throw new Error("Missing/unsupported CLI query filename header");
+  let pattern = false,
+    count = 0;
+  for (const line of lines) {
+    if (!line.trim()) continue;
+    const metadata = /^  pattern: (\d+)$/.exec(line);
+    if (metadata) {
+      if ((pattern && count === 0) || !Number.isSafeInteger(+metadata[1]))
+        throw new Error("Truncated/invalid CLI query pattern");
+      pattern = true;
+      count = 0;
+      continue;
+    }
     const match =
-      /capture: (?:\d+ - )?([^,]+), start: \((\d+), (\d+)\), end: \((\d+), (\d+)\)/.exec(line);
+      /^    capture: (?:(\d+) - )?([A-Za-z_][\w.-]*), start: \((\d+), (\d+)\), end: \((\d+), (\d+)\)(?:, text: `([\s\S]*)`)?$/.exec(
+        line,
+      );
     if (!match) throw new Error(`Unsupported CLI capture output: ${line}`);
-    const [, name, sr, sc, er, ec] = match;
+    const [, id, name, sr, sc, er, ec, text] = match;
+    if (
+      !pattern ||
+      (id !== undefined && !Number.isSafeInteger(+id)) ||
+      (+sr === +er) !== (id !== undefined && text !== undefined) ||
+      (+sr !== +er && (id !== undefined || text !== undefined))
+    )
+      throw new Error(`Invalid CLI capture form: ${line}`);
     const start = byteAt(source, +sr, +sc),
       end = byteAt(source, +er, +ec);
+    if (
+      start > end ||
+      (text !== undefined && text !== Buffer.from(source).subarray(start, end).toString("utf8"))
+    )
+      throw new Error(`Invalid CLI capture range/text: ${line}`);
+    count++;
     const targets = nodes.filter((n) => n.start === start && n.end === end);
     if (targets.length !== 1)
       throw new Error(`Ambiguous/missing capture target ${name}: ${start}-${end}`);
@@ -115,6 +206,7 @@ export function captureMultiset(output, source, nodes) {
       text: Buffer.from(source).subarray(start, end).toString("utf8"),
     });
   }
+  if (pattern && count === 0) throw new Error("Truncated CLI query pattern without captures");
   // Sort an array, never a Set: identical captures remain duplicated.
   return captures.sort((a, b) => (json(a) < json(b) ? -1 : json(a) > json(b) ? 1 : 0));
 }
@@ -167,16 +259,44 @@ export function expectedCandidates(source, expected) {
     unresolved: expected.unresolved.map((i) => ({ text: i.text, ...anchor(i), reason: i.reason })),
   };
 }
-export function parseCLI(result, recovery) {
-  if (result.error || result.status === null || ![0, 1].includes(result.status))
+export function parseCLI(result, recovery, source, path) {
+  if (result.error || result.signal || result.status === null || ![0, 1].includes(result.status))
     throw new Error(`CLI parse spawn/exit error: ${result.error?.message ?? result.status}`);
-  const text = result.stdout.replace(/\x1b\[[0-9;]*m/g, "").replaceAll("\r\n", "\n");
-  const lines = text.split("\n").filter((l) => /^\d+:\d+\s+-/.test(l));
+  const lines = [],
+    summaries = [];
+  for (const line of outputLines(result.stdout)) {
+    if (!line.trim()) continue;
+    if (/^\d+:\d+ +-/.test(line) && summaries.length === 0) lines.push(line);
+    else if (path && line.startsWith(path + "\tParse:")) summaries.push(line);
+    else throw new Error(`Unsupported CLI CST stdout: ${line}`);
+  }
   if (!lines.length) throw new Error(`Empty CLI tree: ${result.stderr}`);
-  const hasRecovery = lines.some((l) => /\b(ERROR|MISSING)\b/.test(l));
-  if (recovery !== hasRecovery || (result.status === 1 && !hasRecovery))
-    throw new Error(`Unexpected parse status/recovery ${result.status}: ${result.stderr}\n${text}`);
-  return lines.join("\n") + "\n";
+  const cst = lines.join("\n") + "\n";
+  const rows = cstRows(cst, source),
+    errors = rows.filter((r) => r.type === "ERROR" || r.type === "MISSING");
+  if (
+    recovery !== Boolean(errors.length) ||
+    result.status !== (errors.length ? 1 : 0) ||
+    summaries.length !== (errors.length ? 1 : 0)
+  )
+    throw new Error(`Unexpected parse status/recovery/summary ${result.status}`);
+  if (errors.length) {
+    const summary = summaries[0].slice(path.length);
+    const match =
+      /^\tParse: +\d+(?:\.\d+)? ms\t *\d+(?:\.\d+)? bytes\/ms\t\((ERROR|MISSING (?:"(?:[^"\\]|\\.)*"|\w+)) \[(\d+), (\d+)\] - \[(\d+), (\d+)\]\)$/.exec(
+        summary,
+      );
+    if (
+      !match ||
+      !errors.some(
+        (r) =>
+          (r.type === "MISSING" ? `MISSING ${r.missing}` : r.type) === match[1] &&
+          json(r.position) === json(match.slice(2).map(Number)),
+      )
+    )
+      throw new Error(`Unsupported CLI recovery summary: ${summaries[0]}`);
+  }
+  return cst;
 }
 function archive(root, sha, destination) {
   mkdirSync(destination, { recursive: true });
@@ -251,7 +371,7 @@ export function runtime(root, fixtureRoot, cases, cli, bootstrap, before) {
         maxBuffer: 16 * 1024 * 1024,
       };
       const result = spawnSync(process.execPath, [cli, "parse", "--cst", path], opts);
-      const cst = parseCLI(result, fixture.recovery);
+      const cst = parseCLI(result, fixture.recovery, source, path);
       const nodes = positionedNodes(cst, source);
       const extracted = candidates(nodes, source);
       const oracle = expectedCandidates(source, fixture.expected[dialect]);
@@ -270,7 +390,9 @@ export function runtime(root, fixtureRoot, cases, cli, bootstrap, before) {
           dialect === "vb6" &&
           kind === "highlights" &&
           result.status === 1 &&
+          !result.signal &&
           !result.error &&
+          result.stdout === "" &&
           /Invalid node type "ptrsafe_modifier"/.test(result.stderr)
         ) {
           captures[kind] = {
@@ -282,11 +404,11 @@ export function runtime(root, fixtureRoot, cases, cli, bootstrap, before) {
             status: result.status,
           };
         } else {
-          if (result.error || result.status !== 0)
+          if (result.error || result.signal || result.status !== 0)
             throw new Error(
               `Query compile/spawn failed ${dialect}/${kind}: ${result.error?.message ?? result.stderr}`,
             );
-          captures[kind] = captureMultiset(result.stdout, source, nodes);
+          captures[kind] = captureMultiset(result.stdout, source, nodes, path);
         }
       }
       observations[`${dialect}/${fixture.id}`] = {
