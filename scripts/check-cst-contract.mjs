@@ -116,7 +116,7 @@ export function captureMultiset(output, source, nodes) {
     });
   }
   // Sort an array, never a Set: identical captures remain duplicated.
-  return captures.sort((a, b) => json(a).localeCompare(json(b)));
+  return captures.sort((a, b) => (json(a) < json(b) ? -1 : json(a) > json(b) ? 1 : 0));
 }
 export function candidates(nodes, source) {
   const text = (n) => Buffer.from(source).subarray(n.start, n.end).toString("utf8");

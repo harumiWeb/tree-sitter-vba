@@ -78,7 +78,9 @@ function typeSet(types) {
   if (!Array.isArray(types) || types.length === 0) throw new Error("Invalid empty type set");
   const ids = types.map(identity);
   if (new Set(ids).size !== ids.length) throw new Error("Duplicate type identity");
-  return types.slice().sort((a, b) => identity(a).localeCompare(identity(b)));
+  return types
+    .slice()
+    .sort((a, b) => (identity(a) < identity(b) ? -1 : identity(a) > identity(b) ? 1 : 0));
 }
 function slot(value) {
   keys(value, ["required", "multiple", "types"], "field/children slot");
