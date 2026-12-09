@@ -36,10 +36,11 @@ export function byteAt(source, row, column) {
 export function positionedNodes(cst, source) {
   const nodes = [], stack = [];
   for (const line of cst.split("\n")) {
-    const match = /^(\d+):(\d+)\s+-\s+(\d+):(\d+)(\s+)(?:(\w+): )?([A-Za-z_][\w]*)(?:\s|$)/d.exec(line);
+    const match = /^(\d+):(\d+)\s+-\s+(\d+):(\d+)(\s+)(?:(\w+): )?•?([A-Za-z_][\w]*)(?:\s|$)/d.exec(line);
     if (!match) continue;
     const [, sr, sc, er, ec, spaces, field, type] = match;
-    const depth = (match.indices[6] ?? match.indices[7])[0];
+    let depth = (match.indices[6] ?? match.indices[7])[0];
+    if (line[depth - 1] === "•") depth--;
     while (stack.length && stack.at(-1).depth >= depth) stack.pop();
     const node = { type, field: field ?? null, start: byteAt(source, +sr, +sc), end: byteAt(source, +er, +ec), parent: stack.at(-1)?.index ?? null, depth };
     nodes.push(node); stack.push({ depth, index: nodes.length - 1 });
@@ -101,7 +102,7 @@ export function parseCLI(result, recovery) {
 }
 function archive(root, sha, destination) {
   mkdirSync(destination, { recursive: true });
-  const tar = run("git", ["archive", "--format=tar", sha], { cwd: root, encoding: null });
+  const tar = run("git", ["-c", "core.autocrlf=false", "archive", "--format=tar", sha], { cwd: root, encoding: null });
   run("tar", ["-xf", "-", "-C", destination], { input: tar });
   symlinkSync(join(root, "node_modules"), join(destination, "node_modules"), process.platform === "win32" ? "junction" : "dir");
 }
