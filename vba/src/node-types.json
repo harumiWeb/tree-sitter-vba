@@ -1461,10 +1461,14 @@
     "fields": {},
     "children": {
       "multiple": true,
-      "required": true,
+      "required": false,
       "types": [
         {
           "type": "assignment_statement",
+          "named": true
+        },
+        {
+          "type": "attribute_statement",
           "named": true
         },
         {

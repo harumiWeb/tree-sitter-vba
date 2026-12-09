@@ -872,6 +872,14 @@ module.exports = function defineGrammar(dialect) {
         isVB6 ? repeat1($._block_item) : repeat1(choice($._statement_separator, $._statement)),
 
       conditional_branch_body: ($) =>
+        choice(
+          $._conditional_branch_statements,
+          seq($._procedure_attributes, optional($._conditional_branch_statements)),
+        ),
+
+      // Procedure attributes belong to the selected header's branch, before its
+      // statements. They are deliberately not general block items.
+      _conditional_branch_statements: ($) =>
         isVB6
           ? seq(
               choice(seq($._statement, $._statement_separator), $._open_statement),

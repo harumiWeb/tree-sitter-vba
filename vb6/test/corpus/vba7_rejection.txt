@@ -7,6 +7,57 @@ Private Declare PtrSafe Function GetTickCount Lib "kernel32" () As Long
 ---
 
 
+==================
+conditional ptrsafe rejection preserves later procedure
+==================
+#If VBA7 Then
+Private Declare PtrSafe Function GetTickCount Lib "kernel32" () As Long
+#Else
+Private Declare Function GetTickCount Lib "kernel32" () As Long
+#End If
+Public Sub Later()
+Call AfterTarget(2)
+End Sub
+
+---
+
+(source_file
+  (preprocessor_if
+    (identifier)
+    (newline)
+    (preprocessor_block
+      (declare_function_statement
+        (visibility)
+        (ERROR (identifier))
+        (identifier)
+        (string_literal)
+        (parameter_list)
+        (as_type_clause (type_expression)))
+      (newline))
+    (preprocessor_else
+      (newline)
+      (preprocessor_block
+        (declare_function_statement
+          (visibility)
+          (identifier)
+          (string_literal)
+          (parameter_list)
+          (as_type_clause (type_expression)))
+        (newline))))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline))
+
 
 ==================
 longptr is an ordinary user type name in vb6

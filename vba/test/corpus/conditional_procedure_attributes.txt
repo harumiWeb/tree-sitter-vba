@@ -1,0 +1,1372 @@
+==================
+Conditional Sub branch attributes mixed
+==================
+#If VBA7 Then
+Public Sub Probe()
+Attribute Probe.VB_Description = "Description"
+Dim branchValue As Long
+Call BranchTarget(1)
+#ElseIf Win64 Then
+Public Sub Probe()
+Attribute Probe.VB_Description = "Description"
+Attribute Probe.VB_UserMemId = 0
+#Else
+Public Sub Probe()
+Call LegacyTarget(1)
+#End If
+Call SharedTarget(1)
+End Sub
+Public Sub Later()
+Call AfterTarget(2)
+End Sub
+
+---
+
+(source_file
+  (conditional_sub_declaration
+    (identifier)
+    (newline)
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (conditional_branch_body
+      (attribute_statement
+        (qualified_member_expression
+          (identifier)
+          (identifier))
+        (string_literal))
+      (newline)
+      (variable_declaration
+        (variable_declarator
+          (identifier)
+          (as_type_clause
+            (type_expression))))
+      (newline)
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (identifier)
+    (newline)
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (conditional_branch_body
+      (attribute_statement
+        (qualified_member_expression
+          (identifier)
+          (identifier))
+        (string_literal))
+      (newline)
+      (attribute_statement
+        (qualified_member_expression
+          (identifier)
+          (identifier))
+        (number_literal))
+      (newline))
+    (newline)
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (conditional_branch_body
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline)))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline))
+
+==================
+Conditional Sub branch attributes attributes-only
+==================
+#If VBA7 Then
+Public Sub Probe()
+Attribute Probe.VB_Description = "Description"
+#ElseIf Win64 Then
+Public Sub Probe()
+Attribute Probe.VB_Description = "Description"
+Attribute Probe.VB_UserMemId = 0
+#Else
+Public Sub Probe()
+Attribute Probe.VB_Description = "Description"
+#End If
+End Sub
+Public Sub Later()
+Call AfterTarget(2)
+End Sub
+
+---
+
+(source_file
+  (conditional_sub_declaration
+    (identifier)
+    (newline)
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (conditional_branch_body
+      (attribute_statement
+        (qualified_member_expression
+          (identifier)
+          (identifier))
+        (string_literal))
+      (newline))
+    (identifier)
+    (newline)
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (conditional_branch_body
+      (attribute_statement
+        (qualified_member_expression
+          (identifier)
+          (identifier))
+        (string_literal))
+      (newline)
+      (attribute_statement
+        (qualified_member_expression
+          (identifier)
+          (identifier))
+        (number_literal))
+      (newline))
+    (newline)
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (conditional_branch_body
+      (attribute_statement
+        (qualified_member_expression
+          (identifier)
+          (identifier))
+        (string_literal))
+      (newline))
+    (newline))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline))
+
+==================
+Conditional Sub branch attributes no-attributes
+==================
+#If VBA7 Then
+Public Sub Probe()
+#ElseIf Win64 Then
+Public Sub Probe()
+#Else
+Public Sub Probe()
+#End If
+Call SharedTarget(1)
+End Sub
+Public Sub Later()
+Call AfterTarget(2)
+End Sub
+
+---
+
+(source_file
+  (conditional_sub_declaration
+    (identifier)
+    (newline)
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (identifier)
+    (newline)
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (newline)
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline)))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline))
+
+==================
+Conditional Function branch attributes mixed
+==================
+#If VBA7 Then
+Public Function Probe() As Long
+Attribute Probe.VB_Description = "Description"
+Dim branchValue As Long
+Call BranchTarget(1)
+#ElseIf Win64 Then
+Public Function Probe() As Long
+Attribute Probe.VB_Description = "Description"
+Attribute Probe.VB_UserMemId = 0
+#Else
+Public Function Probe() As Long
+Call LegacyTarget(1)
+#End If
+Call SharedTarget(1)
+End Function
+Public Sub Later()
+Call AfterTarget(2)
+End Sub
+
+---
+
+(source_file
+  (conditional_function_declaration
+    (identifier)
+    (newline)
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (as_type_clause
+      (type_expression))
+    (newline)
+    (conditional_branch_body
+      (attribute_statement
+        (qualified_member_expression
+          (identifier)
+          (identifier))
+        (string_literal))
+      (newline)
+      (variable_declaration
+        (variable_declarator
+          (identifier)
+          (as_type_clause
+            (type_expression))))
+      (newline)
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (identifier)
+    (newline)
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (as_type_clause
+      (type_expression))
+    (newline)
+    (conditional_branch_body
+      (attribute_statement
+        (qualified_member_expression
+          (identifier)
+          (identifier))
+        (string_literal))
+      (newline)
+      (attribute_statement
+        (qualified_member_expression
+          (identifier)
+          (identifier))
+        (number_literal))
+      (newline))
+    (newline)
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (as_type_clause
+      (type_expression))
+    (newline)
+    (conditional_branch_body
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline)))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline))
+
+==================
+Conditional Function branch attributes attributes-only
+==================
+#If VBA7 Then
+Public Function Probe() As Long
+Attribute Probe.VB_Description = "Description"
+#ElseIf Win64 Then
+Public Function Probe() As Long
+Attribute Probe.VB_Description = "Description"
+Attribute Probe.VB_UserMemId = 0
+#Else
+Public Function Probe() As Long
+Attribute Probe.VB_Description = "Description"
+#End If
+End Function
+Public Sub Later()
+Call AfterTarget(2)
+End Sub
+
+---
+
+(source_file
+  (conditional_function_declaration
+    (identifier)
+    (newline)
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (as_type_clause
+      (type_expression))
+    (newline)
+    (conditional_branch_body
+      (attribute_statement
+        (qualified_member_expression
+          (identifier)
+          (identifier))
+        (string_literal))
+      (newline))
+    (identifier)
+    (newline)
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (as_type_clause
+      (type_expression))
+    (newline)
+    (conditional_branch_body
+      (attribute_statement
+        (qualified_member_expression
+          (identifier)
+          (identifier))
+        (string_literal))
+      (newline)
+      (attribute_statement
+        (qualified_member_expression
+          (identifier)
+          (identifier))
+        (number_literal))
+      (newline))
+    (newline)
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (as_type_clause
+      (type_expression))
+    (newline)
+    (conditional_branch_body
+      (attribute_statement
+        (qualified_member_expression
+          (identifier)
+          (identifier))
+        (string_literal))
+      (newline))
+    (newline))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline))
+
+==================
+Conditional Function branch attributes no-attributes
+==================
+#If VBA7 Then
+Public Function Probe() As Long
+#ElseIf Win64 Then
+Public Function Probe() As Long
+#Else
+Public Function Probe() As Long
+#End If
+Call SharedTarget(1)
+End Function
+Public Sub Later()
+Call AfterTarget(2)
+End Sub
+
+---
+
+(source_file
+  (conditional_function_declaration
+    (identifier)
+    (newline)
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (as_type_clause
+      (type_expression))
+    (newline)
+    (identifier)
+    (newline)
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (as_type_clause
+      (type_expression))
+    (newline)
+    (newline)
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (as_type_clause
+      (type_expression))
+    (newline)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline)))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline))
+
+==================
+Conditional Get branch attributes mixed
+==================
+#If VBA7 Then
+Public Property Get Probe() As Long
+Attribute Probe.VB_Description = "Description"
+Dim branchValue As Long
+Call BranchTarget(1)
+#ElseIf Win64 Then
+Public Property Get Probe() As Long
+Attribute Probe.VB_Description = "Description"
+Attribute Probe.VB_UserMemId = 0
+#Else
+Public Property Get Probe() As Long
+Call LegacyTarget(1)
+#End If
+Call SharedTarget(1)
+End Property
+Public Sub Later()
+Call AfterTarget(2)
+End Sub
+
+---
+
+(source_file
+  (conditional_property_declaration
+    (identifier)
+    (newline)
+    (visibility)
+    (get_accessor)
+    (identifier)
+    (parameter_list)
+    (as_type_clause
+      (type_expression))
+    (newline)
+    (conditional_branch_body
+      (attribute_statement
+        (qualified_member_expression
+          (identifier)
+          (identifier))
+        (string_literal))
+      (newline)
+      (variable_declaration
+        (variable_declarator
+          (identifier)
+          (as_type_clause
+            (type_expression))))
+      (newline)
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (identifier)
+    (newline)
+    (visibility)
+    (get_accessor)
+    (identifier)
+    (parameter_list)
+    (as_type_clause
+      (type_expression))
+    (newline)
+    (conditional_branch_body
+      (attribute_statement
+        (qualified_member_expression
+          (identifier)
+          (identifier))
+        (string_literal))
+      (newline)
+      (attribute_statement
+        (qualified_member_expression
+          (identifier)
+          (identifier))
+        (number_literal))
+      (newline))
+    (newline)
+    (visibility)
+    (get_accessor)
+    (identifier)
+    (parameter_list)
+    (as_type_clause
+      (type_expression))
+    (newline)
+    (conditional_branch_body
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline)))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline))
+
+==================
+Conditional Get branch attributes attributes-only
+==================
+#If VBA7 Then
+Public Property Get Probe() As Long
+Attribute Probe.VB_Description = "Description"
+#ElseIf Win64 Then
+Public Property Get Probe() As Long
+Attribute Probe.VB_Description = "Description"
+Attribute Probe.VB_UserMemId = 0
+#Else
+Public Property Get Probe() As Long
+Attribute Probe.VB_Description = "Description"
+#End If
+End Property
+Public Sub Later()
+Call AfterTarget(2)
+End Sub
+
+---
+
+(source_file
+  (conditional_property_declaration
+    (identifier)
+    (newline)
+    (visibility)
+    (get_accessor)
+    (identifier)
+    (parameter_list)
+    (as_type_clause
+      (type_expression))
+    (newline)
+    (conditional_branch_body
+      (attribute_statement
+        (qualified_member_expression
+          (identifier)
+          (identifier))
+        (string_literal))
+      (newline))
+    (identifier)
+    (newline)
+    (visibility)
+    (get_accessor)
+    (identifier)
+    (parameter_list)
+    (as_type_clause
+      (type_expression))
+    (newline)
+    (conditional_branch_body
+      (attribute_statement
+        (qualified_member_expression
+          (identifier)
+          (identifier))
+        (string_literal))
+      (newline)
+      (attribute_statement
+        (qualified_member_expression
+          (identifier)
+          (identifier))
+        (number_literal))
+      (newline))
+    (newline)
+    (visibility)
+    (get_accessor)
+    (identifier)
+    (parameter_list)
+    (as_type_clause
+      (type_expression))
+    (newline)
+    (conditional_branch_body
+      (attribute_statement
+        (qualified_member_expression
+          (identifier)
+          (identifier))
+        (string_literal))
+      (newline))
+    (newline))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline))
+
+==================
+Conditional Get branch attributes no-attributes
+==================
+#If VBA7 Then
+Public Property Get Probe() As Long
+#ElseIf Win64 Then
+Public Property Get Probe() As Long
+#Else
+Public Property Get Probe() As Long
+#End If
+Call SharedTarget(1)
+End Property
+Public Sub Later()
+Call AfterTarget(2)
+End Sub
+
+---
+
+(source_file
+  (conditional_property_declaration
+    (identifier)
+    (newline)
+    (visibility)
+    (get_accessor)
+    (identifier)
+    (parameter_list)
+    (as_type_clause
+      (type_expression))
+    (newline)
+    (identifier)
+    (newline)
+    (visibility)
+    (get_accessor)
+    (identifier)
+    (parameter_list)
+    (as_type_clause
+      (type_expression))
+    (newline)
+    (newline)
+    (visibility)
+    (get_accessor)
+    (identifier)
+    (parameter_list)
+    (as_type_clause
+      (type_expression))
+    (newline)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline)))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline))
+
+==================
+Conditional Let branch attributes mixed
+==================
+#If VBA7 Then
+Public Property Let Probe(ByVal value As Long)
+Attribute Probe.VB_Description = "Description"
+Dim branchValue As Long
+Call BranchTarget(1)
+#ElseIf Win64 Then
+Public Property Let Probe(ByVal value As Long)
+Attribute Probe.VB_Description = "Description"
+Attribute Probe.VB_UserMemId = 0
+#Else
+Public Property Let Probe(ByVal value As Long)
+Call LegacyTarget(1)
+#End If
+Call SharedTarget(1)
+End Property
+Public Sub Later()
+Call AfterTarget(2)
+End Sub
+
+---
+
+(source_file
+  (conditional_property_declaration
+    (identifier)
+    (newline)
+    (visibility)
+    (let_accessor)
+    (identifier)
+    (parameter_list
+      (parameter
+        (byval_modifier)
+        (identifier)
+        (as_type_clause
+          (type_expression))))
+    (newline)
+    (conditional_branch_body
+      (attribute_statement
+        (qualified_member_expression
+          (identifier)
+          (identifier))
+        (string_literal))
+      (newline)
+      (variable_declaration
+        (variable_declarator
+          (identifier)
+          (as_type_clause
+            (type_expression))))
+      (newline)
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (identifier)
+    (newline)
+    (visibility)
+    (let_accessor)
+    (identifier)
+    (parameter_list
+      (parameter
+        (byval_modifier)
+        (identifier)
+        (as_type_clause
+          (type_expression))))
+    (newline)
+    (conditional_branch_body
+      (attribute_statement
+        (qualified_member_expression
+          (identifier)
+          (identifier))
+        (string_literal))
+      (newline)
+      (attribute_statement
+        (qualified_member_expression
+          (identifier)
+          (identifier))
+        (number_literal))
+      (newline))
+    (newline)
+    (visibility)
+    (let_accessor)
+    (identifier)
+    (parameter_list
+      (parameter
+        (byval_modifier)
+        (identifier)
+        (as_type_clause
+          (type_expression))))
+    (newline)
+    (conditional_branch_body
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline)))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline))
+
+==================
+Conditional Let branch attributes attributes-only
+==================
+#If VBA7 Then
+Public Property Let Probe(ByVal value As Long)
+Attribute Probe.VB_Description = "Description"
+#ElseIf Win64 Then
+Public Property Let Probe(ByVal value As Long)
+Attribute Probe.VB_Description = "Description"
+Attribute Probe.VB_UserMemId = 0
+#Else
+Public Property Let Probe(ByVal value As Long)
+Attribute Probe.VB_Description = "Description"
+#End If
+End Property
+Public Sub Later()
+Call AfterTarget(2)
+End Sub
+
+---
+
+(source_file
+  (conditional_property_declaration
+    (identifier)
+    (newline)
+    (visibility)
+    (let_accessor)
+    (identifier)
+    (parameter_list
+      (parameter
+        (byval_modifier)
+        (identifier)
+        (as_type_clause
+          (type_expression))))
+    (newline)
+    (conditional_branch_body
+      (attribute_statement
+        (qualified_member_expression
+          (identifier)
+          (identifier))
+        (string_literal))
+      (newline))
+    (identifier)
+    (newline)
+    (visibility)
+    (let_accessor)
+    (identifier)
+    (parameter_list
+      (parameter
+        (byval_modifier)
+        (identifier)
+        (as_type_clause
+          (type_expression))))
+    (newline)
+    (conditional_branch_body
+      (attribute_statement
+        (qualified_member_expression
+          (identifier)
+          (identifier))
+        (string_literal))
+      (newline)
+      (attribute_statement
+        (qualified_member_expression
+          (identifier)
+          (identifier))
+        (number_literal))
+      (newline))
+    (newline)
+    (visibility)
+    (let_accessor)
+    (identifier)
+    (parameter_list
+      (parameter
+        (byval_modifier)
+        (identifier)
+        (as_type_clause
+          (type_expression))))
+    (newline)
+    (conditional_branch_body
+      (attribute_statement
+        (qualified_member_expression
+          (identifier)
+          (identifier))
+        (string_literal))
+      (newline))
+    (newline))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline))
+
+==================
+Conditional Let branch attributes no-attributes
+==================
+#If VBA7 Then
+Public Property Let Probe(ByVal value As Long)
+#ElseIf Win64 Then
+Public Property Let Probe(ByVal value As Long)
+#Else
+Public Property Let Probe(ByVal value As Long)
+#End If
+Call SharedTarget(1)
+End Property
+Public Sub Later()
+Call AfterTarget(2)
+End Sub
+
+---
+
+(source_file
+  (conditional_property_declaration
+    (identifier)
+    (newline)
+    (visibility)
+    (let_accessor)
+    (identifier)
+    (parameter_list
+      (parameter
+        (byval_modifier)
+        (identifier)
+        (as_type_clause
+          (type_expression))))
+    (newline)
+    (identifier)
+    (newline)
+    (visibility)
+    (let_accessor)
+    (identifier)
+    (parameter_list
+      (parameter
+        (byval_modifier)
+        (identifier)
+        (as_type_clause
+          (type_expression))))
+    (newline)
+    (newline)
+    (visibility)
+    (let_accessor)
+    (identifier)
+    (parameter_list
+      (parameter
+        (byval_modifier)
+        (identifier)
+        (as_type_clause
+          (type_expression))))
+    (newline)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline)))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline))
+
+==================
+Conditional Set branch attributes mixed
+==================
+#If VBA7 Then
+Public Property Set Probe(ByVal value As Object)
+Attribute Probe.VB_Description = "Description"
+Dim branchValue As Long
+Call BranchTarget(1)
+#ElseIf Win64 Then
+Public Property Set Probe(ByVal value As Object)
+Attribute Probe.VB_Description = "Description"
+Attribute Probe.VB_UserMemId = 0
+#Else
+Public Property Set Probe(ByVal value As Object)
+Call LegacyTarget(1)
+#End If
+Call SharedTarget(1)
+End Property
+Public Sub Later()
+Call AfterTarget(2)
+End Sub
+
+---
+
+(source_file
+  (conditional_property_declaration
+    (identifier)
+    (newline)
+    (visibility)
+    (set_accessor)
+    (identifier)
+    (parameter_list
+      (parameter
+        (byval_modifier)
+        (identifier)
+        (as_type_clause
+          (type_expression))))
+    (newline)
+    (conditional_branch_body
+      (attribute_statement
+        (qualified_member_expression
+          (identifier)
+          (identifier))
+        (string_literal))
+      (newline)
+      (variable_declaration
+        (variable_declarator
+          (identifier)
+          (as_type_clause
+            (type_expression))))
+      (newline)
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (identifier)
+    (newline)
+    (visibility)
+    (set_accessor)
+    (identifier)
+    (parameter_list
+      (parameter
+        (byval_modifier)
+        (identifier)
+        (as_type_clause
+          (type_expression))))
+    (newline)
+    (conditional_branch_body
+      (attribute_statement
+        (qualified_member_expression
+          (identifier)
+          (identifier))
+        (string_literal))
+      (newline)
+      (attribute_statement
+        (qualified_member_expression
+          (identifier)
+          (identifier))
+        (number_literal))
+      (newline))
+    (newline)
+    (visibility)
+    (set_accessor)
+    (identifier)
+    (parameter_list
+      (parameter
+        (byval_modifier)
+        (identifier)
+        (as_type_clause
+          (type_expression))))
+    (newline)
+    (conditional_branch_body
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline)))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline))
+
+==================
+Conditional Set branch attributes attributes-only
+==================
+#If VBA7 Then
+Public Property Set Probe(ByVal value As Object)
+Attribute Probe.VB_Description = "Description"
+#ElseIf Win64 Then
+Public Property Set Probe(ByVal value As Object)
+Attribute Probe.VB_Description = "Description"
+Attribute Probe.VB_UserMemId = 0
+#Else
+Public Property Set Probe(ByVal value As Object)
+Attribute Probe.VB_Description = "Description"
+#End If
+End Property
+Public Sub Later()
+Call AfterTarget(2)
+End Sub
+
+---
+
+(source_file
+  (conditional_property_declaration
+    (identifier)
+    (newline)
+    (visibility)
+    (set_accessor)
+    (identifier)
+    (parameter_list
+      (parameter
+        (byval_modifier)
+        (identifier)
+        (as_type_clause
+          (type_expression))))
+    (newline)
+    (conditional_branch_body
+      (attribute_statement
+        (qualified_member_expression
+          (identifier)
+          (identifier))
+        (string_literal))
+      (newline))
+    (identifier)
+    (newline)
+    (visibility)
+    (set_accessor)
+    (identifier)
+    (parameter_list
+      (parameter
+        (byval_modifier)
+        (identifier)
+        (as_type_clause
+          (type_expression))))
+    (newline)
+    (conditional_branch_body
+      (attribute_statement
+        (qualified_member_expression
+          (identifier)
+          (identifier))
+        (string_literal))
+      (newline)
+      (attribute_statement
+        (qualified_member_expression
+          (identifier)
+          (identifier))
+        (number_literal))
+      (newline))
+    (newline)
+    (visibility)
+    (set_accessor)
+    (identifier)
+    (parameter_list
+      (parameter
+        (byval_modifier)
+        (identifier)
+        (as_type_clause
+          (type_expression))))
+    (newline)
+    (conditional_branch_body
+      (attribute_statement
+        (qualified_member_expression
+          (identifier)
+          (identifier))
+        (string_literal))
+      (newline))
+    (newline))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline))
+
+==================
+Conditional Set branch attributes no-attributes
+==================
+#If VBA7 Then
+Public Property Set Probe(ByVal value As Object)
+#ElseIf Win64 Then
+Public Property Set Probe(ByVal value As Object)
+#Else
+Public Property Set Probe(ByVal value As Object)
+#End If
+Call SharedTarget(1)
+End Property
+Public Sub Later()
+Call AfterTarget(2)
+End Sub
+
+---
+
+(source_file
+  (conditional_property_declaration
+    (identifier)
+    (newline)
+    (visibility)
+    (set_accessor)
+    (identifier)
+    (parameter_list
+      (parameter
+        (byval_modifier)
+        (identifier)
+        (as_type_clause
+          (type_expression))))
+    (newline)
+    (identifier)
+    (newline)
+    (visibility)
+    (set_accessor)
+    (identifier)
+    (parameter_list
+      (parameter
+        (byval_modifier)
+        (identifier)
+        (as_type_clause
+          (type_expression))))
+    (newline)
+    (newline)
+    (visibility)
+    (set_accessor)
+    (identifier)
+    (parameter_list
+      (parameter
+        (byval_modifier)
+        (identifier)
+        (as_type_clause
+          (type_expression))))
+    (newline)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline)))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline))
