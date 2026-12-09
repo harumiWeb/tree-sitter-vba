@@ -340,11 +340,17 @@ and adds:
   `Enum` member
 
 The VB6-only rules are gated by `isVB6` in the core and add these node types:
-`frm_object_reference`, `frm_shortcut_value`, `frm_locale_number`,
+`frm_shortcut_value`, `frm_locale_number`,
 `frm_property_index`, `frm_property_name`, `frm_blob_offset`, `line_statement`,
 `pset_statement`, `circle_statement`, and `scale_statement`. The rest of the
 additions in the list above are shared by both dialects; the `vba` tree shapes
 pinned by the VBA corpus are unchanged.
+
+Both dialects share `frm_object_reference` for exported form/control component
+references, preserving `class` and `file` string fields under the designer
+property's `value`. See [the syntax contract](docs/specs/form-component-references.md)
+for scope, punctuation and range ownership; procedure uses of `Object` are
+unaffected.
 
 ## Declaration node API
 
@@ -407,8 +413,9 @@ Member access and calls expose stable fields for analysis tools:
 - in the `vb6` parser, form header nodes expose `frm_property_statement` as
   `name` and `value`, `frm_begin_block` as `type` and `name`,
   `frm_begin_property_block` as `name`, `index`, and `guid`,
-  `frm_blob_reference` as `offset`, and `frm_object_reference` as `class` and
-  `file`.
+  `frm_blob_reference` as `offset`.
+- in both parsers, `frm_object_reference` exposes `class` and `file` as
+  `string_literal` children, under `frm_property_statement`'s `value` field.
 
 ## Control-flow node API
 

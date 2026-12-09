@@ -22,6 +22,14 @@ const env = { ...process.env, CC: "gcc", CXX: "g++" };
 
 const divergences = [
   {
+    // Designer-only COM references remain invalid inside procedures. VBA keeps
+    // the second string in an expression_statement; VB6 includes it in ERROR.
+    // Both dialects pin their own recovery in form_component_references.txt.
+    reason:
+      "component reference inside a procedure: recovery differs; both contain ERROR and no frm_object_reference",
+    pattern: /\bSub[ \t]+\w+\(\)[ \t]*\r?\n[ \t]*Object[ \t]*=[ \t]*"[^"\r\n]*"[ \t]*;[ \t]*"/i,
+  },
+  {
     // Error-recovery shape on deliberately invalid input. The vb6 parse tables
     // differ (no LongPtr/LongLong/PtrSafe states) and recover from the same
     // invalid `Dim x() As Long, ReDim y(5)` through a different path; both

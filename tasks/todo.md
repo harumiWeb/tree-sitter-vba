@@ -1,3 +1,13 @@
+# Item 80: VBA form component references
+
+- Base: PR76 squash `c69e0db0c28d8247fd08d03f9049e63f0aa0e239`; branch `fix/vba-form-com-reference`; preserve all existing untracked evidence.
+- [x] Reproduce Item69 COM-reference failures on current VBA and compare VB6 fields and recovery.
+- [x] Share only the existing designer-value `frm_object_reference` rule; add both-dialect corpus, ordinary Object/procedure controls and structural/native-WASM coverage. Keep resource offsets separate.
+- [x] Regenerate node-types and synchronize Go C; measure states, C bytes and locked CLI0.26.9/ABI15 WASM against the unchanged gate.
+- [x] Run pnpm test/check, Go, 481-example CST diff, full token/field/range comparisons, pinned real-code and fixed VB6 raw/transcoded acceptance.
+- [x] Document the ADR0005 scoped exception and syntax contract; prepare Japanese report and JSON/log/ZIP under `.implementation-item80/`; local commit only. No external publication.
+- Results: pnpm check exit0 (374.66s), final pnpm test exit0, Go exit0; VBA301 / VB6-specific121 / shared265 pass, shared36 skips (existing35 + one invalid-procedure recovery difference). Existing481 example CSTs unchanged; full-tree before/after comparisons1,336 and native-WASM comparisons1,696 show only intentional new-reference differences and zero platform differences. WASM7,853,788 bytes (+15,678), unchanged gate headroom10,532; VBA+6 states, VB6 generated output unchanged. Raw acceptance remains9 failing files /485 ERROR, explicitly transcoded non-excluded1,433 clean, existing3 exclusions. Performance/xlflow/real COM are unmeasured; hex offsets and independent review remain separate.
+
 # Item 78: literal inline
 
 - Base: merged main `1f2fbfb9087f31e42ecae0124c54a65bea75778c`; branch `perf/literal-inline`; preserve all existing untracked evidence.
