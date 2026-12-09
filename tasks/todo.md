@@ -1,11 +1,12 @@
 # Item127: public CST compatibility detection
 
 - Base fixed after fetch: `34d5d0d9ad4c6b77352105944d482ab074544d5d`; branch `feat/cst-contract-item127`. Item124 report and errata read; node-types are tracked generated artifacts in both dialects.
-- [ ] Implement Git-blob schema comparison, conservative classification, exact approvals and explicit bootstrap; keep generation freshness and runtime layers separate.
-- [ ] Add three human-authored declaration/call/unresolved fixtures per dialect, positioned CLI CST and capture multisets; repair only VB6 highlights and test dialect query drift.
-- [ ] Add PR actual head/base CI, artifact reporting, package entrypoints, migration/spec/ADR0007 and README policy. ADR required: augments ADR0004 without removing xlflow lint validation; owner approved Item124 e1359.
-- [ ] Prove failure injection matrix; run full pnpm check/test, Go, both-dialect freshness/query/runtime and 481 examples; preserve generated C, version and WASM pins.
-- [ ] Self-review, preserve all previous evidence, save Japanese report/JSON/log/ZIP and make local commit; coordinator owns independent review. No push/PR/publication.
+- [x] Implement Git-blob schema comparison, conservative classification, exact approvals and explicit bootstrap; keep generation freshness and runtime layers separate.
+- [x] Add three human-authored declaration/call/unresolved fixtures per dialect, positioned CLI CST and capture multisets; repair only VB6 highlights and test dialect query drift.
+- [x] Add PR actual head/base CI, artifact reporting, package entrypoints, migration/spec/ADR0007 and README policy. ADR required: augments ADR0004 without removing xlflow lint validation; owner approved Item124 e1359.
+- [x] Prove failure injection matrix; run full pnpm check/test, Go, both-dialect freshness/query/runtime and 481 examples; preserve generated C, version and WASM pins.
+- [x] Self-review, preserve all previous evidence, prepare Japanese report/JSON/log/ZIP and local commits; coordinator owns independent review. No push/PR/publication.
+- Results: unit22/runtime6 and Go pass; full pnpm check passes on canonical archive 044b7c0, with latest checker changes verified by focused tests and the final fixed-base replay. Three known bootstrap VB6 highlights differences require exact manifests, four fixture introductions are additive, schema differences zero; base=candidate differences zero. Independent immutable archives show all 481 example CST pairs equal/nonempty/clean. Existing 14,347 evidence files retain exact hashes. Raw/packed VBA and VB6 C are unchanged; Wasm remains 7,861,188 bytes with 3,132-byte margin. Remote CI, performance comparison, real Excel/COM and coordinator independent review remain unperformed.
 
 # Item82: independent Pass1 remediation
 

@@ -259,14 +259,15 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   try {
     opts = options(process.argv.slice(2));
     report = compareBlobs(opts.repo ?? process.cwd(), opts.base, opts.head);
-    process.exitCode = approve(
+    report.exit_status = approve(
       report,
       opts.approvals
         ? JSON.parse(readFileSync(opts.approvals))
         : { base: null, input_digest: null, entries: [] },
     );
+    process.exitCode = report.exit_status;
   } catch (error) {
-    report = { format_version: FORMAT_VERSION, error: error.message };
+    report = { ...report, format_version: FORMAT_VERSION, error: error.message, exit_status: 2 };
     process.exitCode = 2;
   }
   if (opts.report) writeFileSync(opts.report, JSON.stringify(report, null, 2) + "\n");

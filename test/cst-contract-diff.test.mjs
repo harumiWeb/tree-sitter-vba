@@ -204,6 +204,18 @@ test("schema comparator works without generation/dependencies from fixed Git blo
     git(dir, "commit", "-m", "base");
     const sha = git(dir, "rev-parse", "HEAD").trim();
     assert.deepEqual(compareBlobs(dir, sha, sha).diffs, []);
+    const cli = (...args) =>
+      spawnSync(
+        process.execPath,
+        [resolve("scripts/cst-contract-diff.mjs"), "--repo", dir, ...args],
+        { encoding: "utf8", shell: false },
+      );
+    const clean = cli("--base", sha, "--head", sha);
+    assert.equal(clean.status, 0);
+    assert.equal(JSON.parse(clean.stdout).exit_status, 0);
+    const missing = cli("--head", sha);
+    assert.equal(missing.status, 2);
+    assert.equal(JSON.parse(missing.stdout).exit_status, 2);
     assert.throws(() => compareBlobs(dir, undefined, sha), /explicit full/);
     assert.throws(() => compareBlobs(dir, "0".repeat(40), sha));
     mkdirSync(join(dir, "test/contracts"), { recursive: true });
