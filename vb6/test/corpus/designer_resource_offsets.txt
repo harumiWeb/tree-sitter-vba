@@ -1,0 +1,1169 @@
+==================
+Designer offset root-0000
+==================
+VERSION 5.00
+Picture = "X.ctx":0000
+Begin VB.UserControl X
+End
+Attribute VB_Name = "X"
+Public Sub Probe()
+Call Target(1)
+End Sub
+Public Sub Later()
+Call AfterTarget(2)
+End Sub
+
+---
+
+(source_file
+  (frm_version_statement
+    (number_literal))
+  (newline)
+  (frm_property_statement
+    (identifier)
+    (frm_blob_reference
+      (string_literal)
+      (frm_blob_offset)))
+  (newline)
+  (frm_begin_block
+    (qualified_member_expression
+      (identifier)
+      (identifier))
+    (identifier)
+    (newline))
+  (newline)
+  (attribute_statement
+    (identifier)
+    (string_literal))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline))
+
+==================
+Designer offset begin-0000
+==================
+VERSION 5.00
+Begin VB.UserControl X
+Picture = "X.ctx":0000
+End
+Attribute VB_Name = "X"
+Public Sub Probe()
+Call Target(1)
+End Sub
+Public Sub Later()
+Call AfterTarget(2)
+End Sub
+
+---
+
+(source_file
+  (frm_version_statement
+    (number_literal))
+  (newline)
+  (frm_begin_block
+    (qualified_member_expression
+      (identifier)
+      (identifier))
+    (identifier)
+    (newline)
+    (frm_property_statement
+      (identifier)
+      (frm_blob_reference
+        (string_literal)
+        (frm_blob_offset)))
+    (newline))
+  (newline)
+  (attribute_statement
+    (identifier)
+    (string_literal))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline))
+
+==================
+Designer offset root-0123
+==================
+VERSION 5.00
+Picture = "X.ctx":0123
+Begin VB.UserControl X
+End
+Attribute VB_Name = "X"
+Public Sub Probe()
+Call Target(1)
+End Sub
+Public Sub Later()
+Call AfterTarget(2)
+End Sub
+
+---
+
+(source_file
+  (frm_version_statement
+    (number_literal))
+  (newline)
+  (frm_property_statement
+    (identifier)
+    (frm_blob_reference
+      (string_literal)
+      (frm_blob_offset)))
+  (newline)
+  (frm_begin_block
+    (qualified_member_expression
+      (identifier)
+      (identifier))
+    (identifier)
+    (newline))
+  (newline)
+  (attribute_statement
+    (identifier)
+    (string_literal))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline))
+
+==================
+Designer offset begin-0123
+==================
+VERSION 5.00
+Begin VB.UserControl X
+Picture = "X.ctx":0123
+End
+Attribute VB_Name = "X"
+Public Sub Probe()
+Call Target(1)
+End Sub
+Public Sub Later()
+Call AfterTarget(2)
+End Sub
+
+---
+
+(source_file
+  (frm_version_statement
+    (number_literal))
+  (newline)
+  (frm_begin_block
+    (qualified_member_expression
+      (identifier)
+      (identifier))
+    (identifier)
+    (newline)
+    (frm_property_statement
+      (identifier)
+      (frm_blob_reference
+        (string_literal)
+        (frm_blob_offset)))
+    (newline))
+  (newline)
+  (attribute_statement
+    (identifier)
+    (string_literal))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline))
+
+==================
+Designer offset root-003B
+==================
+VERSION 5.00
+Picture = "X.ctx":003B
+Begin VB.UserControl X
+End
+Attribute VB_Name = "X"
+Public Sub Probe()
+Call Target(1)
+End Sub
+Public Sub Later()
+Call AfterTarget(2)
+End Sub
+
+---
+
+(source_file
+  (frm_version_statement
+    (number_literal))
+  (newline)
+  (frm_property_statement
+    (identifier)
+    (frm_blob_reference
+      (string_literal)
+      (frm_blob_offset)))
+  (newline)
+  (frm_begin_block
+    (qualified_member_expression
+      (identifier)
+      (identifier))
+    (identifier)
+    (newline))
+  (newline)
+  (attribute_statement
+    (identifier)
+    (string_literal))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline))
+
+==================
+Designer offset begin-003B
+==================
+VERSION 5.00
+Begin VB.UserControl X
+Picture = "X.ctx":003B
+End
+Attribute VB_Name = "X"
+Public Sub Probe()
+Call Target(1)
+End Sub
+Public Sub Later()
+Call AfterTarget(2)
+End Sub
+
+---
+
+(source_file
+  (frm_version_statement
+    (number_literal))
+  (newline)
+  (frm_begin_block
+    (qualified_member_expression
+      (identifier)
+      (identifier))
+    (identifier)
+    (newline)
+    (frm_property_statement
+      (identifier)
+      (frm_blob_reference
+        (string_literal)
+        (frm_blob_offset)))
+    (newline))
+  (newline)
+  (attribute_statement
+    (identifier)
+    (string_literal))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline))
+
+==================
+Designer offset root-003b
+==================
+VERSION 5.00
+Picture = "X.ctx":003b
+Begin VB.UserControl X
+End
+Attribute VB_Name = "X"
+Public Sub Probe()
+Call Target(1)
+End Sub
+Public Sub Later()
+Call AfterTarget(2)
+End Sub
+
+---
+
+(source_file
+  (frm_version_statement
+    (number_literal))
+  (newline)
+  (frm_property_statement
+    (identifier)
+    (frm_blob_reference
+      (string_literal)
+      (frm_blob_offset)))
+  (newline)
+  (frm_begin_block
+    (qualified_member_expression
+      (identifier)
+      (identifier))
+    (identifier)
+    (newline))
+  (newline)
+  (attribute_statement
+    (identifier)
+    (string_literal))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline))
+
+==================
+Designer offset begin-003b
+==================
+VERSION 5.00
+Begin VB.UserControl X
+Picture = "X.ctx":003b
+End
+Attribute VB_Name = "X"
+Public Sub Probe()
+Call Target(1)
+End Sub
+Public Sub Later()
+Call AfterTarget(2)
+End Sub
+
+---
+
+(source_file
+  (frm_version_statement
+    (number_literal))
+  (newline)
+  (frm_begin_block
+    (qualified_member_expression
+      (identifier)
+      (identifier))
+    (identifier)
+    (newline)
+    (frm_property_statement
+      (identifier)
+      (frm_blob_reference
+        (string_literal)
+        (frm_blob_offset)))
+    (newline))
+  (newline)
+  (attribute_statement
+    (identifier)
+    (string_literal))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline))
+
+==================
+Designer offset root-0a1CfE
+==================
+VERSION 5.00
+Picture = "X.ctx":0a1CfE
+Begin VB.UserControl X
+End
+Attribute VB_Name = "X"
+Public Sub Probe()
+Call Target(1)
+End Sub
+Public Sub Later()
+Call AfterTarget(2)
+End Sub
+
+---
+
+(source_file
+  (frm_version_statement
+    (number_literal))
+  (newline)
+  (frm_property_statement
+    (identifier)
+    (frm_blob_reference
+      (string_literal)
+      (frm_blob_offset)))
+  (newline)
+  (frm_begin_block
+    (qualified_member_expression
+      (identifier)
+      (identifier))
+    (identifier)
+    (newline))
+  (newline)
+  (attribute_statement
+    (identifier)
+    (string_literal))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline))
+
+==================
+Designer offset begin-0a1CfE
+==================
+VERSION 5.00
+Begin VB.UserControl X
+Picture = "X.ctx":0a1CfE
+End
+Attribute VB_Name = "X"
+Public Sub Probe()
+Call Target(1)
+End Sub
+Public Sub Later()
+Call AfterTarget(2)
+End Sub
+
+---
+
+(source_file
+  (frm_version_statement
+    (number_literal))
+  (newline)
+  (frm_begin_block
+    (qualified_member_expression
+      (identifier)
+      (identifier))
+    (identifier)
+    (newline)
+    (frm_property_statement
+      (identifier)
+      (frm_blob_reference
+        (string_literal)
+        (frm_blob_offset)))
+    (newline))
+  (newline)
+  (attribute_statement
+    (identifier)
+    (string_literal))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline))
+
+==================
+Designer offset root-ABCDEF
+==================
+VERSION 5.00
+Picture = "X.ctx":ABCDEF
+Begin VB.UserControl X
+End
+Attribute VB_Name = "X"
+Public Sub Probe()
+Call Target(1)
+End Sub
+Public Sub Later()
+Call AfterTarget(2)
+End Sub
+
+---
+
+(source_file
+  (frm_version_statement
+    (number_literal))
+  (newline)
+  (frm_property_statement
+    (identifier)
+    (frm_blob_reference
+      (string_literal)
+      (frm_blob_offset)))
+  (newline)
+  (frm_begin_block
+    (qualified_member_expression
+      (identifier)
+      (identifier))
+    (identifier)
+    (newline))
+  (newline)
+  (attribute_statement
+    (identifier)
+    (string_literal))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline))
+
+==================
+Designer offset begin-ABCDEF
+==================
+VERSION 5.00
+Begin VB.UserControl X
+Picture = "X.ctx":ABCDEF
+End
+Attribute VB_Name = "X"
+Public Sub Probe()
+Call Target(1)
+End Sub
+Public Sub Later()
+Call AfterTarget(2)
+End Sub
+
+---
+
+(source_file
+  (frm_version_statement
+    (number_literal))
+  (newline)
+  (frm_begin_block
+    (qualified_member_expression
+      (identifier)
+      (identifier))
+    (identifier)
+    (newline)
+    (frm_property_statement
+      (identifier)
+      (frm_blob_reference
+        (string_literal)
+        (frm_blob_offset)))
+    (newline))
+  (newline)
+  (attribute_statement
+    (identifier)
+    (string_literal))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline))
+
+==================
+Designer offset root-abcdef
+==================
+VERSION 5.00
+Picture = "X.ctx":abcdef
+Begin VB.UserControl X
+End
+Attribute VB_Name = "X"
+Public Sub Probe()
+Call Target(1)
+End Sub
+Public Sub Later()
+Call AfterTarget(2)
+End Sub
+
+---
+
+(source_file
+  (frm_version_statement
+    (number_literal))
+  (newline)
+  (frm_property_statement
+    (identifier)
+    (frm_blob_reference
+      (string_literal)
+      (frm_blob_offset)))
+  (newline)
+  (frm_begin_block
+    (qualified_member_expression
+      (identifier)
+      (identifier))
+    (identifier)
+    (newline))
+  (newline)
+  (attribute_statement
+    (identifier)
+    (string_literal))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline))
+
+==================
+Designer offset begin-abcdef
+==================
+VERSION 5.00
+Begin VB.UserControl X
+Picture = "X.ctx":abcdef
+End
+Attribute VB_Name = "X"
+Public Sub Probe()
+Call Target(1)
+End Sub
+Public Sub Later()
+Call AfterTarget(2)
+End Sub
+
+---
+
+(source_file
+  (frm_version_statement
+    (number_literal))
+  (newline)
+  (frm_begin_block
+    (qualified_member_expression
+      (identifier)
+      (identifier))
+    (identifier)
+    (newline)
+    (frm_property_statement
+      (identifier)
+      (frm_blob_reference
+        (string_literal)
+        (frm_blob_offset)))
+    (newline))
+  (newline)
+  (attribute_statement
+    (identifier)
+    (string_literal))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline))
+
+==================
+Designer offset root-000000000F
+==================
+VERSION 5.00
+Picture = "X.ctx":000000000F
+Begin VB.UserControl X
+End
+Attribute VB_Name = "X"
+Public Sub Probe()
+Call Target(1)
+End Sub
+Public Sub Later()
+Call AfterTarget(2)
+End Sub
+
+---
+
+(source_file
+  (frm_version_statement
+    (number_literal))
+  (newline)
+  (frm_property_statement
+    (identifier)
+    (frm_blob_reference
+      (string_literal)
+      (frm_blob_offset)))
+  (newline)
+  (frm_begin_block
+    (qualified_member_expression
+      (identifier)
+      (identifier))
+    (identifier)
+    (newline))
+  (newline)
+  (attribute_statement
+    (identifier)
+    (string_literal))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline))
+
+==================
+Designer offset begin-000000000F
+==================
+VERSION 5.00
+Begin VB.UserControl X
+Picture = "X.ctx":000000000F
+End
+Attribute VB_Name = "X"
+Public Sub Probe()
+Call Target(1)
+End Sub
+Public Sub Later()
+Call AfterTarget(2)
+End Sub
+
+---
+
+(source_file
+  (frm_version_statement
+    (number_literal))
+  (newline)
+  (frm_begin_block
+    (qualified_member_expression
+      (identifier)
+      (identifier))
+    (identifier)
+    (newline)
+    (frm_property_statement
+      (identifier)
+      (frm_blob_reference
+        (string_literal)
+        (frm_blob_offset)))
+    (newline))
+  (newline)
+  (attribute_statement
+    (identifier)
+    (string_literal))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline))
+
+==================
+Designer offset root-1E3
+==================
+VERSION 5.00
+Picture = "X.ctx":1E3
+Begin VB.UserControl X
+End
+Attribute VB_Name = "X"
+Public Sub Probe()
+Call Target(1)
+End Sub
+Public Sub Later()
+Call AfterTarget(2)
+End Sub
+
+---
+
+(source_file
+  (frm_version_statement
+    (number_literal))
+  (newline)
+  (frm_property_statement
+    (identifier)
+    (frm_blob_reference
+      (string_literal)
+      (frm_blob_offset)))
+  (newline)
+  (frm_begin_block
+    (qualified_member_expression
+      (identifier)
+      (identifier))
+    (identifier)
+    (newline))
+  (newline)
+  (attribute_statement
+    (identifier)
+    (string_literal))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline))
+
+==================
+Designer offset begin-1E3
+==================
+VERSION 5.00
+Begin VB.UserControl X
+Picture = "X.ctx":1E3
+End
+Attribute VB_Name = "X"
+Public Sub Probe()
+Call Target(1)
+End Sub
+Public Sub Later()
+Call AfterTarget(2)
+End Sub
+
+---
+
+(source_file
+  (frm_version_statement
+    (number_literal))
+  (newline)
+  (frm_begin_block
+    (qualified_member_expression
+      (identifier)
+      (identifier))
+    (identifier)
+    (newline)
+    (frm_property_statement
+      (identifier)
+      (frm_blob_reference
+        (string_literal)
+        (frm_blob_offset)))
+    (newline))
+  (newline)
+  (attribute_statement
+    (identifier)
+    (string_literal))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline))

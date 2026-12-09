@@ -332,8 +332,9 @@ module.exports = function defineGrammar(dialect) {
       // `Icon = "Form1.frx":0000`; VB6 prefixes string-typed resources with `$`
       // as in `Text = $"Form1.frx":0A1C`.
       // The offset after the colon is bare hexadecimal (`:0A1C`), which is not a
-      // number_literal; VB6 gets a dedicated token so `0A1C` does not split into
-      // `0` + identifier. VBA keeps number_literal to preserve its published CST.
+      // number_literal; reuse the same token pattern in VBA, aliasing it to
+      // number_literal to preserve its published CST. Keep VBA's legacy
+      // numeric alternative (including suffixes) local to this reference.
       frm_blob_reference: ($) =>
         isVB6
           ? seq(
@@ -342,7 +343,11 @@ module.exports = function defineGrammar(dialect) {
               ":",
               field("offset", alias(token(/[0-9A-Fa-f]+/), $.frm_blob_offset)),
             )
-          : seq($.string_literal, ":", $.number_literal),
+          : seq(
+              $.string_literal,
+              ":",
+              choice($.number_literal, alias($._frm_hex_offset, $.number_literal)),
+            ),
 
       // Designer/header property values only, never procedure statements.
       // Keep the existing VB6 class/file ownership in VBA exports as well.
@@ -2977,6 +2982,10 @@ module.exports = function defineGrammar(dialect) {
             /\[[^\]\r\n]+\]/,
           ),
         ),
+
+      // Keep this designer-only token after the existing rules so introducing
+      // it does not renumber existing tokens and perturb recovery tie-breaks.
+      ...(!isVB6 ? { _frm_hex_offset: (_) => token(/[0-9A-Fa-f]+/) } : {}),
     },
   });
 };

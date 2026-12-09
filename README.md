@@ -84,6 +84,11 @@ Generated artifacts follow [ADR 0002](docs/adr/0002-generated-parser-artifacts.m
 directory, `src/node-types.json` is, and `bindings/go/parser.c` is a tracked copy
 of the `vba` parser.
 
+Both dialects accept designer resource references such as `"X.ctx":003B`.
+VBA preserves its `number_literal` child; VB6 keeps `offset: frm_blob_offset`.
+See [designer resource offsets](docs/specs/designer-resource-offsets.md) for
+the syntax, legacy numeric compatibility and procedure boundaries.
+
 ## Installation
 
 ```bash
