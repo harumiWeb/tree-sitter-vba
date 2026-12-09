@@ -441,10 +441,9 @@ export function check(opts) {
       )
         throw new Error("Required representative fixtures missing/duplicated");
     }
-    report.runtime = {
-      base: runtime(base, bootstrap ? head : base, baseCases, cli, bootstrap, true),
-      head: runtime(head, head, headCases, cli, false, false),
-    };
+    report.runtime = {};
+    report.runtime.base = runtime(base, bootstrap ? head : base, baseCases, cli, bootstrap, true);
+    report.runtime.head = runtime(head, head, headCases, cli, false, false);
     report.diffs.push(...compareObservations(report.runtime.base, report.runtime.head));
     report.bootstrap = bootstrap
       ? {
