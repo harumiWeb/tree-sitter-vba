@@ -21,6 +21,7 @@ root: .   (shared grammar core in common/, dialect dirs vba/ and vb6/, VB6 corpu
 │   │   ├── 0005-vba-parser-stays-the-base-grammar.md
 │   │   └── 0006-vb6-statements-require-separators.md
 │   ├── specs/
+│   │   ├── form-component-references.md
 │   │   ├── conditional-event-attributes.md
 │   │   ├── inline-statement-sequences.md
 │   │   └── wasm-artifact.md

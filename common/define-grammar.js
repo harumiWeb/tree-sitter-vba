@@ -316,7 +316,8 @@ module.exports = function defineGrammar(dialect) {
       _frm_property_value: ($) =>
         choice(
           $.frm_blob_reference,
-          ...(isVB6 ? [$.frm_object_reference, $.frm_shortcut_value, $.frm_locale_number] : []),
+          $.frm_object_reference,
+          ...(isVB6 ? [$.frm_shortcut_value, $.frm_locale_number] : []),
           $.frm_quoted_property_text,
           $._literal,
           $.member_expression,
@@ -343,13 +344,13 @@ module.exports = function defineGrammar(dialect) {
             )
           : seq($.string_literal, ":", $.number_literal),
 
+      // Designer/header property values only, never procedure statements.
+      // Keep the existing VB6 class/file ownership in VBA exports as well.
+      frm_object_reference: ($) =>
+        seq(field("class", $.string_literal), ";", field("file", $.string_literal)),
+
       ...(isVB6
         ? {
-            // `Object = "{GUID}#2.0#0"; "MSCOMCTL.OCX"` component references
-            // that precede the form's Begin block.
-            frm_object_reference: ($) =>
-              seq(field("class", $.string_literal), ";", field("file", $.string_literal)),
-
             // Menu accelerators: `Shortcut = ^O`, `{F5}`, `+{F1}`, `^{INSERT}`, `%{BKSP}`.
             frm_shortcut_value: (_) =>
               token(prec(1, /[\^+%]+[A-Za-z0-9]|[\^+%]*\{[A-Za-z0-9]+\}/)),

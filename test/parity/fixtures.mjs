@@ -24,6 +24,23 @@ function example(path, category, expectedRecovery = cleanRecovery) {
 }
 
 export const parityFixtures = [
+  corpus("vba/test/corpus/form_component_references.txt", "COM frm header", "UserForm source"),
+  corpus(
+    "vba/test/corpus/form_component_references.txt",
+    "COM ctl multiple references",
+    "UserControl source",
+  ),
+  corpus(
+    "vba/test/corpus/form_component_references.txt",
+    "COM ordinary Object procedure uses",
+    "Object identifiers",
+  ),
+  corpus(
+    "vba/test/corpus/form_component_references.txt",
+    "COM reference syntax in procedure is rejected",
+    "known recovery",
+    { errorCount: 1, missingCount: 0 },
+  ),
   corpus(
     "vba/test/corpus/conditional_event_attributes.txt",
     "Event attributes branches",

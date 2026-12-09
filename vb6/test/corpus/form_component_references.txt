@@ -1,0 +1,500 @@
+==================
+COM frm header
+==================
+VERSION 5.00
+Object = "{6B7E6392-850A-101B-AFC0-4210102A8DA7}#1.2#0"; "COMDLG32.OCX"
+Begin VB.Form Form1
+End
+Attribute VB_Name = "Form1"
+Public Sub Probe()
+Call Target(1)
+End Sub
+Public Sub Later()
+Call AfterTarget(2)
+End Sub
+
+---
+
+(source_file
+  (frm_version_statement
+    (number_literal))
+  (newline)
+  (frm_property_statement
+    (identifier)
+    (frm_object_reference
+      (string_literal)
+      (string_literal)))
+  (newline)
+  (frm_begin_block
+    (qualified_member_expression
+      (identifier)
+      (identifier))
+    (identifier)
+    (newline))
+  (newline)
+  (attribute_statement
+    (identifier)
+    (string_literal))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline))
+
+==================
+COM ctl multiple references
+==================
+VERSION 5.00
+Object = "{6B7E6392-850A-101B-AFC0-4210102A8DA7}#1.2#0"; "COMDLG32.OCX"
+Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.10#409"; "not-installed.OCX"
+Begin VB.UserControl Control1
+End
+Attribute VB_Name = "Form1"
+Public Sub Probe()
+Call Target(1)
+End Sub
+Public Sub Later()
+Call AfterTarget(2)
+End Sub
+
+---
+
+(source_file
+  (frm_version_statement
+    (number_literal))
+  (newline)
+  (frm_property_statement
+    (identifier)
+    (frm_object_reference
+      (string_literal)
+      (string_literal)))
+  (newline)
+  (frm_property_statement
+    (identifier)
+    (frm_object_reference
+      (string_literal)
+      (string_literal)))
+  (newline)
+  (frm_begin_block
+    (qualified_member_expression
+      (identifier)
+      (identifier))
+    (identifier)
+    (newline))
+  (newline)
+  (attribute_statement
+    (identifier)
+    (string_literal))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline))
+
+==================
+COM header lowercase tabs comments
+==================
+version 5.00
+	object	=	"{abcdef00-0000-0000-0000-000000000000}#01.002#0x409"	;	"missing.ocx" ' trailing
+Begin VB.Form Form1
+End
+Attribute VB_Name = "Form1"
+Public Sub Probe()
+Call Target(1)
+End Sub
+Public Sub Later()
+Call AfterTarget(2)
+End Sub
+
+---
+
+(source_file
+  (frm_version_statement
+    (number_literal))
+  (newline)
+  (frm_property_statement
+    (identifier)
+    (frm_object_reference
+      (string_literal)
+      (string_literal)))
+  (comment)
+  (newline)
+  (frm_begin_block
+    (qualified_member_expression
+      (identifier)
+      (identifier))
+    (identifier)
+    (newline))
+  (newline)
+  (attribute_statement
+    (identifier)
+    (string_literal))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline))
+
+==================
+COM opaque class and escaped filename
+==================
+Object = "opaque#version#LCID"; "missing""file.ocx"
+Attribute VB_Name = "Form1"
+Public Sub Probe()
+Call Target(1)
+End Sub
+Public Sub Later()
+Call AfterTarget(2)
+End Sub
+
+---
+
+(source_file
+  (frm_property_statement
+    (identifier)
+    (frm_object_reference
+      (string_literal)
+      (string_literal)))
+  (newline)
+  (attribute_statement
+    (identifier)
+    (string_literal))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline))
+
+==================
+COM nested designer reference
+==================
+VERSION 5.00
+Begin VB.Form Form1
+Object = "{6B7E6392-850A-101B-AFC0-4210102A8DA7}#1.2#0"; "COMDLG32.OCX"
+End
+Attribute VB_Name = "Form1"
+Public Sub Probe()
+Call Target(1)
+End Sub
+Public Sub Later()
+Call AfterTarget(2)
+End Sub
+
+---
+
+(source_file
+  (frm_version_statement
+    (number_literal))
+  (newline)
+  (frm_begin_block
+    (qualified_member_expression
+      (identifier)
+      (identifier))
+    (identifier)
+    (newline)
+    (frm_property_statement
+      (identifier)
+      (frm_object_reference
+        (string_literal)
+        (string_literal)))
+    (newline))
+  (newline)
+  (attribute_statement
+    (identifier)
+    (string_literal))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline))
+
+==================
+COM reference removed control
+==================
+VERSION 5.00
+Begin VB.Form Form1
+End
+Attribute VB_Name = "Form1"
+Public Sub Probe()
+Call Target(1)
+End Sub
+Public Sub Later()
+Call AfterTarget(2)
+End Sub
+
+---
+
+(source_file
+  (frm_version_statement
+    (number_literal))
+  (newline)
+  (frm_begin_block
+    (qualified_member_expression
+      (identifier)
+      (identifier))
+    (identifier)
+    (newline))
+  (newline)
+  (attribute_statement
+    (identifier)
+    (string_literal))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline)
+  (sub_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (call_statement
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline))
+
+==================
+COM ordinary Object procedure uses
+==================
+Sub Probe()
+Dim Object As String
+Object = "{GUID}#1.2#0"
+Object "file.ocx"
+Call Object("file.ocx")
+Object.Member = "file.ocx"
+Call Object.Member("value")
+End Sub
+
+---
+
+(source_file
+  (sub_declaration
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (variable_declaration
+        (variable_declarator
+          (identifier)
+          (as_type_clause
+            (type_expression))))
+      (newline)
+      (assignment_statement
+        (identifier)
+        (string_literal))
+      (newline)
+      (call_statement
+        (identifier)
+        (unparenthesized_argument_list
+          (string_literal)))
+      (newline)
+      (call_statement
+        (identifier)
+        (argument_list
+          (string_literal)))
+      (newline)
+      (assignment_statement
+        (qualified_member_expression
+          (identifier)
+          (identifier))
+        (string_literal))
+      (newline)
+      (call_statement
+        (qualified_member_expression
+          (identifier)
+          (identifier))
+        (argument_list
+          (string_literal)))
+      (newline))
+    (end_sub_statement))
+  (newline))
+
+==================
+COM reference syntax in procedure is rejected
+==================
+Sub Probe()
+Object = "{6B7E6392-850A-101B-AFC0-4210102A8DA7}#1.2#0"; "COMDLG32.OCX"
+Call Target(1)
+End Sub
+Sub Later()
+Call AfterTarget(2)
+End Sub
+
+---
+
+(source_file
+      (sub_declaration
+        (identifier)
+        (parameter_list)
+        (newline)
+        (block
+          (assignment_statement
+            (identifier)
+            (string_literal))
+          (ERROR
+            (string_literal))
+          (newline)
+          (call_statement
+            (identifier)
+            (argument_list
+              (number_literal)))
+          (newline))
+        (end_sub_statement))
+      (newline)
+      (sub_declaration
+        (identifier)
+        (parameter_list)
+        (newline)
+        (block
+          (call_statement
+            (identifier)
+            (argument_list
+              (number_literal)))
+          (newline))
+        (end_sub_statement))
+      (newline))
+
+==================
+COM quoted reference remains string
+==================
+Sub Probe()
+Object = "Object = ""{GUID}#1.2#0""; ""file.ocx"""
+End Sub
+
+---
+
+(source_file
+  (sub_declaration
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (assignment_statement
+        (identifier)
+        (string_literal))
+      (newline))
+    (end_sub_statement))
+  (newline))

@@ -65,6 +65,19 @@ VBA `Global`, `Let`, and `On Local Error` are scoped exceptions to the
 opt-in maintainability diagnostics. The existing call-statement form already
 parses `Error n`, so it does not require a new parser state or CST node.
 
+Form component references are another scoped exception: VBA shares the existing
+VB6 `frm_object_reference` value under `frm_property_statement`, with its
+`class` and `file` string fields. This admits exported `.frm`/`.ctl` header and
+designer metadata without adding a procedure statement or enabling the other
+VB6 designer extensions. COM registration and identifier resolution remain
+outside the grammar. The alternative of treating the entire line as opaque
+text would discard the existing VB6 field contract; a new VBA-only node would
+duplicate it. See [the syntax contract](../specs/form-component-references.md).
+This exception adds six VBA states (16,051 to 16,057), leaves VB6 generated
+output unchanged, and changes none of the 481 existing VBA example CSTs.
+With CLI 0.26.9 / ABI 15, Wasm grows from 7,838,110 to 7,853,788 bytes,
+leaving 10,532 bytes below the unchanged gate.
+
 ## Consequences
 
 - At the initial gating, `vba` trees for the 481 examples differed from the

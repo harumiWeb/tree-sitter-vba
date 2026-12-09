@@ -2,6 +2,61 @@ const assert = require("node:assert");
 const { test } = require("node:test");
 const Parser = require("tree-sitter");
 
+test("designer COM references retain class/file fields and punctuation without changing Object statements", () => {
+  const parser = new Parser();
+  parser.setLanguage(require("."));
+  const header = 'Object = "{6B7E6392-850A-101B-AFC0-4210102A8DA7}#1.2#0"; "missing.ocx"';
+  const source = `VERSION 5.00\r\n${header} ' component\r\nBegin VB.UserControl Control1\r\nEnd\r\nAttribute VB_Name = "Control1"\r\nSub Probe()\r\nObject = "ordinary"\r\nObject "argument"\r\nCall Object.Member("argument")\r\nEnd Sub\r\n`;
+  const root = parser.parse(source).rootNode;
+  assert.equal(root.hasError, false);
+  const refs = root.descendantsOfType("frm_object_reference");
+  assert.equal(refs.length, 1);
+  const ref = refs[0];
+  assert.equal(ref.parent.type, "frm_property_statement");
+  assert.equal(ref.parent.childForFieldName("name").text, "Object");
+  assert.equal(ref.parent.childForFieldName("value").id, ref.id);
+  assert.equal(
+    ref.childForFieldName("class").text,
+    '"{6B7E6392-850A-101B-AFC0-4210102A8DA7}#1.2#0"',
+  );
+  assert.equal(ref.childForFieldName("file").text, '"missing.ocx"');
+  assert.deepEqual(
+    ref.children.map((n) => [n.type, n.isNamed]),
+    [
+      ["string_literal", true],
+      [";", false],
+      ["string_literal", true],
+    ],
+  );
+  for (const node of [ref, ...ref.children]) {
+    assert.equal(node.startIndex, source.indexOf(node.text));
+    assert.equal(node.endIndex, node.startIndex + node.text.length);
+    assert.equal(Buffer.byteLength(source.slice(0, node.startIndex)), node.startIndex);
+    assert.equal(source.slice(node.startIndex, node.endIndex), node.text);
+  }
+  assert.deepEqual(ref.startPosition, { row: 1, column: 9 });
+  assert.deepEqual(ref.endPosition, { row: 1, column: header.length });
+  assert.equal(root.descendantsOfType("comment")[0].parent.type, "source_file");
+  assert.equal(root.descendantsOfType("assignment_statement").length, 1);
+  assert.deepEqual(
+    root.descendantsOfType("call_statement").map((n) => n.childForFieldName("callee").text),
+    ["Object", "Object.Member"],
+  );
+  const rejected = parser.parse(
+    `Sub Probe()\n${header}\nCall Target(1)\nEnd Sub\nSub Later()\nCall AfterTarget(2)\nEnd Sub\n`,
+  ).rootNode;
+  assert.equal(rejected.hasError, true);
+  assert.equal(rejected.descendantsOfType("frm_object_reference").length, 0);
+  assert.deepEqual(
+    rejected.descendantsOfType("sub_declaration").map((n) => n.childForFieldName("name").text),
+    ["Probe", "Later"],
+  );
+  assert.deepEqual(
+    rejected.descendantsOfType("call_statement").map((n) => n.childForFieldName("callee").text),
+    ["Target", "AfterTarget"],
+  );
+});
+
 test("literal omitted tails preserve callee, fields, punctuation and Unicode ranges", () => {
   const parser = new Parser();
   parser.setLanguage(require("."));

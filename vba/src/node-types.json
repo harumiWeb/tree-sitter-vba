@@ -4391,6 +4391,32 @@
     }
   },
   {
+    "type": "frm_object_reference",
+    "named": true,
+    "fields": {
+      "class": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "string_literal",
+            "named": true
+          }
+        ]
+      },
+      "file": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "string_literal",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "frm_property_statement",
     "named": true,
     "fields": {
@@ -4426,6 +4452,10 @@
           },
           {
             "type": "frm_blob_reference",
+            "named": true
+          },
+          {
+            "type": "frm_object_reference",
             "named": true
           },
           {
