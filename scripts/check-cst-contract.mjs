@@ -151,7 +151,7 @@ function cstRow(line, source) {
     position: [+sr, +sc, +er, +ec],
   };
 }
-function cstRows(cst, source) {
+export function cstRows(cst, source) {
   const rows = [];
   for (const line of outputLines(cst)) {
     if (!line.trim()) continue;
@@ -191,21 +191,20 @@ export function positionedNodes(cst, source) {
     throw new Error("Missing/unsupported CLI CST output");
   return nodes;
 }
-export function captureMultiset(output, source, nodes, path) {
-  const captures = [];
+export function queryMatches(output, source, path) {
+  const groups = [];
   const lines = outputLines(output);
   if (!path || lines.shift() !== path)
     throw new Error("Missing/unsupported CLI query filename header");
-  let pattern = false,
-    count = 0;
+  let group;
   for (const line of lines) {
     if (!line.trim()) continue;
     const metadata = /^  pattern: (\d+)$/.exec(line);
     if (metadata) {
-      if ((pattern && count === 0) || !Number.isSafeInteger(+metadata[1]))
+      if ((group && group.captures.length === 0) || !Number.isSafeInteger(+metadata[1]))
         throw new Error("Truncated/invalid CLI query pattern");
-      pattern = true;
-      count = 0;
+      group = { pattern: +metadata[1], captures: [] };
+      groups.push(group);
       continue;
     }
     const match =
@@ -215,7 +214,7 @@ export function captureMultiset(output, source, nodes, path) {
     if (!match) throw new Error(`Unsupported CLI capture output: ${line}`);
     const [, id, name, sr, sc, er, ec, text] = match;
     if (
-      !pattern ||
+      !group ||
       (id !== undefined && !Number.isSafeInteger(+id)) ||
       (+sr === +er) !== (id !== undefined && text !== undefined) ||
       (+sr !== +er && (id !== undefined || text !== undefined))
@@ -226,19 +225,33 @@ export function captureMultiset(output, source, nodes, path) {
     if (start > end) throw new Error(`Invalid CLI capture range/text: ${line}`);
     if (text !== undefined)
       validateCliText(text, Buffer.from(source).subarray(start, end).toString("utf8"), "query");
-    count++;
-    const targets = nodes.filter((n) => n.start === start && n.end === end);
-    if (targets.length !== 1)
-      throw new Error(`Ambiguous/missing capture target ${name}: ${start}-${end}`);
-    captures.push({
+    group.captures.push({
       name,
-      type: targets[0].type,
       start,
       end,
       text: Buffer.from(source).subarray(start, end).toString("utf8"),
+      capture_id: id === undefined ? null : +id,
     });
   }
-  if (pattern && count === 0) throw new Error("Truncated CLI query pattern without captures");
+  if (group && group.captures.length === 0)
+    throw new Error("Truncated CLI query pattern without captures");
+  return groups;
+}
+export function captureMultiset(output, source, nodes, path) {
+  const captures = [];
+  for (const { captures: group } of queryMatches(output, source, path))
+    for (const { name, start, end, text } of group) {
+      const targets = nodes.filter((n) => n.start === start && n.end === end);
+      if (targets.length !== 1)
+        throw new Error(`Ambiguous/missing capture target ${name}: ${start}-${end}`);
+      captures.push({
+        name,
+        type: targets[0].type,
+        start,
+        end,
+        text,
+      });
+    }
   // Sort an array, never a Set: identical captures remain duplicated.
   return captures.sort((a, b) => (json(a) < json(b) ? -1 : json(a) > json(b) ? 1 : 0));
 }

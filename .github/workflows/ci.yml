@@ -58,6 +58,8 @@ jobs:
           path: |
             build/cst-contract.json
             build/cst-selection.json
+            build/query-pack-contract.json
+            build/query-pack-selection.json
           if-no-files-found: error
 
       - name: Check browser artifact contract
@@ -88,6 +90,9 @@ jobs:
       # keep sequential with every other parser generation/build step.
       - name: Test source-first extraction measurement
         run: pnpm test:extraction:runtime
+
+      - name: Test grouped query pack and source-first controls
+        run: pnpm test:query-pack
 
       - name: Measure small-sample extraction (no accuracy threshold)
         run: pnpm bench:extraction

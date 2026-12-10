@@ -20,3 +20,32 @@ Downstream semantic consumers still need their own tests. xlflow lint behavior
 remains governed by ADR 0004; no xlflow implementation change is part of this
 query repair. Opaque calls still have no guaranteed callee field, and fixture
 candidate observations are syntactic and unbound.
+
+## Minimal Code Intelligence Query Pack (Issue #82)
+
+This later extension appends conditional Sub/Function/Property and Event tags;
+old capture names/ranges/multiplicity remain. Conditional headers repeat the
+same declaration owner range, once per name occurrence. Event uses standard
+`definition.method`; obtain its precise `symbol.event` role from the new shared
+symbols resource. Consumers should load the explicit
+`queries/code-intelligence.json` registry for tags/symbols/calls and process
+match-local pairing instead of flat name/accessor joins. See
+[the full capture contract](code-intelligence-queries.md).
+
+The new calls resource retains whole callee wrappers and opaque sites. Keep
+array/Function/default-property distinctions unresolved. Query output does not
+select conditional branches or determine scope/shared-body/recovery context;
+the consumer example illustrates those CST responsibilities. No regex callee
+fallback, Go embed API or automatic query inclusion in standalone Wasm is added.
+
+Compatibility adds resource/vocabulary/group-partition observations in a separate
+test-only series. The legacy base checker still protects its established
+contracts during introduction; the candidate pack checker and registry change
+require owner review. After merge the base-owned pack checker protects later
+comparisons. Exact manifests are not owner authentication. Bind pack approvals
+before legacy approvals to avoid circular inputs, remove consumed entries on
+the next base, and retain each difference's reason/migration/expiry.
+
+Public capture additions normally require a minor 0.x release. This implementation
+does not bump package version, tag or release. Parser/grammar/node-types/ABI,
+raw/packed table pins, Go C and the Wasm size gate are unchanged.

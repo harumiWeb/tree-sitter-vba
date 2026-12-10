@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { spawnSync } from "node:child_process";
 import { INITIAL_BASE, blob, git, revision } from "./cst-contract-diff.mjs";
+import { runPackCI } from "./query-pack-ci.mjs";
 
 // No pull_request_target. PR refs are data passed as argv, never shell code.
 const root = process.cwd();
@@ -76,7 +77,9 @@ try {
   const result = spawnSync(process.execPath, args, { stdio: "inherit", shell: false });
   if (result.error || result.status === null)
     throw new Error(`Checker spawn failed: ${result.error?.message}`);
-  process.exitCode = result.status;
+  // The legacy base checker cannot observe the new registry/group contract.
+  // Keep its result and run the new series separately, without a silent skip.
+  process.exitCode = Math.max(result.status, runPackCI(root, base, head));
 } catch (error) {
   mkdirSync("build", { recursive: true });
   writeFileSync(

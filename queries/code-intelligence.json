@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "dialects": {
+    "vba": {
+      "tags": "queries/tags.scm",
+      "symbols": "queries/symbols.scm",
+      "calls": "queries/calls.scm"
+    },
+    "vb6": {
+      "tags": "queries/tags.scm",
+      "symbols": "queries/symbols.scm",
+      "calls": "queries/calls.scm"
+    }
+  }
+}

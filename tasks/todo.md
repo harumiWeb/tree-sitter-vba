@@ -116,3 +116,14 @@
 - [x] Add failure injection tests, benchmark CLI/JSON validation/provenance and sequential CI artifact collection without parser regeneration in benchmark. Unit34 passed; runtime evidence includes whole-run bad stdout/query failure injection.
 - [x] Document evaluation units, limits, two-party update review and report-only policy. ADR decision: recommended (new independent measurement policy); record ADR0008, without changing ADR0007 compatibility approvals.
 - Final verification plan: pin tracked SHA, validate canonical archive bytes, full pnpm check/test, Go, 481 CST comparison, fixed-base contract gate and unchanged generated C/WASM. Exact final outcomes, annotation self-check, coordinator-independent-review-pending status, Japanese mapping/matrix/logs/ZIP go under untracked `.implementation-item148/` so tested tracked bytes remain fixed.
+# Item181: minimal Code Intelligence Query Pack (Issue #82)
+
+- Base: `564e60716a0e94fb69ea95b940bf59821284fc33`; branch `feat/code-intelligence-item181`. Owner approved Item178 e1709 recommendations. Preserve all prior evidence and user changes; local commits only.
+- [x] Read design Issue81 and investigation proposals/evidence, check duplicate issues, create implementation Issue82 with validated exact decoded readback before product/test edits.
+- [ ] Record ADR/spec, freeze independently source-authored fixture expectations and hashes before query execution. New oracle/adapter independent review remains coordinator-owned.
+- [ ] Implement additive tags, role/name/owner symbols, site/callee/opaque calls, explicit registry and minimal consumer/resource examples.
+- [ ] Add strict grouped CLI adapter and group multiset compatibility observations with exact approvals; retain existing trusted checker, flat/CST/schema/benchmark protections.
+- [ ] Test real CLI grouping/field ownership, negatives/recovery/Unicode/duplicates and real-process failures; actual npm pack paths/hash and Node/browser resource loading.
+- [ ] Commit then validate exact canonical archive and tracked bytes with pnpm check/test, Go, 481 examples and existing/new contract checks. Confirm unchanged parser/C/node-types/ABI/table/Wasm pins.
+- [ ] Save Japanese report, mapping, provenance/raw matches, failure matrix, commands/logs/JSON/ZIP in `.implementation-item181/`. No push/PR/merge/release/tag/version bump; independent review pending.
+

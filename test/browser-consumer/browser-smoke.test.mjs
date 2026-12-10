@@ -225,6 +225,25 @@ test("generated browser consumer works in a real browser", async () => {
     assert.equal(await readPageValue(page, "#missing-count"), "0");
     assert.match((await readPageValue(page, "#tree")) ?? "", /^\(source_file/);
 
+    const queryResources = await page.evaluate(async () => {
+      const { loadQueryResources } = await import("/query-consumer.mjs");
+      const readResource = async (path) => {
+        const response = await fetch(new URL(path, location.href));
+        if (!response.ok) throw new Error(`Query resource HTTP ${response.status}`);
+        return response.text();
+      };
+      const result = {};
+      for (const dialect of ["vba", "vb6"]) {
+        const queries = await loadQueryResources(readResource, dialect);
+        result[dialect] = Object.fromEntries(Object.entries(queries).map(([k,v]) => [k, v.length > 0]));
+      }
+      return result;
+    });
+    assert.deepEqual(queryResources, {
+      vba: { tags: true, symbols: true, calls: true },
+      vb6: { tags: true, symbols: true, calls: true },
+    });
+
     await page.locator("#source").fill("Sub Test()\n    value = Foo(\nEnd Sub\n");
     await page.getByRole("button", { name: "Parse source" }).click();
     await waitForPageState(page, signals, "missing-node recovery parse", missingNodeDetected);
