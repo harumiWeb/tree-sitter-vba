@@ -1,0 +1,826 @@
+{
+  "format_version": 1,
+  "authoring": "Source-first manual meaning expectations; byte anchors computed from source only, never parser output.",
+  "independent_review": "pending coordinator review; author self-check is not independent review",
+  "fixtures": [
+    {
+      "id": "normal",
+      "dialects": [
+        "vba",
+        "vb6"
+      ],
+      "source": "test/extraction/fixtures/normal.bas",
+      "source_sha256": "12fe8e80cd514bdf180c3a5d43715a4de542605b005484d23c82e9fa42110640",
+      "encoding": "utf-8",
+      "license": "MIT",
+      "provenance": {
+        "kind": "original-authored",
+        "origin": "Item146 source-first authored MIT snippets; conditional shared-body call added source-first in Item148",
+        "references": [
+          "test/contracts/fixtures/normal.bas",
+          "test/contracts/fixtures/opaque.bas",
+          "test/contracts/fixtures/recovery.bas"
+        ],
+        "note": "Related PR79 oracle cases are independently authored MIT controls, not copied third-party bytes."
+      },
+      "recovery": false,
+      "scopes": [
+        {
+          "id": "sub@22",
+          "role": "sub",
+          "headers": [
+            {
+              "line_1based": 2,
+              "column_utf8_0based": 4,
+              "text": "Alpha",
+              "start": 22,
+              "end": 27
+            }
+          ],
+          "reason": "Explicit source declaration owns this procedure body."
+        }
+      ],
+      "definitions": [
+        {
+          "id": "normal:def:0",
+          "role": "sub",
+          "name": "Alpha",
+          "scope": "module",
+          "branch": [],
+          "anchor": {
+            "line_1based": 2,
+            "column_utf8_0based": 4,
+            "text": "Alpha",
+            "start": 22,
+            "end": 27
+          },
+          "validity": "valid",
+          "reason": "Line 2 explicitly declares sub Alpha; no semantic resolution."
+        }
+      ],
+      "sites": [
+        {
+          "id": "normal:site:0",
+          "role": "call",
+          "name": "Target",
+          "scope": "sub@22",
+          "branch": [],
+          "anchor": {
+            "line_1based": 3,
+            "column_utf8_0based": 9,
+            "text": "Target",
+            "start": 40,
+            "end": 46
+          },
+          "site": {
+            "line_1based": 3,
+            "column_utf8_0based": 4,
+            "text": "Call Target(1)",
+            "start": 35,
+            "end": 49
+          },
+          "syntax": "statement",
+          "validity": "valid",
+          "semantic_resolution": "unresolved",
+          "reason": "Source explicitly spells this syntactic call candidate; branch/scope ownership follows the surrounding headers."
+        },
+        {
+          "id": "normal:site:1",
+          "role": "call",
+          "name": "Target",
+          "scope": "sub@22",
+          "branch": [],
+          "anchor": {
+            "line_1based": 4,
+            "column_utf8_0based": 9,
+            "text": "Target",
+            "start": 60,
+            "end": 66
+          },
+          "site": {
+            "line_1based": 4,
+            "column_utf8_0based": 4,
+            "text": "Call Target(2)",
+            "start": 55,
+            "end": 69
+          },
+          "syntax": "statement",
+          "validity": "valid",
+          "semantic_resolution": "unresolved",
+          "reason": "Source explicitly spells this syntactic call candidate; branch/scope ownership follows the surrounding headers."
+        },
+        {
+          "id": "normal:site:2",
+          "role": "call",
+          "name": "Items",
+          "scope": "sub@22",
+          "branch": [],
+          "anchor": {
+            "line_1based": 5,
+            "column_utf8_0based": 12,
+            "text": "Items",
+            "start": 83,
+            "end": 88
+          },
+          "site": {
+            "line_1based": 5,
+            "column_utf8_0based": 12,
+            "text": "Items(1)",
+            "start": 83,
+            "end": 91
+          },
+          "syntax": "call-or-index",
+          "validity": "valid",
+          "semantic_resolution": "unresolved",
+          "reason": "Parenthesized Items may be a call or index; binding is deliberately unresolved."
+        }
+      ],
+      "negatives": [
+        {
+          "anchor": {
+            "line_1based": 1,
+            "column_utf8_0based": 0,
+            "text": "' 日本語 😀",
+            "start": 0,
+            "end": 16
+          },
+          "reason": "Comment, Attribute metadata or assignment; call-like spelling does not create a call site."
+        }
+      ]
+    },
+    {
+      "id": "opaque",
+      "dialects": [
+        "vba",
+        "vb6"
+      ],
+      "source": "test/extraction/fixtures/opaque.bas",
+      "source_sha256": "1e313a514bae73b760788eab198164e4fd3129d2bf9c13dc1682180ce2916476",
+      "encoding": "utf-8",
+      "license": "MIT",
+      "provenance": {
+        "kind": "original-authored",
+        "origin": "Item146 source-first authored MIT snippets; conditional shared-body call added source-first in Item148",
+        "references": [
+          "test/contracts/fixtures/normal.bas",
+          "test/contracts/fixtures/opaque.bas",
+          "test/contracts/fixtures/recovery.bas"
+        ],
+        "note": "Related PR79 oracle cases are independently authored MIT controls, not copied third-party bytes."
+      },
+      "recovery": false,
+      "scopes": [
+        {
+          "id": "sub@4",
+          "role": "sub",
+          "headers": [
+            {
+              "line_1based": 1,
+              "column_utf8_0based": 4,
+              "text": "OpaqueProbe",
+              "start": 4,
+              "end": 15
+            }
+          ],
+          "reason": "Explicit source declaration owns this procedure body."
+        }
+      ],
+      "definitions": [
+        {
+          "id": "opaque:def:0",
+          "role": "sub",
+          "name": "OpaqueProbe",
+          "scope": "module",
+          "branch": [],
+          "anchor": {
+            "line_1based": 1,
+            "column_utf8_0based": 4,
+            "text": "OpaqueProbe",
+            "start": 4,
+            "end": 15
+          },
+          "validity": "valid",
+          "reason": "Line 1 explicitly declares sub OpaqueProbe; no semantic resolution."
+        }
+      ],
+      "sites": [
+        {
+          "id": "opaque:site:0",
+          "role": "call",
+          "name": "Foo",
+          "scope": "sub@4",
+          "branch": [],
+          "anchor": {
+            "line_1based": 2,
+            "column_utf8_0based": 4,
+            "text": "Foo",
+            "start": 22,
+            "end": 25
+          },
+          "site": {
+            "line_1based": 2,
+            "column_utf8_0based": 4,
+            "text": "Foo .Bar, x",
+            "start": 22,
+            "end": 33
+          },
+          "syntax": "statement",
+          "validity": "valid",
+          "semantic_resolution": "unresolved",
+          "reason": "Source explicitly spells this syntactic call candidate; branch/scope ownership follows the surrounding headers."
+        },
+        {
+          "id": "opaque:site:1",
+          "role": "call",
+          "name": "Target",
+          "scope": "sub@4",
+          "branch": [],
+          "anchor": {
+            "line_1based": 3,
+            "column_utf8_0based": 9,
+            "text": "Target",
+            "start": 43,
+            "end": 49
+          },
+          "site": {
+            "line_1based": 3,
+            "column_utf8_0based": 4,
+            "text": "Call Target(1)",
+            "start": 38,
+            "end": 52
+          },
+          "syntax": "statement",
+          "validity": "valid",
+          "semantic_resolution": "unresolved",
+          "reason": "Source explicitly spells this syntactic call candidate; branch/scope ownership follows the surrounding headers."
+        }
+      ],
+      "negatives": []
+    },
+    {
+      "id": "conditional",
+      "dialects": [
+        "vba",
+        "vb6"
+      ],
+      "source": "test/extraction/fixtures/conditional.bas",
+      "source_sha256": "4072f1bb2e56c12a8020b4b9b6e3b8d114b05b19508e7892bb7da1151cd82ed2",
+      "encoding": "utf-8",
+      "license": "MIT",
+      "provenance": {
+        "kind": "original-authored",
+        "origin": "Item146 source-first authored MIT snippets; conditional shared-body call added source-first in Item148",
+        "references": [
+          "test/contracts/fixtures/normal.bas",
+          "test/contracts/fixtures/opaque.bas",
+          "test/contracts/fixtures/recovery.bas"
+        ],
+        "note": "Related PR79 oracle cases are independently authored MIT controls, not copied third-party bytes."
+      },
+      "recovery": false,
+      "scopes": [
+        {
+          "id": "sub@18,91",
+          "role": "sub",
+          "headers": [
+            {
+              "line_1based": 2,
+              "column_utf8_0based": 4,
+              "text": "Same",
+              "start": 18,
+              "end": 22
+            },
+            {
+              "line_1based": 6,
+              "column_utf8_0based": 4,
+              "text": "Same",
+              "start": 91,
+              "end": 95
+            }
+          ],
+          "reason": "Both source headers own their branch bodies and the shared body after #End If; no active branch is selected."
+        }
+      ],
+      "definitions": [
+        {
+          "id": "conditional:def:0",
+          "role": "sub",
+          "name": "Same",
+          "scope": "module",
+          "branch": [
+            "if@0"
+          ],
+          "anchor": {
+            "line_1based": 2,
+            "column_utf8_0based": 4,
+            "text": "Same",
+            "start": 18,
+            "end": 22
+          },
+          "validity": "valid",
+          "reason": "Line 2 explicitly declares sub Same; no semantic resolution."
+        },
+        {
+          "id": "conditional:def:1",
+          "role": "sub",
+          "name": "Same",
+          "scope": "module",
+          "branch": [
+            "else@0"
+          ],
+          "anchor": {
+            "line_1based": 6,
+            "column_utf8_0based": 4,
+            "text": "Same",
+            "start": 91,
+            "end": 95
+          },
+          "validity": "valid",
+          "reason": "Line 6 explicitly declares sub Same; no semantic resolution."
+        },
+        {
+          "id": "conditional:def:2",
+          "role": "event",
+          "name": "Changed",
+          "scope": "module",
+          "branch": [],
+          "anchor": {
+            "line_1based": 12,
+            "column_utf8_0based": 13,
+            "text": "Changed",
+            "start": 209,
+            "end": 216
+          },
+          "validity": "valid",
+          "reason": "Line 12 explicitly declares event Changed; no semantic resolution."
+        }
+      ],
+      "sites": [
+        {
+          "id": "conditional:site:0",
+          "role": "call",
+          "name": "Hit",
+          "scope": "sub@18,91",
+          "branch": [
+            "if@0"
+          ],
+          "anchor": {
+            "line_1based": 4,
+            "column_utf8_0based": 9,
+            "text": "Hit",
+            "start": 74,
+            "end": 77
+          },
+          "site": {
+            "line_1based": 4,
+            "column_utf8_0based": 4,
+            "text": "Call Hit(1)",
+            "start": 69,
+            "end": 80
+          },
+          "syntax": "statement",
+          "validity": "valid",
+          "semantic_resolution": "unresolved",
+          "reason": "Source explicitly spells this syntactic call candidate; branch/scope ownership follows the surrounding headers."
+        },
+        {
+          "id": "conditional:site:1",
+          "role": "call",
+          "name": "Hit",
+          "scope": "sub@18,91",
+          "branch": [
+            "else@0"
+          ],
+          "anchor": {
+            "line_1based": 8,
+            "column_utf8_0based": 9,
+            "text": "Hit",
+            "start": 148,
+            "end": 151
+          },
+          "site": {
+            "line_1based": 8,
+            "column_utf8_0based": 4,
+            "text": "Call Hit(2)",
+            "start": 143,
+            "end": 154
+          },
+          "syntax": "statement",
+          "validity": "valid",
+          "semantic_resolution": "unresolved",
+          "reason": "Source explicitly spells this syntactic call candidate; branch/scope ownership follows the surrounding headers."
+        },
+        {
+          "id": "conditional:site:2",
+          "role": "call",
+          "name": "SharedTarget",
+          "scope": "sub@18,91",
+          "branch": [
+            "shared@0"
+          ],
+          "anchor": {
+            "line_1based": 10,
+            "column_utf8_0based": 9,
+            "text": "SharedTarget",
+            "start": 172,
+            "end": 184
+          },
+          "site": {
+            "line_1based": 10,
+            "column_utf8_0based": 4,
+            "text": "Call SharedTarget(3)",
+            "start": 167,
+            "end": 187
+          },
+          "syntax": "statement",
+          "validity": "valid",
+          "semantic_resolution": "unresolved",
+          "reason": "Source explicitly spells this syntactic call candidate; branch/scope ownership follows the surrounding headers."
+        }
+      ],
+      "negatives": [
+        {
+          "anchor": {
+            "line_1based": 3,
+            "column_utf8_0based": 0,
+            "text": "Attribute Same.VB_Description = \"first\"",
+            "start": 25,
+            "end": 64
+          },
+          "reason": "Comment, Attribute metadata or assignment; call-like spelling does not create a call site."
+        },
+        {
+          "anchor": {
+            "line_1based": 7,
+            "column_utf8_0based": 0,
+            "text": "Attribute Same.VB_Description = \"second\"",
+            "start": 98,
+            "end": 138
+          },
+          "reason": "Comment, Attribute metadata or assignment; call-like spelling does not create a call site."
+        },
+        {
+          "anchor": {
+            "line_1based": 13,
+            "column_utf8_0based": 0,
+            "text": "Attribute Changed.VB_Description = \"event\"",
+            "start": 219,
+            "end": 261
+          },
+          "reason": "Comment, Attribute metadata or assignment; call-like spelling does not create a call site."
+        }
+      ]
+    },
+    {
+      "id": "metadata",
+      "dialects": [
+        "vba",
+        "vb6"
+      ],
+      "source": "test/extraction/fixtures/metadata.bas",
+      "source_sha256": "df60a06e92ab24a38db3e5ec5bb5d547569d195df8751c18c360ab590b858be4",
+      "encoding": "utf-8",
+      "license": "MIT",
+      "provenance": {
+        "kind": "original-authored",
+        "origin": "Item146 source-first authored MIT snippets; conditional shared-body call added source-first in Item148",
+        "references": [
+          "test/contracts/fixtures/normal.bas",
+          "test/contracts/fixtures/opaque.bas",
+          "test/contracts/fixtures/recovery.bas"
+        ],
+        "note": "Related PR79 oracle cases are independently authored MIT controls, not copied third-party bytes."
+      },
+      "recovery": false,
+      "scopes": [],
+      "definitions": [],
+      "sites": [],
+      "negatives": [
+        {
+          "anchor": {
+            "line_1based": 1,
+            "column_utf8_0based": 0,
+            "text": "VERSION 5.00",
+            "start": 0,
+            "end": 12
+          },
+          "reason": "Designer COM/resource metadata or module Attribute, never a call."
+        },
+        {
+          "anchor": {
+            "line_1based": 2,
+            "column_utf8_0based": 0,
+            "text": "Object = \"{12345678-1234-1234-1234-1234567890AB}#1.0#0\"; \"Widget.ocx\"",
+            "start": 13,
+            "end": 82
+          },
+          "reason": "Designer COM/resource metadata or module Attribute, never a call."
+        },
+        {
+          "anchor": {
+            "line_1based": 3,
+            "column_utf8_0based": 0,
+            "text": "Begin VB.Form Form1",
+            "start": 83,
+            "end": 102
+          },
+          "reason": "Designer COM/resource metadata or module Attribute, never a call."
+        },
+        {
+          "anchor": {
+            "line_1based": 4,
+            "column_utf8_0based": 0,
+            "text": "    Picture = \"Form1.frx\":00AF",
+            "start": 103,
+            "end": 133
+          },
+          "reason": "Designer COM/resource metadata or module Attribute, never a call."
+        },
+        {
+          "anchor": {
+            "line_1based": 5,
+            "column_utf8_0based": 0,
+            "text": "End",
+            "start": 134,
+            "end": 137
+          },
+          "reason": "Designer COM/resource metadata or module Attribute, never a call."
+        },
+        {
+          "anchor": {
+            "line_1based": 6,
+            "column_utf8_0based": 0,
+            "text": "Attribute VB_Name = \"NotACall\"",
+            "start": 138,
+            "end": 168
+          },
+          "reason": "Designer COM/resource metadata or module Attribute, never a call."
+        }
+      ]
+    },
+    {
+      "id": "recovery",
+      "dialects": [
+        "vba",
+        "vb6"
+      ],
+      "source": "test/extraction/fixtures/recovery.bas",
+      "source_sha256": "e1f80a73825f083e42397a8309fa4f723036aaaed47679b75d7f9167f13b9784",
+      "encoding": "utf-8",
+      "license": "MIT",
+      "provenance": {
+        "kind": "original-authored",
+        "origin": "Item146 source-first authored MIT snippets; conditional shared-body call added source-first in Item148",
+        "references": [
+          "test/contracts/fixtures/normal.bas",
+          "test/contracts/fixtures/opaque.bas",
+          "test/contracts/fixtures/recovery.bas"
+        ],
+        "note": "Related PR79 oracle cases are independently authored MIT controls, not copied third-party bytes."
+      },
+      "recovery": true,
+      "scopes": [
+        {
+          "id": "sub@4",
+          "role": "sub",
+          "headers": [
+            {
+              "line_1based": 1,
+              "column_utf8_0based": 4,
+              "text": "Broken",
+              "start": 4,
+              "end": 10
+            }
+          ],
+          "reason": "Explicit source declaration owns this procedure body."
+        },
+        {
+          "id": "sub@60",
+          "role": "sub",
+          "headers": [
+            {
+              "line_1based": 5,
+              "column_utf8_0based": 4,
+              "text": "Later",
+              "start": 60,
+              "end": 65
+            }
+          ],
+          "reason": "Explicit source declaration owns this procedure body."
+        }
+      ],
+      "definitions": [
+        {
+          "id": "recovery:def:0",
+          "role": "sub",
+          "name": "Broken",
+          "scope": "module",
+          "branch": [],
+          "anchor": {
+            "line_1based": 1,
+            "column_utf8_0based": 4,
+            "text": "Broken",
+            "start": 4,
+            "end": 10
+          },
+          "validity": "valid",
+          "reason": "Line 1 explicitly declares sub Broken; no semantic resolution."
+        },
+        {
+          "id": "recovery:def:1",
+          "role": "sub",
+          "name": "Later",
+          "scope": "module",
+          "branch": [],
+          "anchor": {
+            "line_1based": 5,
+            "column_utf8_0based": 4,
+            "text": "Later",
+            "start": 60,
+            "end": 65
+          },
+          "validity": "valid",
+          "reason": "Line 5 explicitly declares sub Later; no semantic resolution."
+        }
+      ],
+      "sites": [
+        {
+          "id": "recovery:site:0",
+          "role": "call",
+          "name": "Foo",
+          "scope": "sub@4",
+          "branch": [],
+          "anchor": {
+            "line_1based": 2,
+            "column_utf8_0based": 12,
+            "text": "Foo",
+            "start": 25,
+            "end": 28
+          },
+          "site": {
+            "line_1based": 2,
+            "column_utf8_0based": 12,
+            "text": "Foo(",
+            "start": 25,
+            "end": 29
+          },
+          "syntax": "invalid-incomplete",
+          "validity": "invalid",
+          "semantic_resolution": "unresolved",
+          "reason": "Opening parenthesis has no closing parenthesis; exclude from valid primary rates."
+        },
+        {
+          "id": "recovery:site:1",
+          "role": "call",
+          "name": "AfterTarget",
+          "scope": "sub@60",
+          "branch": [],
+          "anchor": {
+            "line_1based": 6,
+            "column_utf8_0based": 9,
+            "text": "AfterTarget",
+            "start": 77,
+            "end": 88
+          },
+          "site": {
+            "line_1based": 6,
+            "column_utf8_0based": 4,
+            "text": "Call AfterTarget(2)",
+            "start": 72,
+            "end": 91
+          },
+          "syntax": "statement",
+          "validity": "valid",
+          "semantic_resolution": "unresolved",
+          "reason": "Source explicitly spells this syntactic call candidate; branch/scope ownership follows the surrounding headers."
+        }
+      ],
+      "negatives": []
+    },
+    {
+      "id": "properties",
+      "dialects": [
+        "vba",
+        "vb6"
+      ],
+      "source": "test/extraction/fixtures/properties.bas",
+      "source_sha256": "0e551ff4ed69ea310e9eb303b00b31c2f61e72506dc9358115fa477eb45dc731",
+      "encoding": "utf-8",
+      "license": "MIT",
+      "provenance": {
+        "kind": "original-authored",
+        "origin": "Item146 source-first authored MIT snippets; conditional shared-body call added source-first in Item148",
+        "references": [
+          "test/contracts/fixtures/normal.bas",
+          "test/contracts/fixtures/opaque.bas",
+          "test/contracts/fixtures/recovery.bas"
+        ],
+        "note": "Related PR79 oracle cases are independently authored MIT controls, not copied third-party bytes."
+      },
+      "recovery": false,
+      "scopes": [
+        {
+          "id": "property_get@13",
+          "role": "property_get",
+          "headers": [
+            {
+              "line_1based": 1,
+              "column_utf8_0based": 13,
+              "text": "Value",
+              "start": 13,
+              "end": 18
+            }
+          ],
+          "reason": "Explicit source declaration owns this procedure body."
+        },
+        {
+          "id": "property_let@69",
+          "role": "property_let",
+          "headers": [
+            {
+              "line_1based": 4,
+              "column_utf8_0based": 13,
+              "text": "Value",
+              "start": 69,
+              "end": 74
+            }
+          ],
+          "reason": "Explicit source declaration owns this procedure body."
+        }
+      ],
+      "definitions": [
+        {
+          "id": "properties:def:0",
+          "role": "property_get",
+          "name": "Value",
+          "scope": "module",
+          "branch": [],
+          "anchor": {
+            "line_1based": 1,
+            "column_utf8_0based": 13,
+            "text": "Value",
+            "start": 13,
+            "end": 18
+          },
+          "validity": "valid",
+          "reason": "Line 1 explicitly declares property_get Value; no semantic resolution."
+        },
+        {
+          "id": "properties:def:1",
+          "role": "property_let",
+          "name": "Value",
+          "scope": "module",
+          "branch": [],
+          "anchor": {
+            "line_1based": 4,
+            "column_utf8_0based": 13,
+            "text": "Value",
+            "start": 69,
+            "end": 74
+          },
+          "validity": "valid",
+          "reason": "Line 4 explicitly declares property_let Value; no semantic resolution."
+        }
+      ],
+      "sites": [
+        {
+          "id": "properties:site:0",
+          "role": "call",
+          "name": "Store",
+          "scope": "property_let@69",
+          "branch": [],
+          "anchor": {
+            "line_1based": 5,
+            "column_utf8_0based": 9,
+            "text": "Store",
+            "start": 108,
+            "end": 113
+          },
+          "site": {
+            "line_1based": 5,
+            "column_utf8_0based": 4,
+            "text": "Call Store(incoming)",
+            "start": 103,
+            "end": 123
+          },
+          "syntax": "statement",
+          "validity": "valid",
+          "semantic_resolution": "unresolved",
+          "reason": "Source explicitly spells this syntactic call candidate; branch/scope ownership follows the surrounding headers."
+        }
+      ],
+      "negatives": [
+        {
+          "anchor": {
+            "line_1based": 2,
+            "column_utf8_0based": 0,
+            "text": "    Value = 1",
+            "start": 29,
+            "end": 42
+          },
+          "reason": "Comment, Attribute metadata or assignment; call-like spelling does not create a call site."
+        }
+      ]
+    }
+  ]
+}
