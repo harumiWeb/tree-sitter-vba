@@ -5,7 +5,50 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { spawnSync } from "node:child_process";
+import { createRequire } from "node:module";
 const root = resolve(import.meta.dirname, "..");
+test("fresh-user CLI configuration removes discovery warning without changing query output", () => {
+  const temp = mkdtempSync(join(tmpdir(), "query-pack-config-"));
+  const env = {
+    ...process.env,
+    HOME: temp,
+    USERPROFILE: temp,
+    APPDATA: temp,
+    XDG_CONFIG_HOME: temp,
+    TREE_SITTER_LIBDIR: join(temp, "libs"),
+    NO_COLOR: "1",
+    CC: "gcc",
+    CXX: "g++",
+  };
+  const cli = createRequire(import.meta.url).resolve("tree-sitter-cli/cli.js");
+  const measure = (name) => {
+    const path = join(temp, name + ".json");
+    const result = spawnSync(
+      process.execPath,
+      [join(root, "test/query-pack/measure.mjs"), root, path],
+      { encoding: "utf8", shell: false, env },
+    );
+    assert.ifError(result.error);
+    return { result, report: JSON.parse(readFileSync(path)) };
+  };
+  const before = measure("unconfigured");
+  assert.equal(before.result.status, 2);
+  assert.equal(before.report.error, "Unexpected pack query stderr");
+  const query = before.report.raw.find((r) => r.args[1] === "query");
+  assert.equal(query.status, 0);
+  assert.match(query.stderr, /You have not configured any parser directories/);
+  const initialized = spawnSync(process.execPath, [cli, "init-config"], {
+    encoding: "utf8", shell: false, env,
+  });
+  assert.ifError(initialized.error);
+  assert.equal(initialized.status, 0, initialized.stderr);
+  const after = measure("configured");
+  assert.equal(after.result.status, 0, after.report.error);
+  assert.equal(Object.keys(after.report.observations).length, 17);
+  const sameQuery = after.report.raw.find((r) => r.args[1] === "query");
+  assert.equal(sameQuery.stderr, "");
+  assert.equal(sameQuery.stdout, query.stdout);
+});
 test("real grouped measurement process rejects unknown/empty/partial/corrupt/failed CLI results with exit2", () => {
   const temp = mkdtempSync(join(tmpdir(), "query-pack-injection-")),
     preload = join(temp, "inject.mjs");

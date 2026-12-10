@@ -177,6 +177,12 @@ comparisons remain necessary. `queryShapes` deliberately recognizes only the
 shipped shallow named-field query subset, not arbitrary predicates/quantifiers.
 New query syntax requires adapter review rather than a generic fallback.
 
+On a fresh CLI environment, run `pnpm exec tree-sitter init-config` before
+comparisons or query tests. Otherwise CLI 0.26.9 emits a parser-directory
+configuration warning even when queries succeed using the current dialect.
+CI initializes this configuration before both the trusted-base and candidate
+checks; the strict adapter still rejects all nonempty query stderr.
+
 Run `pnpm test:query-pack` after parser preparation. Compare fixed commits with:
 
 ```sh

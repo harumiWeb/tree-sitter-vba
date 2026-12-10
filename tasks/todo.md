@@ -126,3 +126,9 @@
 - [ ] Test real CLI grouping/field ownership, negatives/recovery/Unicode/duplicates and real-process failures; actual npm pack paths/hash and Node/browser resource loading.
 - [ ] Commit then validate exact canonical archive and tracked bytes with pnpm check/test, Go, 481 examples and existing/new contract checks. Confirm unchanged parser/C/node-types/ABI/table/Wasm pins.
 - [ ] Save Japanese report, mapping, provenance/raw matches, failure matrix, commands/logs/JSON/ZIP in `.implementation-item181/`. No push/PR/merge/release/tag/version bump; independent review pending.
+
+# Item184: PR #85 CI fix attempt 1
+
+- [x] Download both failed CI artifacts: legacy gate exits 0; new pack rejects nonempty CLI stderr. Reproduce missing parser-directory configuration on clean Linux; preserve evidence under `reports/item184-fix1/`.
+- [x] Initialize the pinned CLI configuration before CI comparisons; keep strict stderr rejection, trusted base ownership, pins and approval rules unchanged. Add a fresh-user real-process regression proving failure before initialization and identical query output after initialization.
+- [ ] Run query/process and corpus/stress tests, rebind existing exact approval input digest only after proving identical differences, validate legacy/new gates, commit/push normally, update PR body with validated readback and report review scope. Do not merge or poll CI.

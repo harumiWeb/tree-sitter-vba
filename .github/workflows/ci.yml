@@ -39,6 +39,11 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # A fresh runner has no CLI configuration. Initialize discovery paths so
+      # query stderr stays reserved for real diagnostics (and remains fatal).
+      - name: Initialize Tree-sitter CLI configuration
+        run: pnpm exec tree-sitter init-config
+
       - name: Test CST contract checker
         run: pnpm test:cst-contract
 
