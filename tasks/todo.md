@@ -131,4 +131,4 @@
 
 - [x] Download both failed CI artifacts: legacy gate exits 0; new pack rejects nonempty CLI stderr. Reproduce missing parser-directory configuration on clean Linux; preserve evidence under `reports/item184-fix1/`.
 - [x] Initialize the pinned CLI configuration before CI comparisons; keep strict stderr rejection, trusted base ownership, pins and approval rules unchanged. Add a fresh-user real-process regression proving failure before initialization and identical query output after initialization.
-- [ ] Run query/process and corpus/stress tests, rebind existing exact approval input digest only after proving identical differences, validate legacy/new gates, commit/push normally, update PR body with validated readback and report review scope. Do not merge or poll CI.
+- Windows query/process (25 tests) and corpus/stress tests pass. Linux observes the identical 72 differences (excluding only the approval-result annotation); rebind only the existing input digest, preserving every entry/base/reason/migration/expiry. Final gate, push and PR-readback results belong in `reports/item184-fix1/`; do not merge or poll CI.
