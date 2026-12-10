@@ -25,7 +25,13 @@ function invoke(d, args) {
   const p = spawnSync(process.execPath, [cli, ...args], {
     cwd: join(root, d),
     encoding: "utf8",
-    env: { ...process.env, CC: "gcc", CXX: "g++", TREE_SITTER_LIBDIR: join(scratch, d) },
+    env: {
+      ...process.env,
+      NO_COLOR: "1",
+      CC: "gcc",
+      CXX: "g++",
+      TREE_SITTER_LIBDIR: join(scratch, d),
+    },
     shell: false,
   });
   assert.ifError(p.error);

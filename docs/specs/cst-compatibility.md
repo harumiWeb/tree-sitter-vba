@@ -67,14 +67,15 @@ The current adapter deliberately supports these fixtures, not arbitrary inputs.
 
 The pinned stdout grammar is the output of CLI **0.26.9** invoked as
 `parse --cst <one absolute path>` or `query <query path> <one absolute path>`
-without timing/capture-order flags. Every nonblank line is consumed; only ANSI
-SGR color sequences and CRLF output line endings are normalized. Nonempty
+without timing/capture-order flags and with `NO_COLOR=1`. Every nonblank line is
+consumed; only CRLF output line endings are normalized. SGR-like bytes inside
+source text remain data, and unexpected colored metadata is rejected. Nonempty
 output must finish with LF. Unknown lines, malformed/truncated records, invalid
 UTF-8 coordinates, reversed ranges, a root not covering the source, or extra
 roots fail with exit2. Named CST rows, optional field labels/recovery bullets,
 quoted anonymous tokens, backtick leaf text and `MISSING:` tokens are validated;
 anonymous rows are not silently skipped by the named-node adapter. Leaf text
-uses the pinned CLI's JSON-style escaping for the representative sources.
+uses the pinned CLI's display codec, which is **not JSON escaping**.
 Recovery is identified from parsed ERROR/MISSING nodes, not words inside text.
 Its exit1 and one trailing `<exact input path>\tParse: ... ms\t... bytes/ms\t...`
 summary must agree with a reported recovery node and its range. Clean parse
@@ -95,6 +96,38 @@ The CLI has no total-record trailer, so syntactically complete output truncated
 at a record boundary cannot generally be distinguished from a smaller valid
 tree/capture result by format validation alone; base comparison and independent
 fixture expectations remain necessary.
+
+### Pinned display encoding
+
+The implementation follows upstream CLI 0.26.9 commit
+`7f534862c3ec939c3a6ee147f7600ef5c1bf900f`:
+[CST renderer](https://github.com/tree-sitter/tree-sitter/blob/7f534862c3ec939c3a6ee147f7600ef5c1bf900f/crates/cli/src/parse.rs#L752-L840),
+[query writer](https://github.com/tree-sitter/tree-sitter/blob/7f534862c3ec939c3a6ee147f7600ef5c1bf900f/crates/cli/src/query.rs#L99-L122),
+and [color selection](https://github.com/tree-sitter/tree-sitter/blob/7f534862c3ec939c3a6ee147f7600ef5c1bf900f/crates/cli/src/main.rs#L1023-L1054).
+The CST renderer escapes exactly LF (`\n`), CR (`\r`), TAB (`\t`), NUL (`\0`),
+backslash (`\\`), VT (`\v`), FF (`\f`), backtick (backslash then backtick), and
+double quote (`\"`). Other characters, including BEL, backspace, ESC, DEL,
+Unicode separators and non-BMP scalars, are emitted unchanged. VBA doubled
+quotes are source characters and each quote is independently display-escaped.
+Anonymous literal labels use the same codec with double-quote delimiters.
+`MISSING:` labels and their recovery summary instead print the raw `node.kind()`
+between quotes (for example a single backslash), not JSON or CST leaf escapes.
+
+The small CST decoder accepts only that escape alphabet, requires canonical
+re-encoding, and checks leaf text against the source range. Unknown escapes,
+trailing backslashes, unescaped delimiters and JSON-only `\b`, `\u...` or
+`\x...` forms are not accepted as CST display encodings. Literal source text
+containing those spellings is valid when the literal backslash is correctly
+escaped by the CLI. No growing set of regex exceptions is used.
+
+The query writer inserts `utf8_text` directly between backticks, without any
+escaping. Query text is compared to the exact source slice, not passed through
+the CST decoder or JSON. Embedded backticks, backslashes and controls remain
+literal query data. Header/pattern/capture framing remains anchored and fully
+consumed; this does not relax unknown-line rejection or zero-capture rules.
+NUL in an ordinary string currently produces parser recovery in both dialects;
+codec tests cover its representation without claiming that source is a clean
+parse or that all raw control inputs were compiled in VBE.
 
 `queries/highlights.scm` is VBA's public entrypoint;
 `queries/highlights-vb6.scm` is VB6's. Only the explicit `ptrsafe_modifier`

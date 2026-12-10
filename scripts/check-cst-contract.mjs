@@ -74,38 +74,72 @@ export function byteAt(source, row, column, lineEnding = false) {
 }
 // Small adapter for pinned CLI 0.26.9 pretty CST only. Preserve its complete
 // ordered text separately; do not advertise this as a generic tree serializer.
+// render_node_text in CLI 0.26.9 parse.rs escapes exactly these nine characters.
+// Query text instead uses Display on utf8_text, with no escaping at all.
+const cstEscapes = new Map([
+  ["\n", "n"],
+  ["\r", "r"],
+  ["\t", "t"],
+  ["\0", "0"],
+  ["\\", "\\"],
+  ["\v", "v"],
+  ["\f", "f"],
+  ["`", "`"],
+  ['"', '"'],
+]);
+const cstUnescapes = new Map(Array.from(cstEscapes, ([value, escape]) => [escape, value]));
+export function encodeCstText(source) {
+  return Array.from(source, (c) => (cstEscapes.has(c) ? "\\" + cstEscapes.get(c) : c)).join("");
+}
+export function decodeCstText(display) {
+  let source = "";
+  for (let i = 0; i < display.length; i++) {
+    const c = display[i];
+    if (c !== "\\") source += c;
+    else {
+      const value = cstUnescapes.get(display[++i]);
+      if (value === undefined) throw new Error("Unknown/truncated CLI CST display escape");
+      source += value;
+    }
+  }
+  if (encodeCstText(source) !== display) throw new Error("Noncanonical CLI CST display text");
+  return source;
+}
+export function validateCliText(display, source, format) {
+  if (format !== "cst" && format !== "query") throw new Error("Unknown CLI text display format");
+  if ((format === "cst" ? decodeCstText(display) : display) !== source)
+    throw new Error(`Invalid CLI ${format} text`);
+}
 function outputLines(output) {
   if (typeof output !== "string") throw new Error("Missing CLI stdout");
   if (output && !output.endsWith("\n")) throw new Error("Truncated CLI output line");
-  return output
-    .replace(/\x1b\[[0-9;]*m/g, "")
-    .replaceAll("\r\n", "\n")
-    .split("\n");
+  // NO_COLOR=1 is required for CST. Never strip SGR-like source characters.
+  return output.replaceAll("\r\n", "\n").split("\n");
 }
 function cstRow(line, source) {
-  const match = /^(\d+):(\d+) +- +(\d+):(\d+)( +)(.*)$/d.exec(line);
+  const match = /^(\d+):(\d+) +- +(\d+):(\d+)( +)([^\r\n]*)$/d.exec(line);
   if (!match) throw new Error(`Unsupported CLI CST row: ${line}`);
   const [, sr, sc, er, ec, spaces, content] = match;
-  const fieldMatch = /^(\w+): (.*)$/.exec(content);
+  const fieldMatch = /^(\w+): ([^\r\n]*)$/.exec(content);
   const field = fieldMatch && fieldMatch[1] !== "MISSING" ? fieldMatch[1] : null;
   const token = field ? fieldMatch[2] : content;
   const named = /^•?([A-Za-z_]\w*)(?: (`[^\r\n]*`))?$/.exec(token);
   const quoted = '"(?:[^"\\\\\r\n]|\\\\[^\r\n])*"';
-  const missing = new RegExp(`^MISSING: (${quoted}|[A-Za-z_]\\w*)$`).exec(token);
+  // Missing labels are raw node.kind(), not render_node_text output.
+  const missing = /^MISSING: ("[^"\r\n]*"|[A-Za-z_]\w*)$/.exec(token);
   const anonymous = new RegExp(`^(?:${quoted}|\u0060[^\r\n]*\u0060)$`).test(token);
   if (!named && !missing && !anonymous) throw new Error(`Unsupported CLI CST node: ${line}`);
-  if (token.startsWith('"')) JSON.parse(token);
-  if (missing?.[1].startsWith('"')) JSON.parse(missing[1]);
+  if (token.startsWith('"')) decodeCstText(token.slice(1, -1));
   const rawText = token.startsWith("`");
   const start = byteAt(source, +sr, +sc),
     end = byteAt(source, +er, +ec, rawText);
   if (start > end || (missing && start !== end)) throw new Error(`Invalid CLI CST range: ${line}`);
-  if (
-    (named?.[2] || rawText) &&
-    (named?.[2] ?? token).slice(1, -1) !==
-      JSON.stringify(Buffer.from(source).subarray(start, end).toString("utf8")).slice(1, -1)
-  )
-    throw new Error(`Invalid CLI CST text: ${line}`);
+  if (named?.[2] || rawText)
+    validateCliText(
+      (named?.[2] ?? token).slice(1, -1),
+      Buffer.from(source).subarray(start, end).toString("utf8"),
+      "cst",
+    );
   return {
     type: named?.[1] ?? (missing ? "MISSING" : null),
     field,
@@ -189,11 +223,9 @@ export function captureMultiset(output, source, nodes, path) {
       throw new Error(`Invalid CLI capture form: ${line}`);
     const start = byteAt(source, +sr, +sc),
       end = byteAt(source, +er, +ec);
-    if (
-      start > end ||
-      (text !== undefined && text !== Buffer.from(source).subarray(start, end).toString("utf8"))
-    )
-      throw new Error(`Invalid CLI capture range/text: ${line}`);
+    if (start > end) throw new Error(`Invalid CLI capture range/text: ${line}`);
+    if (text !== undefined)
+      validateCliText(text, Buffer.from(source).subarray(start, end).toString("utf8"), "query");
     count++;
     const targets = nodes.filter((n) => n.start === start && n.end === end);
     if (targets.length !== 1)
@@ -283,7 +315,7 @@ export function parseCLI(result, recovery, source, path) {
   if (errors.length) {
     const summary = summaries[0].slice(path.length);
     const match =
-      /^\tParse: +\d+(?:\.\d+)? ms\t *\d+(?:\.\d+)? bytes\/ms\t\((ERROR|MISSING (?:"(?:[^"\\]|\\.)*"|\w+)) \[(\d+), (\d+)\] - \[(\d+), (\d+)\]\)$/.exec(
+      /^\tParse: +\d+(?:\.\d+)? ms\t *\d+(?:\.\d+)? bytes\/ms\t\((ERROR|MISSING (?:"[^"\r\n]*"|\w+)) \[(\d+), (\d+)\] - \[(\d+), (\d+)\]\)$/.exec(
         summary,
       );
     if (

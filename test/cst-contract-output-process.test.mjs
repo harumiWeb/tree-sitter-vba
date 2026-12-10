@@ -48,6 +48,35 @@ test("real checker process rejects injected stdout and emits machine exit2 diagn
       mkdirSync(dirname(target), { recursive: true });
       cpSync(join(root, file), target);
     }
+    // Exercise the review counterexample and related display representations
+    // through the real main entrypoint, both dialects, and machine report.
+    const controls = Array.from({ length: 32 }, (_, n) => n)
+      .filter((n) => ![0, 10, 13].includes(n))
+      .concat(127)
+      .map((n) => String.fromCharCode(n));
+    const literals = [
+      "(",
+      'quote "inside"',
+      "`",
+      "\\",
+      '\\`"\\\\',
+      "日本😀\u0085\u2028\u2029",
+      "ERROR MISSING",
+      "\x1b[31m",
+      ...controls,
+    ].map((value) => '"' + value.replaceAll('"', '""') + '"');
+    const normalPath = join(repo, "test/contracts/fixtures/normal.bas");
+    const normal = readFileSync(normalPath, "utf8")
+      .replace("End Sub", `    Debug.Print ${literals.join(" & ")}\nEnd Sub`)
+      .replaceAll(/\r?\n/g, "\r\n");
+    writeFileSync(normalPath, normal);
+    const casesPath = join(repo, "test/contracts/cases.json"),
+      cases = JSON.parse(readFileSync(casesPath));
+    for (const dialect of ["vba", "vb6"])
+      cases
+        .find((c) => c.id === "normal")
+        .expected[dialect].calls.push({ text: "Debug.Print", reason: "syntactic-call-unbound" });
+    writeFileSync(casesPath, JSON.stringify(cases, null, 2) + "\n");
     writeFileSync(
       join(repo, "test/contracts/approvals.json"),
       JSON.stringify({ base: null, input_digest: null, entries: [] }),

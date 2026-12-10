@@ -82,6 +82,8 @@ root: .   (shared grammar core in common/, dialect dirs vba/ and vb6/, VB6 corpu
 │   ├── cst-contract-runtime.test.mjs
 │   ├── cst-contract-output.test.mjs
 │   ├── cst-contract-output-process.test.mjs
+│   ├── cst-contract-display.test.mjs
+│   ├── cst-contract-display-runtime.test.mjs
 │   ├── parity/
 │   ├── playground/
 │   ├── wasm/

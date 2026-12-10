@@ -1,3 +1,12 @@
+# Item127: Pass2 display-encoding regression remediation
+
+- Start: `57d3256d57c8a60f83789740c3876d503be184b8`; base `34d5d0d9ad4c6b77352105944d482ab074544d5d`. Preserve all previous evidence; Pass2 found valid backtick text rejected by JSON-style comparison.
+- [x] Confirm pinned CLI 0.26.9 CST/query display implementations and systematically observe VBA escape/control/Unicode/CRLF cases on both dialects before changing code; record raw NUL separately as parser recovery, not a clean source.
+- [x] Add parameterized display and real CLI/checker-process regressions; prove failure with tests alone on the old target. Implement a small strict display adapter, retaining unknown/truncated output exit2 and previous tests. Focused unit76/runtime11 pass, including 168 clean real CLI display cases.
+- [x] Document JSON/display differences and lesson; require exact seven-diff equality and unchanged approval entry fields in the recorded input_digest-only rebind procedure.
+- Pin the final tracked SHA before validation, then record exact-SHA full pnpm check/test, Go, unit/runtime/fixed-base/immutable 481 comparison, C/node-types/Wasm bytes and all tracked-file consistency in `.implementation-item127-pass2-fix/`. Keep completion evidence untracked to preserve the tested SHA.
+- Save Japanese cause/display contract/matrix/commands/logs/JSON/ZIP; local commits only. Coordinator owns limited exception Pass3; do not assume further unrestricted review.
+
 # Item127: Pass1 output-parser remediation
 
 - Start: `ffff24f5f6be310f850db373bc6d20fe71965d30`, base `34d5d0d9ad4c6b77352105944d482ab074544d5d`; preserve all prior evidence. Review P2 concerns ignored nonempty stdout in CST/query adapters.
