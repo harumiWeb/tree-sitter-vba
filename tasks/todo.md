@@ -99,3 +99,20 @@
 - VBCCR procedure extraction now survives outside ERROR; residual Event attributes and VBA7/other syntax remain outside this change.
 - VB6 acceptance: 1,433 non-excluded transcoded files clean, 3 existing exclusions; raw remains 9 failing files / 485 ERROR. Shared corpus skips 33 by design.
 - xlflow full suite attempted with local replacement: analyze hit its default 10-minute timeout; real bridge doctor failed, and isolated baseline/current reruns skip on CS0579. Lint/LSP/formatter/AST/symbol/procedure consumers passed; the analyze retry passed in 648.793s with `-timeout=30m -parallel=4`. Do not claim an unconditionally green xlflow full suite or real bridge validation.
+# Item148 Pass1 remediation
+
+- Target `f055ca2030f2a75d5d7cc709cb89e127421dc57a`, base `892576909b4fd4c274582c2dbc9597af34036327`; existing branch and all previous evidence retained. No annotation/source/grammar/query/pin changes.
+- [x] Reproduce three P2 findings with new tests on the old target only: four intended assertion failures after parser preparation; only the runtime test file differs from old target. Validate source/query/cwd/CLI invocation aliases and adjacent provenance fields in the same boundary.
+- [x] Bind raw invocation paths to recorded measurement root, expected dialect query and hashed inputs; validate fixed limitations and structured tracked-input status against fixed Git blobs and measured bytes, without claiming execution authentication.
+- [x] Classify overlapping invalid intervals before primary scoring; preserve zero-width/endpoints, partial-range mismatches, spanning diagnostics and healthy successor denominator.
+- [x] Update spec/README/machine report format 2 (annotation format/bytes stay 1), record lesson, and pass focused unit47/runtime52. ADR decision: not needed; this implements ADR0008's existing strict measurement policy without changing its decision.
+- Final verification: pin final local commit; validate exact canonical archive with full pnpm check/test, Go, benchmark/revalidation and top-level failure injections, main contract gate and real unapproved-query rejection, independent 481 CST and C/WASM equality. Japanese remediation report/matrix/logs/JSON/ZIP and exact outcomes belong under untracked `.implementation-item148-review-fixes/` to preserve the tested SHA; independent Pass2 remains coordinator-owned.
+
+# Item148: source-first extraction benchmark
+
+- Base: `892576909b4fd4c274582c2dbc9597af34036327`; local `ef2b5ea7` has identical tracked tree. Preserve all existing untracked evidence. Dedicated branch; local commits only.
+- [x] Save six authored sources and manual meaning annotations before extractor execution; lock their bytes/hash. Explicit structural scope, branch/shared ownership, role, UTF-8 anchors, validity and negative reasons. Independent annotation review is coordinator-owned and pending. Verbatim Git attributes protect the original CRLF bytes.
+- [x] Implement test-only walker and strict multiset evaluator, reusing PR79 CLI/position adapters. Keep real product query captures separate; invalid/recovery/opaque/unresolved diagnostics required. MISSING parent ownership follows ordered depth, not interval guessing.
+- [x] Add failure injection tests, benchmark CLI/JSON validation/provenance and sequential CI artifact collection without parser regeneration in benchmark. Unit34 passed; runtime evidence includes whole-run bad stdout/query failure injection.
+- [x] Document evaluation units, limits, two-party update review and report-only policy. ADR decision: recommended (new independent measurement policy); record ADR0008, without changing ADR0007 compatibility approvals.
+- Final verification plan: pin tracked SHA, validate canonical archive bytes, full pnpm check/test, Go, 481 CST comparison, fixed-base contract gate and unchanged generated C/WASM. Exact final outcomes, annotation self-check, coordinator-independent-review-pending status, Japanese mapping/matrix/logs/ZIP go under untracked `.implementation-item148/` so tested tracked bytes remain fixed.

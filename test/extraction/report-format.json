@@ -1,0 +1,20 @@
+{
+  "format_version": 2,
+  "kind": "test-only-extraction-measurement",
+  "units": "UTF-8 byte offsets; zero based, end exclusive; exact source spelling",
+  "identity": ["fixture", "dialect", "role", "scope", "branch", "name", "start", "end"],
+  "site_detection_identity": ["fixture", "dialect", "role", "scope", "branch", "start"],
+  "site_full_range_identity": ["fixture", "dialect", "role", "scope", "branch", "start", "end"],
+  "matching": "one-to-one multiset; extra duplicates are FP",
+  "zero_denominator": "null; report support and macro null exclusions",
+  "micro": "sum TP/FP/FN before calculating rates",
+  "macro": "arithmetic mean of defined fixture-dialect rates, exclude null with counts",
+  "valid_primary_metrics": ["walker_definitions", "tags_definitions", "site_detection", "full_site_range", "structured_name", "highlights_name"],
+  "invalid": "classify positive overlap with source-annotated half-open invalid intervals before valid primary scoring; zero-width points belong at start but not end; preserve exact diagnostic FP/FN and valid expected support",
+  "invocation": "canonical absolute measurement root, source/query/entry/cwd and their recorded hashes must agree; separator variants allowed, lexical aliases/traversal rejected; no execution authentication",
+  "worktree_status": "hashed-inputs-v1: fixed Git revision blobs versus recorded measured bytes for provenance.files only; index, other tracked files and other untracked files not observed; current porcelain is not the oracle for past status",
+  "limitations": "fixed small authored-sample caveats from provenance.mjs; no general accuracy claim",
+  "opaque": "include in site detection and every valid site's structured-name denominator",
+  "policy": "report-only-no-accuracy-threshold",
+  "failures": "annotation, execution, extraction and report validation errors exit 2; never substitute empty captures"
+}

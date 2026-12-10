@@ -20,7 +20,8 @@ root: .   (shared grammar core in common/, dialect dirs vba/ and vb6/, VB6 corpu
 │   │   ├── 0004-xlflow-lint-compatible-cst-evolution.md
 │   │   ├── 0005-vba-parser-stays-the-base-grammar.md
 │   │   ├── 0006-vb6-statements-require-separators.md
-│   │   └── 0007-observe-and-approve-public-cst-differences.md
+│   │   ├── 0007-observe-and-approve-public-cst-differences.md
+│   │   └── 0008-measure-source-first-extraction-without-an-accuracy-gate.md
 │   ├── specs/
 │   │   ├── parser-table-layout.md
 │   │   ├── designer-resource-offsets.md
@@ -28,6 +29,7 @@ root: .   (shared grammar core in common/, dialect dirs vba/ and vb6/, VB6 corpu
 │   │   ├── conditional-event-attributes.md
 │   │   ├── inline-statement-sequences.md
 │   │   ├── cst-compatibility.md
+│   │   ├── extraction-benchmark.md
 │   │   ├── migrations-cst-contract.md
 │   │   └── wasm-artifact.md
 │   └── design.md
@@ -61,6 +63,7 @@ root: .   (shared grammar core in common/, dialect dirs vba/ and vb6/, VB6 corpu
 │   ├── cst-contract-diff.mjs
 │   ├── check-cst-contract.mjs
 │   ├── cst-contract-ci.mjs
+│   ├── benchmark-extraction.mjs
 │   └── parse-examples.mjs
 ├── playground/
 │   ├── examples/
@@ -78,6 +81,9 @@ root: .   (shared grammar core in common/, dialect dirs vba/ and vb6/, VB6 corpu
 │   ├── browser-consumer/
 │   ├── corpus/
 │   ├── contracts/  (human-authored cases, fixtures and exact approvals)
+│   ├── extraction/  (source-first annotations, byte-preserved fixtures and test-only evaluator/walker)
+│   ├── extraction-benchmark.test.mjs
+│   ├── extraction-runtime.test.mjs
 │   ├── cst-contract-diff.test.mjs
 │   ├── cst-contract-runtime.test.mjs
 │   ├── cst-contract-output.test.mjs
