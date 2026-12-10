@@ -7,7 +7,7 @@ import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { groupedMatches, flatCaptures, groupMultiset, queryShapes } from "./query-pack/adapter.mjs";
 import { observePack, registryResources } from "./query-pack/runtime.mjs";
-import { comparePack } from "../scripts/check-query-pack.mjs";
+import { comparePack, canonicalPackArchive } from "../scripts/check-query-pack.mjs";
 import { loadQueryResources } from "../examples/code-intelligence/consumer.mjs";
 import { digest, json, run } from "../scripts/cst-contract-diff.mjs";
 import { parseCLI, positionedNodes } from "../scripts/check-cst-contract.mjs";
@@ -66,6 +66,40 @@ test("registry/resource/vocabulary additions and removals always require review"
     assert.ok(diffs.some((d) => d.kind === "query-pack-vocabulary"));
     assert.ok(diffs.every((d) => d.classification === "review"));
   }
+});
+test("canonical pack archives override autocrlf without normalizing verbatim CRLF", () => {
+  const temp = mkdtempSync(join(tmpdir(), "pack-archive-eol-"));
+  writeFileSync(join(temp, ".gitattributes"), "verbatim.bas -text\n");
+  writeFileSync(join(temp, "normal.txt"), "normal\ntext\n");
+  writeFileSync(join(temp, "verbatim.bas"), "' 日本語 😀\r\nSub A()\r\nEnd Sub\r\n");
+  run("git", ["init", "--quiet"], { cwd: temp });
+  run("git", ["-c", "core.autocrlf=false", "add", "."], { cwd: temp });
+  run(
+    "git",
+    [
+      "-c",
+      "user.name=Archive test",
+      "-c",
+      "user.email=archive@example.invalid",
+      "-c",
+      "commit.gpgsign=false",
+      "commit",
+      "--quiet",
+      "-m",
+      "fixed input",
+    ],
+    { cwd: temp },
+  );
+  run("git", ["config", "core.autocrlf", "true"], { cwd: temp });
+  const sha = run("git", ["rev-parse", "HEAD"], { cwd: temp }).trim();
+  const dest = join(temp, "archive");
+  mkdirSync(dest);
+  run("tar", ["-xf", "-", "-C", dest], { input: canonicalPackArchive(temp, sha) });
+  for (const path of ["normal.txt", "verbatim.bas"])
+    assert.deepEqual(
+      readFileSync(join(dest, path)),
+      run("git", ["show", sha + ":" + path], { cwd: temp, encoding: null }),
+    );
 });
 for (const [name, mutate] of [
   ["empty", (r) => (r.stdout = "")],

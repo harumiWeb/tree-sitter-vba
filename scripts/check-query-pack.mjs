@@ -49,9 +49,15 @@ export function comparePack(before, after) {
     }
   return diffs;
 }
+export function canonicalPackArchive(root, sha) {
+  return run("git", ["-c", "core.autocrlf=false", "archive", "--format=tar", sha], {
+    cwd: root,
+    encoding: null,
+  });
+}
 function prepare(root, sha, path) {
   mkdirSync(path, { recursive: true });
-  const tar = run("git", ["-c", "core.autocrlf=false", "archive", "--format=tar", sha], { cwd: root, encoding: null });
+  const tar = canonicalPackArchive(root, sha);
   run("tar", ["-xf", "-", "-C", path], { input: tar });
   symlinkSync(
     join(root, "node_modules"),
