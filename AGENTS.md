@@ -93,6 +93,7 @@ root: .   (shared grammar core in common/, dialect dirs vba/ and vb6/, VB6 corpu
 │   ├── query-pack/  (source-first controls, strict grouped adapter/runtime and exact pack approvals)
 │   ├── query-pack.test.mjs
 │   ├── query-pack-process.test.mjs
+│   ├── query-pack-ci.test.mjs
 │   ├── extraction-benchmark.test.mjs
 │   ├── extraction-runtime.test.mjs
 │   ├── cst-contract-diff.test.mjs

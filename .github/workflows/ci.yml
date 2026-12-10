@@ -50,6 +50,9 @@ jobs:
       - name: Test extraction measurement validation
         run: pnpm test:extraction
 
+      - name: Test query pack comparison selection
+        run: node --test test/query-pack-ci.test.mjs
+
       - name: Compare public CST contract against event base
         # Release/tag baseline policy is outside the first branch/PR gate.
         if: github.event_name == 'pull_request' || github.ref_type == 'branch'

@@ -38,7 +38,9 @@ test("fresh-user CLI configuration removes discovery warning without changing qu
   assert.equal(query.status, 0);
   assert.match(query.stderr, /You have not configured any parser directories/);
   const initialized = spawnSync(process.execPath, [cli, "init-config"], {
-    encoding: "utf8", shell: false, env,
+    encoding: "utf8",
+    shell: false,
+    env,
   });
   assert.ifError(initialized.error);
   assert.equal(initialized.status, 0, initialized.stderr);

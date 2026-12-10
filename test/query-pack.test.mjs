@@ -9,7 +9,7 @@ import { groupedMatches, flatCaptures, groupMultiset, queryShapes } from "./quer
 import { observePack, registryResources } from "./query-pack/runtime.mjs";
 import { comparePack, canonicalPackArchive } from "../scripts/check-query-pack.mjs";
 import { loadQueryResources } from "../examples/code-intelligence/consumer.mjs";
-import { digest, json, run } from "../scripts/cst-contract-diff.mjs";
+import { approve, digest, json, run } from "../scripts/cst-contract-diff.mjs";
 import { parseCLI, positionedNodes } from "../scripts/check-cst-contract.mjs";
 import { benchmark } from "../scripts/benchmark-extraction.mjs";
 const root = resolve(import.meta.dirname, "..");
@@ -253,6 +253,50 @@ test("source-first role/name/range/group/context controls run on pinned real CLI
   assert.equal(vba.callee, null);
   const vb6 = r.observations["vb6/opaque-unicode"].calls[0];
   assert.equal(vb6.callee.text, "Foo");
+});
+test("an unapproved real CLI tag capture change remains a reviewed difference", () => {
+  const temp = mkdtempSync(join(tmpdir(), "pack-unapproved-capture-"));
+  const path = join(root, "test/query-pack/fixtures/declarations.bas");
+  const source = readFileSync(path, "utf8");
+  const cli = createRequire(import.meta.url).resolve("tree-sitter-cli/cli.js");
+  const options = {
+    cwd: join(root, "vba"),
+    encoding: "utf8",
+    shell: false,
+    env: {
+      ...process.env,
+      NO_COLOR: "1",
+      CC: "gcc",
+      CXX: "g++",
+      TREE_SITTER_LIBDIR: join(root, "build/query-pack-libs"),
+    },
+  };
+  const parsed = spawnSync(process.execPath, [cli, "parse", "--cst", path], options);
+  const nodes = positionedNodes(parseCLI(parsed, false, source, path), source);
+  const original = readFileSync(join(root, "queries/tags.scm"), "utf8");
+  const changed = original.replaceAll("@definition.method", "@definition.function");
+  assert.notEqual(original, changed);
+  const observations = [original, changed].map((query, i) => {
+    const queryPath = join(temp, `${i}.scm`);
+    writeFileSync(queryPath, query);
+    const result = spawnSync(process.execPath, [cli, "query", queryPath, path], options);
+    const groups = groupedMatches(result, source, nodes, path, query);
+    return {
+      observations: {
+        "vba/capture-change": { captures: flatCaptures(groups), groups: groupMultiset(groups) },
+      },
+    };
+  });
+  const diffs = comparePack(...observations);
+  assert.ok(diffs.some((d) => d.kind === "query-pack-captures"));
+  assert.ok(diffs.every((d) => d.classification === "review"));
+  assert.equal(
+    approve(
+      { base: "base", input_digest: "input", diffs },
+      { base: null, input_digest: null, entries: [] },
+    ),
+    1,
+  );
 });
 test("six existing fixtures retain old captures and gain exactly three tags per dialect", () => {
   const baselinePath = join(mkdtempSync(join(tmpdir(), "pack-tags-")), "tags.scm");

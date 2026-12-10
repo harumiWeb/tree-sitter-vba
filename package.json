@@ -87,7 +87,7 @@
     "test:corpus:vba": "pnpm generate:vba && node scripts/run-tree-sitter.mjs --cwd vba test",
     "test:corpus:vb6": "pnpm generate:vb6 && node scripts/run-tree-sitter.mjs --cwd vb6 test && node scripts/test-shared-corpus.mjs",
     "parse:corpus": "node scripts/parse-corpus.mjs",
-    "test:query-pack": "node --test --test-concurrency=1 test/query-pack.test.mjs test/query-pack-process.test.mjs",
+    "test:query-pack": "node --test --test-concurrency=1 test/query-pack.test.mjs test/query-pack-process.test.mjs test/query-pack-ci.test.mjs",
     "check:query-pack": "node scripts/check-query-pack.mjs"
   },
   "dependencies": {

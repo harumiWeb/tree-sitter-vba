@@ -183,6 +183,29 @@ configuration warning even when queries succeed using the current dialect.
 CI initializes this configuration before both the trusted-base and candidate
 checks; the strict adapter still rejects all nonempty query stderr.
 
+### Issue82 introduction correction in CI
+
+The legacy CST gate keeps its normal PR merge-base or push before/after comparison.
+The pack gate has one bounded correction rule for `feat/code-intelligence-item181`:
+only a non-forced push descended from reviewed head
+`ae576840c226c0eaf0cf8a2b57ba55026d8c88f8`, with registry/checker tracked in both
+before and head, can use the PR's fixed main merge-base
+`564e60716a0e94fb69ea95b940bf59821284fc33` while main still lacks both resources.
+The default branch must be fetched successfully and still equal that fixed base.
+The head must preserve all 72 reviewed approval entries exactly; its input digest
+is still checked normally. Stale, unused, expired or unapproved differences fail.
+
+This is necessary because the same exact manifest cannot bind both main and a
+feature correction's previous head. It does not introduce multiple-base manifests
+or relax approval validation. Other feature branches and main/default-branch pushes
+keep the normal event base. Once fetched main owns the registry/checker, this
+feature branch also keeps its event base and the base-owned checker. A registry or
+checker removal stays on that trusted event base instead of selecting the older
+introduction baseline. Missing default metadata, unavailable refs, inconsistent
+default pack state, unknown events, force-pushes and non-ancestor push history fail.
+`build/query-pack-selection.json` records the selected/legacy base, before/head/target
+SHAs, ref, reason and actual checker authority; selection failures record exit2.
+
 Run `pnpm test:query-pack` after parser preparation. Compare fixed commits with:
 
 ```sh

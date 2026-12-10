@@ -32,6 +32,14 @@ candidate pack checker as an explicitly new observation requiring owner review.
 Later bases run the base-owned pack checker, including removal checks; no permanent
 bootstrap or waiver is permitted. A manifest is review content, not authentication.
 
+For Issue82 correction pushes before merge, a single exact manifest cannot bind
+both the PR main merge-base and push's previous feature head. Use that same fixed
+main merge-base for the pack comparison only, under the specifically reviewed
+branch/ancestry/registry/checker/approval conditions in the spec. Keep legacy CST
+before/after unchanged. Fetch main and stop this override once it owns the pack;
+do not select an old baseline for main pushes, later bases or resource removals.
+This bounded correction was explicitly approved during PR #85 CI remediation.
+
 ## Alternatives considered
 
 - Metadata captures now: repeated conditional fields risk header cross-products;
@@ -39,6 +47,9 @@ bootstrap or waiver is permitted. A manifest is review content, not authenticati
 - Flatten or deduplicate matches: loses pairing and repeated same-owner headers.
 - Infer opaque callees from text: fabricates parser structure and masks ambiguity.
 - New Go embed/release APIs: unnecessary for resource-path npm/repository delivery.
+- Multiple-base manifests or accepting stale/unused entries: broaden the approval
+  contract unnecessarily. A bounded introduction selection keeps the exact checker
+  unchanged, at the cost of explicit migration pins and fail-closed ref checks.
 
 ## Consequences
 
