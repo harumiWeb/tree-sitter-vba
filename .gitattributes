@@ -3,3 +3,8 @@ bindings/go/parser.c text eol=lf linguist-generated
 
 # Corpus files are verbatim upstream bytes (mostly Windows-1252 + CRLF); never normalise them.
 corpus/** -text
+
+# Source-first benchmark hashes refer to verbatim authored bytes, including CRLF.
+test/extraction/fixtures/** -text
+test/extraction/annotations.json -text
+test/extraction/annotations.sha256 -text
