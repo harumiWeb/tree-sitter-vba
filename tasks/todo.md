@@ -126,4 +126,3 @@
 - [ ] Test real CLI grouping/field ownership, negatives/recovery/Unicode/duplicates and real-process failures; actual npm pack paths/hash and Node/browser resource loading.
 - [ ] Commit then validate exact canonical archive and tracked bytes with pnpm check/test, Go, 481 examples and existing/new contract checks. Confirm unchanged parser/C/node-types/ABI/table/Wasm pins.
 - [ ] Save Japanese report, mapping, provenance/raw matches, failure matrix, commands/logs/JSON/ZIP in `.implementation-item181/`. No push/PR/merge/release/tag/version bump; independent review pending.
-
