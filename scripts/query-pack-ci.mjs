@@ -39,12 +39,7 @@ export function selectPackComparison(root, context, migration = PACK_INTRODUCTIO
       if (event.before !== base) throw new Error("Push before differs from legacy base");
       ancestor(root, base, head);
     }
-    if (
-      event.ref !== `refs/heads/${migration.branch}` ||
-      !tracked(root, base, checkerPath) ||
-      !tracked(root, base, registryPath)
-    )
-      return selection;
+    if (event.ref !== `refs/heads/${migration.branch}`) return selection;
     if (event.repository?.default_branch !== migration.defaultBranch)
       throw new Error("Introduction branch needs the known default-branch metadata");
 
@@ -56,9 +51,17 @@ export function selectPackComparison(root, context, migration = PACK_INTRODUCTIO
     const targetRegistry = tracked(root, target, registryPath);
     if (targetChecker !== targetRegistry) throw new Error("Inconsistent default-branch pack state");
     if (targetChecker) {
+      if (!tracked(root, base, checkerPath) || !tracked(root, base, registryPath))
+        throw new Error(
+          "Default branch owns the pack but the event base does not; integrate the current default base",
+        );
       selection.reason = "Default branch owns the pack; retain the event base";
       return selection;
     }
+    const baseChecker = tracked(root, base, checkerPath);
+    const baseRegistry = tracked(root, base, registryPath);
+    if (baseChecker !== baseRegistry) throw new Error("Inconsistent event-base pack state");
+    if (!baseChecker) return selection;
     if (!tracked(root, head, checkerPath) || !tracked(root, head, registryPath)) {
       selection.reason = "Pack removal stays on the event base and trusted checker";
       return selection;

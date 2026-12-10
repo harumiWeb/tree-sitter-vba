@@ -109,6 +109,21 @@ selectionTest(
     assert.equal(selected.introduction_correction, false);
   },
 );
+selectionTest(
+  "an old pack-free event base cannot restart introduction after default owns the pack",
+  (f, select) => {
+    assert.throws(
+      () =>
+        select({
+          ...f.context,
+          base: f.migration.base,
+          event: { ...f.context.event, before: f.migration.base },
+          fetchDefault: () => f.context.base,
+        }),
+      /Default branch owns the pack but the event base does not/,
+    );
+  },
+);
 for (const path of ["queries/code-intelligence.json", "scripts/check-query-pack.mjs"])
   selectionTest(`removal of ${path} stays on the trusted event base`, (f, select) => {
     git(f.root, "rm", path);

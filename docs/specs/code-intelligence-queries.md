@@ -203,6 +203,8 @@ feature branch also keeps its event base and the base-owned checker. A registry 
 checker removal stays on that trusted event base instead of selecting the older
 introduction baseline. Missing default metadata, unavailable refs, inconsistent
 default pack state, unknown events, force-pushes and non-ancestor push history fail.
+If fetched main owns the pack but an old event base does not, fail and require
+integration of the current default base instead of restarting candidate introduction.
 `build/query-pack-selection.json` records the selected/legacy base, before/head/target
 SHAs, ref, reason and actual checker authority; selection failures record exit2.
 
