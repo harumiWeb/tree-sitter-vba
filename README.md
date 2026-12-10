@@ -55,6 +55,12 @@ is maintained; only the JSON report format is independently versioned.
 See [ADR 0007](docs/adr/0007-observe-and-approve-public-cst-differences.md) and the
 [initial VB6 query migration](docs/specs/migrations-cst-contract.md).
 
+A separate [source-first extraction measurement](docs/specs/extraction-benchmark.md)
+runs six authored snippets per dialect with manual UTF-8/scope/branch expectations.
+After generation, `pnpm bench:extraction` saves a JSON artifact without an accuracy
+threshold. This small sample does not establish general precision/recall; invalid
+annotations, reports and CLI failures still fail the command.
+
 The grammar is already usable for syntax-aware tooling such as highlighting,
 folding, tags, outline extraction, and initial symbol analysis. The current test
 suite covers 262 focused VBA corpus cases, 80 VB6 corpus cases, generated

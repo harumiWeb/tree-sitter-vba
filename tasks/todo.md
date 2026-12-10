@@ -102,9 +102,9 @@
 # Item148: source-first extraction benchmark
 
 - Base: `892576909b4fd4c274582c2dbc9597af34036327`; local `ef2b5ea7` has identical tracked tree. Preserve all existing untracked evidence. Dedicated branch; local commits only.
-- [ ] Save six authored sources and manual meaning annotations before extractor execution; lock their bytes/hash. Explicit structural scope, branch/shared ownership, role, UTF-8 anchors, validity and negative reasons. Independent annotation review is coordinator-owned and pending.
-- [ ] Implement test-only walker and strict multiset evaluator, reusing PR79 CLI/position adapters. Keep real product query captures separate; invalid/recovery/opaque/unresolved diagnostics required.
-- [ ] Add failure injection tests, benchmark CLI/JSON validation/provenance and sequential CI artifact collection without parser regeneration in benchmark.
-- [ ] Document evaluation units, limits, two-party update review and report-only policy. ADR decision: recommended (new independent measurement policy); record ADR0008, without changing ADR0007 compatibility approvals.
-- [ ] Pin final tracked SHA; validate canonical archive bytes, full pnpm check/test, Go, 481 CST comparison, fixed-base contract gate and unchanged generated C/WASM. Save Japanese report/mapping/matrix/logs/ZIP under `.implementation-item148/`.
+- [x] Save six authored sources and manual meaning annotations before extractor execution; lock their bytes/hash. Explicit structural scope, branch/shared ownership, role, UTF-8 anchors, validity and negative reasons. Independent annotation review is coordinator-owned and pending. Verbatim Git attributes protect the original CRLF bytes.
+- [x] Implement test-only walker and strict multiset evaluator, reusing PR79 CLI/position adapters. Keep real product query captures separate; invalid/recovery/opaque/unresolved diagnostics required. MISSING parent ownership follows ordered depth, not interval guessing.
+- [x] Add failure injection tests, benchmark CLI/JSON validation/provenance and sequential CI artifact collection without parser regeneration in benchmark. Unit34 passed; runtime evidence includes whole-run bad stdout/query failure injection.
+- [x] Document evaluation units, limits, two-party update review and report-only policy. ADR decision: recommended (new independent measurement policy); record ADR0008, without changing ADR0007 compatibility approvals.
+- Final verification plan: pin tracked SHA, validate canonical archive bytes, full pnpm check/test, Go, 481 CST comparison, fixed-base contract gate and unchanged generated C/WASM. Exact final outcomes, annotation self-check, coordinator-independent-review-pending status, Japanese mapping/matrix/logs/ZIP go under untracked `.implementation-item148/` so tested tracked bytes remain fixed.
 

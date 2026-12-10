@@ -42,6 +42,9 @@ jobs:
       - name: Test CST contract checker
         run: pnpm test:cst-contract
 
+      - name: Test extraction measurement validation
+        run: pnpm test:extraction
+
       - name: Compare public CST contract against event base
         # Release/tag baseline policy is outside the first branch/PR gate.
         if: github.event_name == 'pull_request' || github.ref_type == 'branch'
@@ -80,6 +83,22 @@ jobs:
 
       - name: Run corpus tests
         run: pnpm test
+
+      # Generation above owns parser writes. Neither command below regenerates;
+      # keep sequential with every other parser generation/build step.
+      - name: Test source-first extraction measurement
+        run: pnpm test:extraction:runtime
+
+      - name: Measure small-sample extraction (no accuracy threshold)
+        run: pnpm bench:extraction
+
+      - name: Save extraction measurement evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: extraction-benchmark-report
+          path: build/extraction-benchmark.json
+          if-no-files-found: error
 
       - name: Test standalone WebAssembly build
         run: pnpm test:wasm
