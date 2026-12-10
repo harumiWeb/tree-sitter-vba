@@ -44,6 +44,17 @@ class header as the VB6 IDE writes them, and the constructs that predate VBA.
 
 This is a `v0.x` public release.
 
+Public CST/schema and existing query capture changes are observed against fixed
+Git revisions by the [CST compatibility gate](docs/specs/cst-compatibility.md).
+Pure schema additions are reported; existing structure/capture changes require
+exact difference explanations, migration guidance and owner review. The three
+representative fixtures per dialect do not guarantee every downstream use.
+In 0.x, public structure/capture changes normally require a minor release;
+contract-preserving repairs may use patch releases. One package/release version
+is maintained; only the JSON report format is independently versioned.
+See [ADR 0007](docs/adr/0007-observe-and-approve-public-cst-differences.md) and the
+[initial VB6 query migration](docs/specs/migrations-cst-contract.md).
+
 The grammar is already usable for syntax-aware tooling such as highlighting,
 folding, tags, outline extraction, and initial symbol analysis. The current test
 suite covers 262 focused VBA corpus cases, 80 VB6 corpus cases, generated
@@ -736,7 +747,8 @@ analysis tools.
 
 Node names should remain stable once introduced because downstream query files
 and integrations may depend on them. However, because this is a `v0.x` release,
-node names and tree shapes may still change before `v1.0.0`.
+node names and tree shapes may still change before `v1.0.0`, with exact
+difference review and migration guidance under ADR 0007.
 
 Over-acceptance is preferred to ambiguity: where a choice exists between
 rejecting invalid code and keeping the tree unambiguous, the grammar keeps the
@@ -783,12 +795,12 @@ The `vba` parser has no scanner.
 
 ## Versioning
 
-Recommended interpretation of the current release line:
+Policy for the current release line (one package/release version):
 
-- `0.1.x`: parser coverage fixes, query fixes, and non-breaking improvements
-- `0.2.x`: expanded real-world VBA coverage; tree shapes may still evolve
-- `0.x.0`: notable grammar expansion or tree-shape changes
-- `1.0.0`: node names and tree shapes are considered stable for downstream use
+- `0.x.y`: contract-preserving repairs and non-breaking improvements
+- `0.next.0`: grammar additions or public structure/capture changes, normally
+  with migration guidance even when correcting a bug
+- `1.0.0`: a future stability decision; this release does not declare it
 
 ## Related projects
 

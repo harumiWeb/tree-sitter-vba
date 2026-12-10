@@ -1,3 +1,31 @@
+# Item127: Pass2 display-encoding regression remediation
+
+- Start: `57d3256d57c8a60f83789740c3876d503be184b8`; base `34d5d0d9ad4c6b77352105944d482ab074544d5d`. Preserve all previous evidence; Pass2 found valid backtick text rejected by JSON-style comparison.
+- [x] Confirm pinned CLI 0.26.9 CST/query display implementations and systematically observe VBA escape/control/Unicode/CRLF cases on both dialects before changing code; record raw NUL separately as parser recovery, not a clean source.
+- [x] Add parameterized display and real CLI/checker-process regressions; prove failure with tests alone on the old target. Implement a small strict display adapter, retaining unknown/truncated output exit2 and previous tests. Focused unit76/runtime11 pass, including 168 clean real CLI display cases.
+- [x] Document JSON/display differences and lesson; require exact seven-diff equality and unchanged approval entry fields in the recorded input_digest-only rebind procedure.
+- Pin the final tracked SHA before validation, then record exact-SHA full pnpm check/test, Go, unit/runtime/fixed-base/immutable 481 comparison, C/node-types/Wasm bytes and all tracked-file consistency in `.implementation-item127-pass2-fix/`. Keep completion evidence untracked to preserve the tested SHA.
+- Save Japanese cause/display contract/matrix/commands/logs/JSON/ZIP; local commits only. Coordinator owns limited exception Pass3; do not assume further unrestricted review.
+
+# Item127: Pass1 output-parser remediation
+
+- Start: `ffff24f5f6be310f850db373bc6d20fe71965d30`, base `34d5d0d9ad4c6b77352105944d482ab074544d5d`; preserve all prior evidence. Review P2 concerns ignored nonempty stdout in CST/query adapters.
+- [x] Reproduce on pinned CLI 0.26.9 output and injected process output, add focused regression tests and prove failure on the old target before implementation.
+- [x] Consume every nonempty CST/query stdout line with explicit syntax and status/position validation; preserve normal/recovery and legitimate zero captures. Audit adjacent fail-open paths without unrelated policy changes.
+- [x] Document the pinned output formats and lesson; rebind only the existing three exact bootstrap diffs after checking unchanged before/after IDs.
+- Pin the final tracked tree before full validation, then record exact-SHA pnpm check/test, unit/runtime/fixed-base gate/Go, immutable 481 CST comparison and C/Wasm results in `.implementation-item127-review-fixes/`. Keep completion evidence untracked so the tested SHA is not changed afterward.
+- Save Japanese report, before/after matrix, commands/logs/JSON/ZIP there; local commits only, coordinator owns independent Pass2. Initial focused results: unit45/runtime9 pass; new pure-parser tests on the old implementation fail19/pass4.
+
+# Item127: public CST compatibility detection
+
+- Base fixed after fetch: `34d5d0d9ad4c6b77352105944d482ab074544d5d`; branch `feat/cst-contract-item127`. Item124 report and errata read; node-types are tracked generated artifacts in both dialects.
+- [x] Implement Git-blob schema comparison, conservative classification, exact approvals and explicit bootstrap; keep generation freshness and runtime layers separate.
+- [x] Add three human-authored declaration/call/unresolved fixtures per dialect, positioned CLI CST and capture multisets; repair only VB6 highlights and test dialect query drift.
+- [x] Add PR actual head/base CI, artifact reporting, package entrypoints, migration/spec/ADR0007 and README policy. ADR required: augments ADR0004 without removing xlflow lint validation; owner approved Item124 e1359.
+- [x] Prove failure injection matrix; run full pnpm check/test, Go, both-dialect freshness/query/runtime and 481 examples; preserve generated C, version and WASM pins.
+- [x] Self-review, preserve all previous evidence, prepare Japanese report/JSON/log/ZIP and local commits; coordinator owns independent review. No push/PR/publication.
+- Results: unit22/runtime6 and Go pass; full pnpm check passes on canonical archive 044b7c0, with latest checker changes verified by focused tests and the final fixed-base replay. Three known bootstrap VB6 highlights differences require exact manifests, four fixture introductions are additive, schema differences zero; base=candidate differences zero. Independent immutable archives show all 481 example CST pairs equal/nonempty/clean. Existing 14,347 evidence files retain exact hashes. Raw/packed VBA and VB6 C are unchanged; Wasm remains 7,861,188 bytes with 3,132-byte margin. Remote CI, performance comparison, real Excel/COM and coordinator independent review remain unperformed.
+
 # Item82: independent Pass1 remediation
 
 - Start: `708df920cf7cbc4201105344fe35094041ecaae7`, base `be61eda1631d68cf3065756a4f02707bb15892e5`; preserve prior evidence and keep parser hashes/CST/ABI/CLI/VB6/gate unchanged.

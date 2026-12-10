@@ -26,7 +26,7 @@
         "ctl"
       ],
       "injection-regex": "^vb6$",
-      "highlights": "queries/highlights.scm",
+      "highlights": "queries/highlights-vb6.scm",
       "tags": "queries/tags.scm"
     }
   ],

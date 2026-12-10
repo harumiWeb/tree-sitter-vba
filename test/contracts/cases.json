@@ -1,0 +1,116 @@
+[
+  {
+    "id": "normal",
+    "path": "test/contracts/fixtures/normal.bas",
+    "recovery": false,
+    "expected": {
+      "vba": {
+        "declarations": [
+          {
+            "text": "Probe"
+          }
+        ],
+        "calls": [
+          {
+            "text": "Target",
+            "reason": "syntactic-call-unbound"
+          }
+        ],
+        "unresolved": []
+      },
+      "vb6": {
+        "declarations": [
+          {
+            "text": "Probe"
+          }
+        ],
+        "calls": [
+          {
+            "text": "Target",
+            "reason": "syntactic-call-unbound"
+          }
+        ],
+        "unresolved": []
+      }
+    }
+  },
+  {
+    "id": "opaque",
+    "path": "test/contracts/fixtures/opaque.bas",
+    "recovery": false,
+    "expected": {
+      "vba": {
+        "declarations": [
+          {
+            "text": "Probe"
+          }
+        ],
+        "calls": [
+          {
+            "text": "Target",
+            "reason": "syntactic-call-unbound"
+          }
+        ],
+        "unresolved": [
+          {
+            "text": "Foo .Bar, x",
+            "reason": "opaque-call-no-callee"
+          }
+        ]
+      },
+      "vb6": {
+        "declarations": [
+          {
+            "text": "Probe"
+          }
+        ],
+        "calls": [
+          {
+            "text": "Foo",
+            "reason": "syntactic-call-unbound"
+          },
+          {
+            "text": "Target",
+            "reason": "syntactic-call-unbound"
+          }
+        ],
+        "unresolved": []
+      }
+    }
+  },
+  {
+    "id": "recovery",
+    "path": "test/contracts/fixtures/recovery.bas",
+    "recovery": true,
+    "expected": {
+      "vba": {
+        "declarations": [
+          {
+            "text": "Test"
+          }
+        ],
+        "calls": [
+          {
+            "text": "Foo",
+            "reason": "call-or-index-unbound"
+          }
+        ],
+        "unresolved": []
+      },
+      "vb6": {
+        "declarations": [
+          {
+            "text": "Test"
+          }
+        ],
+        "calls": [
+          {
+            "text": "Foo",
+            "reason": "call-or-index-unbound"
+          }
+        ],
+        "unresolved": []
+      }
+    }
+  }
+]

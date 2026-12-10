@@ -1,5 +1,9 @@
 ## Clean parses hide structural regressions
 
+- Never infer a pinned CLI's display encoding from JSON syntax or a few successful leaves. Read its renderer and query writer, then test the full escape alphabet, raw controls, delimiter combinations, CRLF and Unicode through real CLI and checker processes. Keep CST display decoding separate from raw query text, and do not globally strip ANSI-like sequences that can be source data.
+
+- CLI contract adapters must consume every nonblank stdout record with an anchored grammar, including filename/pattern/recovery metadata. Filtering only recognized prefixes can erase unknown output and turn tool-format drift into a false zero diff or zero captures. Regress unknown/truncated rows through the actual checker process and require exit2 machine diagnostics; keep validated filename-only zero captures distinct from empty/unknown stdout.
+
 - Generation guards need a failure-path regression with an already valid artifact: a CLI failure must not leave that artifact reusable by an independent build. Verify strict generated-file hashes under real Git autocrlf checkouts, and do not present constant self-comparisons as runtime-path evidence; exclude untested runtime behavior explicitly.
 
 - A worker's decision to stop an experiment is not an owner decision to defer it. Preserve explicit owner approvals across dispatches and report an agent-side stop as such. Once the owner authorizes a previously pending generation experiment, resume that scope without asking for the same permission again; request a decision only for additional scope.

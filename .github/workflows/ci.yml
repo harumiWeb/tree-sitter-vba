@@ -15,6 +15,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
@@ -36,6 +39,24 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Test CST contract checker
+        run: pnpm test:cst-contract
+
+      - name: Compare public CST contract against event base
+        # Release/tag baseline policy is outside the first branch/PR gate.
+        if: github.event_name == 'pull_request' || github.ref_type == 'branch'
+        run: node scripts/cst-contract-ci.mjs
+
+      - name: Save CST contract evidence
+        if: always() && (github.event_name == 'pull_request' || github.ref_type == 'branch')
+        uses: actions/upload-artifact@v4
+        with:
+          name: cst-contract-report
+          path: |
+            build/cst-contract.json
+            build/cst-selection.json
+          if-no-files-found: error
+
       - name: Check browser artifact contract
         run: pnpm check:browser-artifact
 
@@ -50,6 +71,9 @@ jobs:
 
       - name: Generate parser artifacts
         run: pnpm generate
+
+      - name: Test representative CST observations and query failures
+        run: pnpm test:cst-contract:runtime
 
       - name: Verify parser table compaction independently
         run: pnpm test:parser-layout
