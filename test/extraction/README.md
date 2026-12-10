@@ -32,5 +32,11 @@ separate report series. `evaluate.mjs` validates and matches exact multisets.
 See [the specification](../../docs/specs/extraction-benchmark.md) for matching,
 zero denominators, micro/macro, partial spans, invalid/opaque policy and commands.
 The benchmark is report-only with no accuracy threshold or future regression gate.
+Report format 2 binds query/source argv, cwd and CLI entry to their recorded input
+identity and hashes, fixes the small-sample caveats, and validates scoped input status
+against the fixed Git revision. It checks consistency, not execution authentication.
+Invalid-overlapping outputs stay diagnostic with exact FP/FN; broad outputs do not
+remove healthy expected support. Zero-width/endpoints follow the documented half-open
+rule, separately from MISSING ownership. The annotation format/bytes remain version 1.
 Annotation/report/CLI/extraction failures still fail CI. A high score on this tiny
 set cannot establish general precision/recall, semantic resolution or performance.

@@ -67,8 +67,21 @@ Invalid source intervals are excluded from valid primary metrics, independently 
 parser recovery flags. Their detection/full-range and expected/observed records are
 mandatory diagnostics. Healthy following definitions/calls stay in valid denominators.
 Keep ERROR ancestors, descendant ERROR and MISSING/ERROR recovery within separate.
+Observed positive-length ranges with any positive overlap against an annotated
+invalid interval are classified into invalid diagnostics **before** valid scoring.
+For `[25,29)`, `[24,29)` is invalid-overlapping, while `[24,25)` and `[29,30)` only
+touch endpoints and are not. Zero-width candidate points belong at the start or
+inside the half-open interval, not at its end. A zero-width point is not silently
+expanded into a site. Partial starts/ends keep their exact diagnostic FP/FN; overlap
+never promotes them to TP. Diagnostic overlap links list every intersected invalid
+and valid expected site. A broad observed range crossing invalid and healthy syntax
+is diagnostic-only; it never removes the healthy **expected** site from its valid
+denominator. A separate healthy observed successor remains eligible for matching.
+Query name spans use the same overlap classification in their independent series.
+
 MISSING ownership follows ordered CST depth, including zero-width boundary nodes;
-an enclosing node's recovery does not contaminate a healthy sibling. All semantic
+this CST ownership is distinct from interval membership of a zero-width candidate.
+An enclosing node's recovery does not contaminate a healthy sibling. All semantic
 resolution remains `unresolved`, separate from syntactically `opaque` candidates.
 
 ## Execution, report and CI
@@ -79,7 +92,7 @@ sequential check/CI owns generation. Do not run another generation over the same
 checkout concurrently. The standalone benchmark consumes those generated artifacts
 and records exact input hashes. Missing/invalid parser artifacts fail the real CLI.
 
-The report includes fixed Git SHA/tree and dirty status, Node/CLI/platform/ABI,
+The report includes fixed Git SHA/tree and scoped measured-input status, Node/CLI/platform/ABI,
 annotation/extractor/position-adapter/query/report-format/input hashes, raw CLI
 stdout/stderr/status/arguments, positioned CST, all real captures and all metric
 records. Pinned CLI 0.26.9 runs with NO_COLOR and a private native-library cache.
@@ -87,9 +100,49 @@ PR79's strict parse/capture adapters handle its nine CST escapes and raw query t
 no unknown stdout row can be silently skipped. CLI/query/extraction failure exits 2
 with an infra-failure report, never a successful empty capture set or low score.
 
+Each raw invocation records Node command, CLI entry, cwd, argv, label and source/query
+hashes. Query argv must identify exactly the kind/dialect's logical `queries/*.scm`
+under the recorded measurement root (VB6 highlights uses `highlights-vb6.scm`). Source
+argv must identify that row's annotated source; cwd must be that dialect directory.
+The recorded hashes must equal the corresponding `provenance.files` entries. CLI
+entry identifies `tree-sitter-cli/cli.js`, agrees across all invocations, and its
+wrapper bytes match the installed pinned package. Node may resolve this wrapper
+outside the project through a dependency junction; replay does not equate arbitrary
+filesystem aliases. The raw source filename header is validated against its own argv.
+
+Paths are absolute POSIX, drive-qualified Windows, or UNC paths. Windows separator
+variants are accepted; spelling/case is preserved. Relative paths, drive-relative
+paths, `.`/`..`, repeated separators and trailing separators are rejected. Original
+measurement paths may no longer exist on the replay machine: relative input identities
+and hashes are checked against the current replay checkout, while original absolute
+argv/cwd are checked against the recorded measurement root. Consistency and a wrapper
+hash are **not** proof that a process actually ran, an owner signature, or an approval.
+Coordinated fabricated evidence cannot be authenticated by this local format checker.
+
+`worktree_status` has fixed `hashed-inputs-v1` fields. It compares measured bytes for
+exactly `provenance.files` with blobs in the fixed revision tree, recording differing
+paths, revision blob IDs (null for absent inputs), and measured SHA-256. `clean` means
+only these inputs equal that tree. Other tracked files, index/staging state and
+untracked files outside these inputs are explicitly not observed. No raw porcelain
+string or unrestricted clean-build claim is accepted. On replay, input hashes must
+still equal the measured bytes; status is recomputed from those bytes and immutable
+revision blobs, **not** unconditionally compared with current `git status`. Thus a
+later non-input edit or different index does not invalidate a truthful snapshot;
+restoring/changing a measured dirty input does invalidate it until its measured bytes
+are restored. This says nothing about non-input status at measurement time.
+
+The four exact small-sample limitations are fixed contract values, including no
+general accuracy, active-branch/binding, performance/Excel/remote/third-party claims.
+Generation ownership and copied annotation-review metadata are checked as well;
+the latter records the annotation file's historical authoring status, not a new
+reviewer's approval. Unknown or missing invocation/status/provenance fields fail.
+
 `node scripts/benchmark-extraction.mjs --validate-report <report.json> --report <copy.json>`
 revalidates input hashes, adapters, extraction, metrics and summaries without rerunning
-the parser. Version 1 in `report-format.json` identifies this machine format only.
+the parser. Version 2 in `report-format.json` adds the strict invocation/scoped-status
+contract; old version-1 reports remain historical evidence and are not accepted as
+current reports. Annotation format version 1 and its source-first bytes stay unchanged.
+The report version identifies this machine format only.
 CI saves `build/extraction-benchmark.json` with read-only permissions. Low accuracy
 alone does not fail CI. Invalid annotation/source hashes/report, CLI compilation,
 generation or extraction errors fail. No future non-regression gate or numerical

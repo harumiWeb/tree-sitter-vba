@@ -9,8 +9,18 @@ import {
 } from "../../scripts/check-cst-contract.mjs";
 import { digest, json, git } from "../../scripts/cst-contract-diff.mjs";
 import { extract } from "./extract.mjs";
+import {
+  REPORT_VERSION,
+  LIMITATIONS,
+  GENERATION_OWNER,
+  absolutePath,
+  queryPath,
+  validateExecution,
+  validateInvocation,
+  worktreeStatus,
+} from "./provenance.mjs";
 
-export const FORMAT_VERSION = 1;
+export const FORMAT_VERSION = REPORT_VERSION;
 export function provenancePaths(ann) {
   return [
     "package.json",
@@ -25,6 +35,7 @@ export function provenancePaths(ann) {
     "scripts/benchmark-extraction.mjs",
     "test/extraction/extract.mjs",
     "test/extraction/evaluate.mjs",
+    "test/extraction/provenance.mjs",
     "test/extraction/report-format.json",
     "test/extraction/annotations.json",
     "test/extraction/annotations.sha256",
@@ -76,9 +87,7 @@ function branchValid(branch) {
 export function validateAnnotations(ann, root) {
   objectKeys(ann, ["format_version", "authoring", "independent_review", "fixtures"], "annotation");
   assert(
-    ann.format_version === FORMAT_VERSION &&
-      nonempty(ann.authoring) &&
-      nonempty(ann.independent_review),
+    ann.format_version === 1 && nonempty(ann.authoring) && nonempty(ann.independent_review),
     "Invalid annotation version/authoring",
   );
   assert(
@@ -349,12 +358,14 @@ export function evaluate(f, dialect, observed) {
   const valid = f.sites.filter((r) => r.validity === "valid"),
     invalid = f.sites.filter((r) => r.validity === "invalid");
   const siteGold = (r) => ({ ...common, ...r, start: r.site.start, end: r.site.end });
-  // Exclusion uses manually classified source interval, never extractor recovery flags.
-  const isInvalid = (s) => invalid.some((r) => s.start >= r.site.start && s.start < r.site.end);
+  // Invalid overlap wins classification; expected valid sites are never removed.
+  const overlaps = (a, b) =>
+    a.start === a.end ? a.start >= b.start && a.start < b.end : a.start < b.end && a.end > b.start;
+  const invalidFor = (s) =>
+    invalid.filter((r) => overlaps(s, { start: r.site.start, end: r.site.end }));
+  const isInvalid = (s) => invalidFor(s).length > 0;
   const sites = observed.sites.filter((s) => !isInvalid(s));
-  const queryCalls = observed.query_calls.filter(
-    (c) => !invalid.some((r) => c.start >= r.site.start && c.start < r.site.end),
-  );
+  const queryCalls = observed.query_calls.filter((c) => !isInvalid(c));
   const targets = sites.flatMap((s) => (s.target ? [{ ...s, ...s.target }] : []));
   const metrics = {
     walker_definitions: measure(defs, observed.definitions),
@@ -374,6 +385,14 @@ export function evaluate(f, dialect, observed) {
       invalid: {
         expected: invalid.map(siteGold),
         observed: observed.sites.filter(isInvalid),
+        query_calls: observed.query_calls.filter(isInvalid),
+        overlaps: observed.sites.filter(isInvalid).map((actual) => ({
+          actual,
+          invalid: invalidFor(actual).map((r) => r.id),
+          valid: valid
+            .filter((r) => overlaps(actual, { start: r.site.start, end: r.site.end }))
+            .map((r) => r.id),
+        })),
         detection: measure(invalid.map(siteGold), observed.sites.filter(isInvalid), "detection"),
         full_range: measure(invalid.map(siteGold), observed.sites.filter(isInvalid), "range"),
       },
@@ -428,10 +447,7 @@ export function validateReport(report, ann, root = resolve(import.meta.dirname, 
       hash(report.provenance.format_sha256),
     "Invalid report provenance",
   );
-  assert(
-    Array.isArray(report.limitations) && report.limitations.every(nonempty),
-    "Invalid report limitations",
-  );
+  assert(json(report.limitations) === json(LIMITATIONS), "Invalid report limitations");
   const p = report.provenance;
   objectKeys(
     p,
@@ -439,6 +455,7 @@ export function validateReport(report, ann, root = resolve(import.meta.dirname, 
       "revision",
       "tree",
       "worktree_status",
+      "execution",
       "node",
       "platform",
       "arch",
@@ -455,6 +472,21 @@ export function validateReport(report, ann, root = resolve(import.meta.dirname, 
     "report provenance",
   );
   objectKeys(p.files, provenancePaths(ann), "input provenance hashes");
+  validateExecution(p.execution);
+  assert(
+    p.generation_owner === GENERATION_OWNER &&
+      p.independent_annotation_review === ann.independent_review,
+    "Invalid measurement provenance policy",
+  );
+  assert(
+    /^v\d+\.\d+\.\d+$/.test(p.node) &&
+      ["win32", "linux", "darwin", "aix", "freebsd", "openbsd", "sunos", "android"].includes(
+        p.platform,
+      ) &&
+      ["x64", "arm64", "arm", "ia32", "ppc64", "s390x", "riscv64", "loong64"].includes(p.arch),
+    "Invalid toolchain provenance format",
+  );
+  absolutePath(p.native_cache);
   assert(
     p.revision === git(root, "rev-parse", "HEAD").trim() &&
       p.tree === git(root, "rev-parse", "HEAD^{tree}").trim(),
@@ -475,10 +507,17 @@ export function validateReport(report, ann, root = resolve(import.meta.dirname, 
     "Report provenance hash mismatch",
   );
   assert(
-    p.cli?.stdout?.trim() === "tree-sitter 0.26.9" &&
+    json(p.worktree_status) === json(worktreeStatus(root, p.revision, p.files)),
+    "Measured input worktree status mismatch",
+  );
+  validateInvocation(p.cli, p, { dialect: "vba", label: "version", args: ["--version"] });
+  assert(
+    typeof p.cli?.stdout === "string" &&
+      typeof p.cli.stderr === "string" &&
+      p.cli.stdout.trim() === "tree-sitter 0.26.9" &&
       p.cli.status === 0 &&
-      !p.cli.error &&
-      !p.cli.signal &&
+      p.cli.error === null &&
+      p.cli.signal === null &&
       p.abi === 15,
     "Invalid pinned CLI provenance",
   );
@@ -489,6 +528,29 @@ export function validateReport(report, ann, root = resolve(import.meta.dirname, 
   );
   const seen = new Set();
   for (const r of report.results) {
+    objectKeys(
+      r,
+      [
+        "fixture",
+        "dialect",
+        "source_sha256",
+        "cst",
+        "captures",
+        "raw",
+        "nodes",
+        "recovery",
+        "observed",
+        "evaluation",
+      ],
+      "report row",
+    );
+    objectKeys(r.raw, ["parse", "tags", "highlights", "folds"], "raw series");
+    objectKeys(r.captures, ["tags", "highlights", "folds"], "capture series");
+    objectKeys(
+      r.observed,
+      ["definitions", "sites", "query_definitions", "query_calls"],
+      "extraction series",
+    );
     const f = ann.fixtures.find((f) => f.id === r.fixture);
     const key = `${r.dialect}/${r.fixture}`;
     assert(f && f.dialects.includes(r.dialect) && !seen.has(key), "Invalid/duplicate report row");
@@ -523,12 +585,18 @@ export function validateReport(report, ann, root = resolve(import.meta.dirname, 
           typeof r.raw[k].stdout === "string" &&
           typeof r.raw[k].stderr === "string" &&
           (k === "parse" ? [0, 1].includes(r.raw[k].status) : r.raw[k].status === 0) &&
-          !r.raw[k].signal &&
-          !r.raw[k].error,
+          r.raw[k].signal === null &&
+          r.raw[k].error === null,
         "Missing/invalid raw CLI evidence",
       );
     const source = readFileSync(resolve(root, f.source), "utf8"),
       path = r.raw.parse.args?.at(-1);
+    validateInvocation(r.raw.parse, p, {
+      dialect: r.dialect,
+      label: `${r.dialect}/${f.id}/parse`,
+      args: ["parse", "--cst", { path: f.source }],
+      source: f.source,
+    });
     assert(
       nonempty(path) &&
         r.raw.parse.args.length === 3 &&
@@ -540,13 +608,21 @@ export function validateReport(report, ann, root = resolve(import.meta.dirname, 
       nodes = positionedNodes(cst, source),
       captures = {};
     for (const kind of ["tags", "highlights", "folds"]) {
+      const query = queryPath(r.dialect, kind);
+      validateInvocation(r.raw[kind], p, {
+        dialect: r.dialect,
+        label: `${r.dialect}/${f.id}/${kind}`,
+        args: ["query", { path: query }, { path: f.source }],
+        source: f.source,
+        query,
+      });
       assert(
         r.raw[kind].args?.[0] === "query" &&
           r.raw[kind].args.length === 3 &&
-          r.raw[kind].args[2] === path,
+          absolutePath(r.raw[kind].args[2]) === absolutePath(path),
         "Invalid query invocation provenance",
       );
-      captures[kind] = captureMultiset(r.raw[kind].stdout, source, nodes, path);
+      captures[kind] = captureMultiset(r.raw[kind].stdout, source, nodes, r.raw[kind].args[2]);
     }
     assert(json(captures) === json(r.captures) && cst === r.cst, "Raw capture/CST report mismatch");
     const extraction = extract(cst, source, captures, f.id, r.dialect);

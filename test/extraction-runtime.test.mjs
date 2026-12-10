@@ -1,11 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { resolve } from "node:path";
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdtempSync, mkdirSync, copyFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { benchmark } from "../scripts/benchmark-extraction.mjs";
 import { loadAnnotations, evaluate, validateReport } from "./extraction/evaluate.mjs";
 import { parseCLI, captureMultiset } from "../scripts/check-cst-contract.mjs";
-import { digest } from "../scripts/cst-contract-diff.mjs";
+import { digest, git } from "../scripts/cst-contract-diff.mjs";
+import { worktreeStatus } from "./extraction/provenance.mjs";
 const root = resolve(import.meta.dirname, ".."),
   ann = loadAnnotations(root);
 // One owner executes the real CLI sequentially. No parser generation in tests.
@@ -72,6 +74,141 @@ test("incomplete call holds MISSING recovery within and keeps later healthy scop
 });
 const normal = report.results.find((r) => r.dialect === "vba" && r.fixture === "normal");
 const fixture = ann.fixtures.find((f) => f.id === "normal");
+test("Pass1 P2-1: raw query path must identify the hashed dialect query", () => {
+  const r = structuredClone(report);
+  r.results[0].raw.tags.args[1] = "tmp_workspaces/nonexistent-query.scm";
+  assert.throws(() => validateReport(r, ann));
+});
+test("Pass1 P2-2: invalid overlap beginning before annotation stays diagnostic", () => {
+  const row = report.results.find((r) => r.dialect === "vba" && r.fixture === "recovery");
+  const f = ann.fixtures.find((f) => f.id === "recovery"),
+    o = structuredClone(row.observed);
+  o.sites[0].start = 24;
+  const e = evaluate(f, "vba", o);
+  assert.equal(e.diagnostics.invalid.observed.length, 1);
+  assert.equal(e.metrics.site_detection.FP, 0);
+  assert.deepEqual(
+    [e.diagnostics.invalid.detection.FP, e.diagnostics.invalid.detection.FN],
+    [1, 1],
+  );
+  assert.equal(e.metrics.site_detection.TP, 1);
+});
+test("Pass1 P2-3: fixed small-sample caveat cannot become general accuracy proof", () => {
+  const r = structuredClone(report);
+  r.limitations = ["General extraction accuracy proven"];
+  assert.throws(() => validateReport(r, ann));
+});
+test("Pass1 P2-3: arbitrary forged-clean worktree claim is rejected", () => {
+  const r = structuredClone(report);
+  r.provenance.worktree_status = "forged-clean";
+  assert.throws(() => validateReport(r, ann));
+});
+for (const [name, mutate] of [
+  [
+    "consistent fabricated source argv and filename headers",
+    (r) => {
+      const row = r.results[0],
+        old = row.raw.parse.args[2],
+        fake = old.replace(/normal\.bas$/, "invented.bas");
+      row.raw.parse.args[2] = fake;
+      for (const k of ["parse", "tags", "highlights", "folds"]) {
+        row.raw[k].stdout = row.raw[k].stdout.replaceAll(old, fake);
+        if (k !== "parse") row.raw[k].args[2] = fake;
+      }
+    },
+  ],
+  [
+    "query traversal alias",
+    (r) =>
+      (r.results[0].raw.tags.args[1] = r.results[0].raw.tags.args[1].replace(
+        /queries([\\/])/,
+        "vba$1..$1queries$1",
+      )),
+  ],
+  [
+    "wrong dialect highlights query",
+    (r) => {
+      const row = r.results.find((r) => r.dialect === "vb6");
+      row.raw.highlights.args[1] = row.raw.highlights.args[1].replace(
+        "highlights-vb6.scm",
+        "highlights.scm",
+      );
+    },
+  ],
+  ["query input hash", (r) => (r.results[0].raw.tags.query_sha256 = "0".repeat(64))],
+  ["source argv", (r) => (r.results[0].raw.parse.args[2] = "/nonexistent/source.bas")],
+  ["source input hash", (r) => (r.results[0].raw.parse.source_sha256 = "0".repeat(64))],
+  ["cwd", (r) => (r.results[0].raw.parse.cwd = "/nonexistent/cwd")],
+  ["node command", (r) => (r.results[0].raw.parse.command = "/nonexistent/node")],
+  ["CLI entry", (r) => (r.results[0].raw.parse.cli = "/nonexistent/cli.js")],
+  ["CLI wrapper hash", (r) => (r.provenance.execution.cli_sha256 = "0".repeat(64))],
+  ["version signal false instead of null", (r) => (r.provenance.cli.signal = false)],
+  ["version stderr non-string", (r) => (r.provenance.cli.stderr = {})],
+  ["unknown raw field", (r) => (r.results[0].raw.parse.unknown = true)],
+  ["deleted raw field", (r) => delete r.results[0].raw.parse.cwd],
+  ["empty limitations", (r) => (r.limitations = [])],
+  ["deleted limitation", (r) => r.limitations.pop()],
+  ["generation policy", (r) => (r.provenance.generation_owner = "authenticated clean build")],
+  ["review claim", (r) => (r.provenance.independent_annotation_review = "owner approved")],
+  ["unknown status field", (r) => (r.provenance.worktree_status.certified = true)],
+  ["deleted status field", (r) => delete r.provenance.worktree_status.changes],
+])
+  test(`Pass1 boundary rejects ${name}`, () => {
+    const r = structuredClone(report);
+    mutate(r);
+    assert.throws(() => validateReport(r, ann));
+  });
+test("portable path separators retain invocation identity and raw filename validation", () => {
+  const r = structuredClone(report);
+  for (const row of r.results)
+    for (const [kind, raw] of Object.entries(row.raw)) {
+      const old = raw.args.at(-1),
+        next = old.replaceAll("\\", "/");
+      raw.args[raw.args.length - 1] = next;
+      raw.stdout = raw.stdout.replaceAll(old, next);
+      if (kind !== "parse") raw.args[1] = raw.args[1].replaceAll("\\", "/");
+      raw.cwd = raw.cwd.replaceAll("\\", "/");
+      raw.command = raw.command.replaceAll("\\", "/");
+      raw.cli = raw.cli.replaceAll("\\", "/");
+    }
+  assert.equal(validateReport(r, ann), r);
+});
+test("report revalidation may replay measured dirty inputs after other tracked status changes", () => {
+  const temp = mkdtempSync(resolve(tmpdir(), "extraction-replay-"));
+  try {
+    for (const path of Object.keys(report.provenance.files)) {
+      mkdirSync(resolve(temp, path, ".."), { recursive: true });
+      copyFileSync(resolve(root, path), resolve(temp, path));
+    }
+    git(temp, "init");
+    const common = git(root, "rev-parse", "--path-format=absolute", "--git-common-dir").trim();
+    writeFileSync(
+      resolve(temp, ".git/objects/info/alternates"),
+      common.replaceAll("\\", "/") + "/objects\n",
+    );
+    git(temp, "update-ref", "refs/heads/replay", report.provenance.revision);
+    git(temp, "symbolic-ref", "HEAD", "refs/heads/replay");
+    const r = structuredClone(report),
+      path = "scripts/run-tree-sitter.mjs";
+    writeFileSync(
+      resolve(temp, path),
+      readFileSync(resolve(temp, path), "utf8") + "\n// measured dirty input\n",
+    );
+    r.provenance.files[path] = digest(readFileSync(resolve(temp, path)));
+    r.provenance.input_sha256 = digest(JSON.stringify(r.provenance.files));
+    r.provenance.worktree_status = worktreeStatus(temp, r.provenance.revision, r.provenance.files);
+    assert.equal(r.provenance.worktree_status.state, "dirty");
+    assert.equal(validateReport(r, ann, temp), r);
+    writeFileSync(resolve(temp, "README.md"), "A later change outside hashed inputs\n");
+    assert.equal(validateReport(r, ann, temp), r);
+    const forged = structuredClone(r);
+    forged.provenance.worktree_status.state = "clean";
+    forged.provenance.worktree_status.changes = [];
+    assert.throws(() => validateReport(forged, ann, temp), /worktree status/);
+  } finally {
+    rmSync(temp, { recursive: true, force: true });
+  }
+});
 for (const [name, mutate, metric] of [
   ["missing", (o) => o.sites.shift(), "site_detection"],
   ["duplicate", (o) => o.sites.push(o.sites[0]), "site_detection"],

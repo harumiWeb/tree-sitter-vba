@@ -15,6 +15,13 @@ import {
   FORMAT_VERSION,
   provenancePaths,
 } from "../test/extraction/evaluate.mjs";
+import {
+  LIMITATIONS,
+  GENERATION_OWNER,
+  executionContext,
+  queryPath,
+  worktreeStatus,
+} from "../test/extraction/provenance.mjs";
 
 const require = createRequire(import.meta.url);
 export function assertProcess(r, label, statuses = [0]) {
@@ -59,6 +66,12 @@ export function benchmark({
     const record = {
       label,
       args,
+      command: process.execPath,
+      cli: resolve(cli),
+      cwd: opts.cwd,
+      source_sha256:
+        args[0] === "parse" || args[0] === "query" ? digest(readFileSync(args.at(-1))) : null,
+      query_sha256: args[0] === "query" ? digest(readFileSync(args[1])) : null,
       status: r.status,
       signal: r.signal ?? null,
       error: r.error?.message ?? r.error ?? null,
@@ -81,6 +94,8 @@ export function benchmark({
       require("tree-sitter-cli/package.json").version !== "0.26.9"
     )
       throw new Error("Pinned CLI 0.26.9 required");
+    const revision = git(root, "rev-parse", "HEAD").trim();
+    const tree = git(root, "rev-parse", `${revision}^{tree}`).trim();
     const fileHashes = Object.fromEntries(
       provenancePaths(ann).map((p) => [p, digest(readFileSync(join(root, p)))]),
     );
@@ -95,11 +110,7 @@ export function benchmark({
         const captures = {},
           raw = { parse: parsed };
         for (const kind of ["tags", "highlights", "folds"]) {
-          const q = join(
-            root,
-            "queries",
-            `${kind}${kind === "highlights" && d === "vb6" ? "-vb6" : ""}.scm`,
-          );
+          const q = join(root, queryPath(d, kind));
           const p = call(d, ["query", q, path], `${d}/${f.id}/${kind}`);
           assertProcess(p, `${d}/${f.id}/${kind}`);
           captures[kind] = captureMultiset(p.stdout, source, nodes, path);
@@ -122,9 +133,10 @@ export function benchmark({
       status: "ok",
       policy: "report-only-no-accuracy-threshold",
       provenance: {
-        revision: git(root, "rev-parse", "HEAD").trim(),
-        tree: git(root, "rev-parse", "HEAD^{tree}").trim(),
-        worktree_status: git(root, "status", "--porcelain", "--untracked-files=no"),
+        revision,
+        tree,
+        worktree_status: worktreeStatus(root, revision, fileHashes),
+        execution: executionContext(root, cli),
         node: process.version,
         platform: process.platform,
         arch: process.arch,
@@ -134,16 +146,11 @@ export function benchmark({
         format_sha256: fileHashes["test/extraction/report-format.json"],
         input_sha256: digest(JSON.stringify(fileHashes)),
         files: fileHashes,
-        generation_owner: "caller, sequential; benchmark never generates or modifies parsers",
+        generation_owner: GENERATION_OWNER,
         native_cache: scratch,
         independent_annotation_review: ann.independent_review,
       },
-      limitations: [
-        "Six authored snippets per dialect only; no general precision/recall claim",
-        "No active branch choice or semantic binding",
-        "Test-only walker and released queries are separate series",
-        "No speed, real Excel, remote CI or third-party accuracy measurement",
-      ],
+      limitations: [...LIMITATIONS],
       results,
       summary: summaries(results),
     };

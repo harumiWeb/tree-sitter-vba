@@ -13,6 +13,8 @@ import {
 } from "./extraction/evaluate.mjs";
 import { assertProcess } from "../scripts/benchmark-extraction.mjs";
 import { extract } from "./extraction/extract.mjs";
+import { worktreeStatus, absolutePath } from "./extraction/provenance.mjs";
+import { digest, git } from "../scripts/cst-contract-diff.mjs";
 const root = resolve(import.meta.dirname, ".."),
   ann = loadAnnotations(root);
 const record = {
@@ -200,4 +202,122 @@ test("ordered recovery ownership distinguishes ERROR ancestor/within and healthy
   const b = extract(outer, source, { tags: [], highlights: [] }, "synthetic", "vba");
   assert.equal(b.observed.sites[0].error_ancestor, true);
   assert.equal(b.observed.sites[0].recovery_within.length, 0);
+});
+for (const [start, end, invalidCount, primaryFP] of [
+  [24, 29, 1, 0],
+  [25, 28, 1, 0],
+  [26, 29, 1, 0],
+  [24, 30, 1, 0],
+  [25, 25, 1, 0],
+  [28, 28, 1, 0],
+  [29, 29, 0, 1],
+  [24, 25, 0, 1],
+  [29, 30, 0, 1],
+  [24, 92, 1, 0],
+])
+  test(`invalid half-open overlap [${start},${end}) keeps healthy successor`, () => {
+    const f = ann.fixtures.find((f) => f.id === "recovery");
+    const sites = f.sites.map((s) => ({
+      fixture: f.id,
+      dialect: "vba",
+      ...s,
+      start: s.site.start,
+      end: s.site.end,
+      structure: "structured",
+      target: { name: s.name, start: s.anchor.start, end: s.anchor.end },
+      error_ancestor: false,
+      recovery_within: [],
+    }));
+    sites[0] = { ...sites[0], start, end };
+    const e = evaluate(f, "vba", {
+      definitions: [],
+      sites,
+      query_definitions: [],
+      query_calls: [],
+    });
+    assert.equal(e.diagnostics.invalid.observed.length, invalidCount);
+    assert.equal(e.metrics.site_detection.FP, primaryFP);
+    assert.equal(e.metrics.site_detection.TP, 1);
+    assert.equal(e.metrics.site_detection.support.expected, 1);
+    if (start === 24 && end === 29)
+      assert.deepEqual(
+        [e.diagnostics.invalid.full_range.FP, e.diagnostics.invalid.full_range.FN],
+        [1, 1],
+      );
+    if (end === 92) assert.deepEqual(e.diagnostics.invalid.overlaps[0].valid, [f.sites[1].id]);
+  });
+test("a broad invalid-overlapping output never removes a missing valid expected site", () => {
+  const f = ann.fixtures.find((f) => f.id === "recovery"),
+    s = f.sites[0];
+  const actual = {
+    fixture: f.id,
+    dialect: "vba",
+    ...s,
+    start: 24,
+    end: 92,
+    target: null,
+    structure: "opaque",
+    error_ancestor: false,
+    recovery_within: [],
+  };
+  const e = evaluate(f, "vba", {
+    definitions: [],
+    sites: [actual],
+    query_definitions: [],
+    query_calls: [],
+  });
+  assert.equal(e.metrics.site_detection.FN, 1);
+  assert.equal(e.metrics.structured_name.FN, 1);
+  assert.equal(e.diagnostics.invalid.full_range.FP, 1);
+  assert.equal(e.diagnostics.invalid.full_range.FN, 1);
+});
+test("input status derives dirty bytes from fixed Git blobs, not current porcelain or index", () => {
+  const temp = mkdtempSync(join(tmpdir(), "extraction-status-"));
+  try {
+    writeFileSync(join(temp, "input.txt"), "a\n");
+    writeFileSync(join(temp, "other.txt"), "x\n");
+    git(temp, "init");
+    git(temp, "add", "input.txt", "other.txt");
+    git(
+      temp,
+      "-c",
+      "user.name=Test",
+      "-c",
+      "user.email=test@example.invalid",
+      "commit",
+      "-m",
+      "initial",
+    );
+    const rev = git(temp, "rev-parse", "HEAD").trim(),
+      files = { "input.txt": digest(readFileSync(join(temp, "input.txt"))) };
+    const clean = worktreeStatus(temp, rev, files);
+    assert.equal(clean.state, "clean");
+    writeFileSync(join(temp, "other.txt"), "changed\n");
+    git(temp, "add", "other.txt");
+    assert.deepEqual(worktreeStatus(temp, rev, files), clean);
+    writeFileSync(join(temp, "input.txt"), "b\n");
+    files["input.txt"] = digest(readFileSync(join(temp, "input.txt")));
+    const dirty = worktreeStatus(temp, rev, files);
+    assert.equal(dirty.state, "dirty");
+    assert.equal(dirty.changes.length, 1);
+    assert.equal(dirty.index, "not-observed");
+    assert.equal(dirty.changes[0].measured_sha256, files["input.txt"]);
+  } finally {
+    rmSync(temp, { recursive: true, force: true });
+  }
+});
+test("portable absolute paths permit separator variants and reject aliases/traversal", () => {
+  assert.equal(absolutePath("C:\\space folder\\query.scm"), "C:/space folder/query.scm");
+  assert.equal(absolutePath("/tmp/query.scm"), "/tmp/query.scm");
+  assert.equal(absolutePath("\\\\server\\share\\query.scm"), "//server/share/query.scm");
+  for (const p of [
+    "relative.scm",
+    "C:relative.scm",
+    "C:/a/../q.scm",
+    "/tmp/./q.scm",
+    "/tmp//q.scm",
+    "/tmp/q.scm/",
+    "/tmp/\0q",
+  ])
+    assert.throws(() => absolutePath(p));
 });
