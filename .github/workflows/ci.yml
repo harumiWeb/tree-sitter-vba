@@ -39,11 +39,19 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # A fresh runner has no CLI configuration. Initialize discovery paths so
+      # query stderr stays reserved for real diagnostics (and remains fatal).
+      - name: Initialize Tree-sitter CLI configuration
+        run: pnpm exec tree-sitter init-config
+
       - name: Test CST contract checker
         run: pnpm test:cst-contract
 
       - name: Test extraction measurement validation
         run: pnpm test:extraction
+
+      - name: Test query pack comparison selection
+        run: node --test test/query-pack-ci.test.mjs
 
       - name: Compare public CST contract against event base
         # Release/tag baseline policy is outside the first branch/PR gate.
@@ -58,6 +66,8 @@ jobs:
           path: |
             build/cst-contract.json
             build/cst-selection.json
+            build/query-pack-contract.json
+            build/query-pack-selection.json
           if-no-files-found: error
 
       - name: Check browser artifact contract
@@ -88,6 +98,9 @@ jobs:
       # keep sequential with every other parser generation/build step.
       - name: Test source-first extraction measurement
         run: pnpm test:extraction:runtime
+
+      - name: Test grouped query pack and source-first controls
+        run: pnpm test:query-pack
 
       - name: Measure small-sample extraction (no accuracy threshold)
         run: pnpm bench:extraction

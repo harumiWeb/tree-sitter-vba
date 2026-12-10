@@ -1,0 +1,1104 @@
+{
+  "format_version": 1,
+  "provenance": "Human-authored source anchors before implementation query execution. New source oracle awaits coordinator independent review; Item148 review does not apply.",
+  "cases": [
+    {
+      "id": "declarations",
+      "path": "test/query-pack/fixtures/declarations.bas",
+      "sha256": "40f658d592a0b04c9fcf869bf6db51546f2dd75331f2d788e37040e4e6aa6ad3",
+      "dialects": [
+        "vba",
+        "vb6"
+      ],
+      "recovery": false,
+      "reason": "Hand-read declaration headers; Item and First are deferred members. Object holder and return assignments are not declarations.",
+      "symbols": [
+        {
+          "role": "declare_sub",
+          "name": "NativeSub",
+          "span": [
+            36,
+            45
+          ]
+        },
+        {
+          "role": "parameter",
+          "name": "arg",
+          "span": [
+            64,
+            67
+          ]
+        },
+        {
+          "role": "declare_function",
+          "name": "NativeFunc",
+          "span": [
+            101,
+            111
+          ]
+        },
+        {
+          "role": "event",
+          "name": "Changed",
+          "span": [
+            147,
+            154
+          ]
+        },
+        {
+          "role": "parameter",
+          "name": "eventArg",
+          "span": [
+            161,
+            169
+          ]
+        },
+        {
+          "role": "type",
+          "name": "Record",
+          "span": [
+            191,
+            197
+          ]
+        },
+        {
+          "role": "enum",
+          "name": "Mode",
+          "span": [
+            236,
+            240
+          ]
+        },
+        {
+          "role": "variable",
+          "name": "cache",
+          "span": [
+            272,
+            277
+          ]
+        },
+        {
+          "role": "variable",
+          "name": "count",
+          "span": [
+            287,
+            292
+          ]
+        },
+        {
+          "role": "constant",
+          "name": "Limit",
+          "span": [
+            315,
+            320
+          ]
+        },
+        {
+          "role": "sub",
+          "name": "Start",
+          "span": [
+            344,
+            349
+          ]
+        },
+        {
+          "role": "parameter",
+          "name": "input",
+          "span": [
+            356,
+            361
+          ]
+        },
+        {
+          "role": "variable",
+          "name": "local",
+          "span": [
+            379,
+            384
+          ]
+        },
+        {
+          "role": "function",
+          "name": "Calc",
+          "span": [
+            418,
+            422
+          ]
+        },
+        {
+          "role": "parameter",
+          "name": "value",
+          "span": [
+            438,
+            443
+          ]
+        },
+        {
+          "role": "property_get",
+          "name": "Value",
+          "span": [
+            515,
+            520
+          ]
+        },
+        {
+          "role": "property_let",
+          "name": "Value",
+          "span": [
+            582,
+            587
+          ]
+        },
+        {
+          "role": "parameter",
+          "name": "incoming",
+          "span": [
+            594,
+            602
+          ]
+        },
+        {
+          "role": "property_set",
+          "name": "ObjectValue",
+          "span": [
+            666,
+            677
+          ]
+        },
+        {
+          "role": "parameter",
+          "name": "incoming",
+          "span": [
+            684,
+            692
+          ]
+        }
+      ],
+      "calls": [],
+      "negatives": []
+    },
+    {
+      "id": "branches",
+      "path": "test/query-pack/fixtures/branches.bas",
+      "sha256": "37707626679ab0c41df65a002f105fca66f33e1f84045ffd82da372a4d98a433",
+      "dialects": [
+        "vba",
+        "vb6"
+      ],
+      "recovery": false,
+      "reason": "Same spelling denotes three header occurrences. Get/Let/Set are syntactic controls; VBE semantic validity unverified. Store is shared by all accessor headers.",
+      "symbols": [
+        {
+          "role": "sub",
+          "name": "Same",
+          "span": [
+            22,
+            26
+          ]
+        },
+        {
+          "role": "sub",
+          "name": "Same",
+          "span": [
+            72,
+            76
+          ]
+        },
+        {
+          "role": "sub",
+          "name": "Same",
+          "span": [
+            105,
+            109
+          ]
+        },
+        {
+          "role": "property_get",
+          "name": "Choice",
+          "span": [
+            193,
+            199
+          ]
+        },
+        {
+          "role": "property_let",
+          "name": "Choice",
+          "span": [
+            238,
+            244
+          ]
+        },
+        {
+          "role": "parameter",
+          "name": "incoming",
+          "span": [
+            251,
+            259
+          ]
+        },
+        {
+          "role": "property_set",
+          "name": "Choice",
+          "span": [
+            288,
+            294
+          ]
+        },
+        {
+          "role": "parameter",
+          "name": "incoming",
+          "span": [
+            301,
+            309
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "site": [
+            33,
+            44
+          ],
+          "source": "Call Hit(1)",
+          "callee": "Hit",
+          "kind": "statement",
+          "validity": "valid",
+          "branch": "if",
+          "headers": [
+            [
+              22,
+              26
+            ],
+            [
+              72,
+              76
+            ],
+            [
+              105,
+              109
+            ]
+          ],
+          "callee_spans": {
+            "vba": [
+              38,
+              41
+            ],
+            "vb6": [
+              38,
+              41
+            ]
+          }
+        },
+        {
+          "site": [
+            83,
+            94
+          ],
+          "source": "Call Hit(2)",
+          "callee": "Hit",
+          "kind": "statement",
+          "validity": "valid",
+          "branch": "elseif",
+          "headers": [
+            [
+              22,
+              26
+            ],
+            [
+              72,
+              76
+            ],
+            [
+              105,
+              109
+            ]
+          ],
+          "callee_spans": {
+            "vba": [
+              88,
+              91
+            ],
+            "vb6": [
+              88,
+              91
+            ]
+          }
+        },
+        {
+          "site": [
+            116,
+            127
+          ],
+          "source": "Call Hit(3)",
+          "callee": "Hit",
+          "kind": "statement",
+          "validity": "valid",
+          "branch": "else",
+          "headers": [
+            [
+              22,
+              26
+            ],
+            [
+              72,
+              76
+            ],
+            [
+              105,
+              109
+            ]
+          ],
+          "callee_spans": {
+            "vba": [
+              121,
+              124
+            ],
+            "vb6": [
+              121,
+              124
+            ]
+          }
+        },
+        {
+          "site": [
+            140,
+            160
+          ],
+          "source": "Call SharedTarget(4)",
+          "callee": "SharedTarget",
+          "kind": "statement",
+          "validity": "valid",
+          "branch": "shared",
+          "headers": [
+            [
+              22,
+              26
+            ],
+            [
+              72,
+              76
+            ],
+            [
+              105,
+              109
+            ]
+          ],
+          "callee_spans": {
+            "vba": [
+              145,
+              157
+            ],
+            "vb6": [
+              145,
+              157
+            ]
+          }
+        },
+        {
+          "site": [
+            333,
+            346
+          ],
+          "source": "Call Store(1)",
+          "callee": "Store",
+          "kind": "statement",
+          "validity": "valid",
+          "branch": "shared",
+          "headers": [
+            [
+              193,
+              199
+            ],
+            [
+              238,
+              244
+            ],
+            [
+              288,
+              294
+            ]
+          ],
+          "callee_spans": {
+            "vba": [
+              338,
+              343
+            ],
+            "vb6": [
+              338,
+              343
+            ]
+          }
+        }
+      ],
+      "negatives": []
+    },
+    {
+      "id": "function-bang",
+      "path": "test/query-pack/fixtures/function-bang.bas",
+      "sha256": "177254a82221ed9580d9c69bfa441fc10bd45b06c242e24d44e2e350a4652277",
+      "dialects": [
+        "vba",
+        "vb6"
+      ],
+      "recovery": false,
+      "reason": "Bang suffix retained verbatim; omitted parameter lists and multiple declarators. VBA/VB6 syntactic controls, VBE validity unverified.",
+      "symbols": [
+        {
+          "role": "function",
+          "name": "Value!",
+          "span": [
+            20,
+            26
+          ]
+        },
+        {
+          "role": "function",
+          "name": "Value!",
+          "span": [
+            44,
+            50
+          ]
+        },
+        {
+          "role": "function",
+          "name": "Ordinary!",
+          "span": [
+            97,
+            106
+          ]
+        },
+        {
+          "role": "sub",
+          "name": "Empty",
+          "span": [
+            143,
+            148
+          ]
+        },
+        {
+          "role": "variable",
+          "name": "a",
+          "span": [
+            159,
+            160
+          ]
+        },
+        {
+          "role": "variable",
+          "name": "b",
+          "span": [
+            162,
+            163
+          ]
+        },
+        {
+          "role": "variable",
+          "name": "rate!",
+          "span": [
+            180,
+            185
+          ]
+        },
+        {
+          "role": "constant",
+          "name": "scale!",
+          "span": [
+            206,
+            212
+          ]
+        }
+      ],
+      "calls": [],
+      "negatives": []
+    },
+    {
+      "id": "ptrsafe",
+      "path": "test/query-pack/fixtures/ptrsafe.bas",
+      "sha256": "fc4818d1f00770defc1f10887632653c74d8fee3762d8cbcac5571e5ccf6f516",
+      "dialects": [
+        "vba"
+      ],
+      "recovery": false,
+      "reason": "VBA-only PtrSafe declaration. Modifier/type are not public captures; no DLL is loaded.",
+      "symbols": [
+        {
+          "role": "declare_function",
+          "name": "Native",
+          "span": [
+            33,
+            39
+          ]
+        },
+        {
+          "role": "parameter",
+          "name": "handle",
+          "span": [
+            58,
+            64
+          ]
+        }
+      ],
+      "calls": [],
+      "negatives": []
+    },
+    {
+      "id": "calls",
+      "path": "test/query-pack/fixtures/calls.bas",
+      "sha256": "cfa442a07fdeaf63a0164bab30dd0241ec81b0e9715469a61114a90797689459",
+      "dialects": [
+        "vba",
+        "vb6"
+      ],
+      "recovery": false,
+      "reason": "Syntactic candidates, no binding or index/function/default-property decision. Qualified/implicit callee captures retain whole wrappers.",
+      "symbols": [
+        {
+          "role": "sub",
+          "name": "Probe",
+          "span": [
+            4,
+            9
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "site": [
+            16,
+            37
+          ],
+          "source": "Call Target(Inner(1))",
+          "callee": "Target",
+          "kind": "statement",
+          "validity": "valid",
+          "branch": null,
+          "headers": [
+            [
+              4,
+              9
+            ]
+          ],
+          "callee_spans": {
+            "vba": [
+              21,
+              27
+            ],
+            "vb6": [
+              21,
+              27
+            ]
+          }
+        },
+        {
+          "site": [
+            28,
+            36
+          ],
+          "source": "Inner(1)",
+          "callee": "Inner",
+          "kind": "expression",
+          "validity": "valid",
+          "branch": null,
+          "headers": [
+            [
+              4,
+              9
+            ]
+          ],
+          "callee_spans": {
+            "vba": [
+              28,
+              33
+            ],
+            "vb6": [
+              28,
+              33
+            ]
+          }
+        },
+        {
+          "site": [
+            42,
+            47
+          ],
+          "source": "Foo 1",
+          "callee": "Foo",
+          "kind": "statement",
+          "validity": "valid",
+          "branch": null,
+          "headers": [
+            [
+              4,
+              9
+            ]
+          ],
+          "callee_spans": {
+            "vba": [
+              42,
+              45
+            ],
+            "vb6": [
+              42,
+              45
+            ]
+          }
+        },
+        {
+          "site": [
+            52,
+            61
+          ],
+          "source": "obj.Run 2",
+          "callee": "obj.Run",
+          "kind": "statement",
+          "validity": "valid",
+          "branch": null,
+          "headers": [
+            [
+              4,
+              9
+            ]
+          ],
+          "callee_spans": {
+            "vba": [
+              52,
+              59
+            ],
+            "vb6": [
+              52,
+              59
+            ]
+          }
+        },
+        {
+          "site": [
+            83,
+            92
+          ],
+          "source": ".DoWork 3",
+          "callee": ".DoWork",
+          "kind": "statement",
+          "validity": "valid",
+          "branch": null,
+          "headers": [
+            [
+              4,
+              9
+            ]
+          ],
+          "callee_spans": {
+            "vba": [
+              83,
+              90
+            ],
+            "vb6": [
+              83,
+              90
+            ]
+          }
+        },
+        {
+          "site": [
+            114,
+            126
+          ],
+          "source": "obj.Fetch(4)",
+          "callee": "obj.Fetch",
+          "kind": "expression",
+          "validity": "valid",
+          "branch": null,
+          "headers": [
+            [
+              4,
+              9
+            ]
+          ],
+          "callee_spans": {
+            "vba": [
+              114,
+              123
+            ],
+            "vb6": [
+              114,
+              123
+            ]
+          }
+        },
+        {
+          "site": [
+            135,
+            141
+          ],
+          "source": "arr(0)",
+          "callee": "arr",
+          "kind": "expression",
+          "validity": "valid",
+          "branch": null,
+          "headers": [
+            [
+              4,
+              9
+            ]
+          ],
+          "callee_spans": {
+            "vba": [
+              135,
+              138
+            ],
+            "vb6": [
+              135,
+              138
+            ]
+          }
+        },
+        {
+          "site": [
+            146,
+            150
+          ],
+          "source": "Bare",
+          "callee": "Bare",
+          "kind": "statement",
+          "validity": "valid",
+          "branch": null,
+          "headers": [
+            [
+              4,
+              9
+            ]
+          ],
+          "callee_spans": {
+            "vba": [
+              146,
+              150
+            ],
+            "vb6": [
+              146,
+              150
+            ]
+          }
+        }
+      ],
+      "negatives": []
+    },
+    {
+      "id": "opaque-unicode",
+      "path": "test/query-pack/fixtures/opaque-unicode.bas",
+      "sha256": "fb810c63be8983d1f9577aa54a8d988c23fbf19ce9f60502bbb62341a0e87a0a",
+      "dialects": [
+        "vba",
+        "vb6"
+      ],
+      "recovery": false,
+      "reason": "Byte-preserved CRLF, Japanese and non-BMP prefix. VBA is opaque; VB6 structured Foo is explicitly dialect-specific below.",
+      "symbols": [
+        {
+          "role": "sub",
+          "name": "Probe",
+          "span": [
+            22,
+            27
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "site": [
+            35,
+            46
+          ],
+          "source": "Foo .Bar, x",
+          "callee": null,
+          "kind": "statement",
+          "validity": "valid",
+          "branch": null,
+          "dialect_callee": {
+            "vba": null,
+            "vb6": "Foo"
+          },
+          "headers": [
+            [
+              22,
+              27
+            ]
+          ],
+          "callee_spans": {
+            "vba": null,
+            "vb6": [
+              35,
+              38
+            ]
+          }
+        },
+        {
+          "site": [
+            52,
+            66
+          ],
+          "source": "Call Target(1)",
+          "callee": "Target",
+          "kind": "statement",
+          "validity": "valid",
+          "branch": null,
+          "headers": [
+            [
+              22,
+              27
+            ]
+          ],
+          "callee_spans": {
+            "vba": [
+              57,
+              63
+            ],
+            "vb6": [
+              57,
+              63
+            ]
+          }
+        }
+      ],
+      "negatives": []
+    },
+    {
+      "id": "negative",
+      "path": "test/query-pack/fixtures/negative.bas",
+      "sha256": "4f83f6a7f79cd358116e3ab063991ef4b3834cd000c33e8da7bf808518f86f72",
+      "dialects": [
+        "vba",
+        "vb6"
+      ],
+      "recovery": false,
+      "reason": "COM/form/Attribute metadata, hex, string and comment contain no call candidates.",
+      "symbols": [
+        {
+          "role": "sub",
+          "name": "Probe",
+          "span": [
+            173,
+            178
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "site": [
+            231,
+            249
+          ],
+          "source": "Call RealTarget(3)",
+          "callee": "RealTarget",
+          "kind": "statement",
+          "validity": "valid",
+          "branch": null,
+          "headers": [
+            [
+              173,
+              178
+            ]
+          ],
+          "callee_spans": {
+            "vba": [
+              236,
+              246
+            ],
+            "vb6": [
+              236,
+              246
+            ]
+          }
+        }
+      ],
+      "negatives": [
+        [
+          13,
+          82
+        ],
+        [
+          103,
+          133
+        ],
+        [
+          138,
+          168
+        ],
+        [
+          181,
+          193
+        ],
+        [
+          194,
+          211
+        ],
+        [
+          212,
+          226
+        ]
+      ]
+    },
+    {
+      "id": "invalid",
+      "path": "test/query-pack/fixtures/invalid.bas",
+      "sha256": "a0ffa9c9ec9f2ce07676f611c29c926e6226958d42b39233546e0b7d9f9f8121",
+      "dialects": [
+        "vba",
+        "vb6"
+      ],
+      "recovery": true,
+      "reason": "Incomplete member expression call must remain invalid; later healthy declaration/call still observed.",
+      "symbols": [
+        {
+          "role": "sub",
+          "name": "Broken",
+          "span": [
+            4,
+            10
+          ]
+        },
+        {
+          "role": "sub",
+          "name": "Later",
+          "span": [
+            48,
+            53
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "site": [
+            25,
+            35
+          ],
+          "source": "obj.Fetch(",
+          "callee": "obj.Fetch",
+          "kind": "expression",
+          "validity": "invalid",
+          "branch": null,
+          "headers": [
+            [
+              4,
+              10
+            ]
+          ],
+          "callee_spans": {
+            "vba": [
+              25,
+              34
+            ],
+            "vb6": [
+              25,
+              34
+            ]
+          }
+        },
+        {
+          "site": [
+            60,
+            79
+          ],
+          "source": "Call AfterTarget(2)",
+          "callee": "AfterTarget",
+          "kind": "statement",
+          "validity": "valid",
+          "branch": null,
+          "headers": [
+            [
+              48,
+              53
+            ]
+          ],
+          "callee_spans": {
+            "vba": [
+              65,
+              76
+            ],
+            "vb6": [
+              65,
+              76
+            ]
+          }
+        }
+      ],
+      "negatives": []
+    },
+    {
+      "id": "coextensive",
+      "path": "test/query-pack/fixtures/coextensive.bas",
+      "sha256": "4dee3b283fc3265891b10ba3580d49832727fc9b5cb9815b1b2a36e7d66d514c",
+      "dialects": [
+        "vba",
+        "vb6"
+      ],
+      "recovery": false,
+      "reason": "Print-method syntax wraps a call_expression in a coextensive call_statement. Same span does not mean same node; field ownership selects callee.",
+      "symbols": [
+        {
+          "role": "sub",
+          "name": "Probe",
+          "span": [
+            4,
+            9
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "site": [
+            16,
+            30
+          ],
+          "source": "Debug.Print(1)",
+          "callee": "Debug.Print(1)",
+          "kind": "statement",
+          "validity": "valid",
+          "branch": null,
+          "headers": [
+            [
+              4,
+              9
+            ]
+          ],
+          "callee_spans": {
+            "vba": [
+              16,
+              30
+            ],
+            "vb6": [
+              16,
+              30
+            ]
+          }
+        },
+        {
+          "site": [
+            16,
+            30
+          ],
+          "source": "Debug.Print(1)",
+          "callee": "Debug.Print",
+          "kind": "expression",
+          "validity": "valid",
+          "branch": null,
+          "headers": [
+            [
+              4,
+              9
+            ]
+          ],
+          "callee_spans": {
+            "vba": [
+              16,
+              27
+            ],
+            "vb6": [
+              16,
+              27
+            ]
+          }
+        }
+      ],
+      "negatives": []
+    }
+  ]
+}

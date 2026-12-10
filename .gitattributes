@@ -8,3 +8,8 @@ corpus/** -text
 test/extraction/fixtures/** -text
 test/extraction/annotations.json -text
 test/extraction/annotations.sha256 -text
+
+# New query-pack source oracle uses exact UTF-8 bytes, including CRLF.
+test/query-pack/fixtures/** -text
+test/query-pack/expectations.json -text
+test/query-pack/expectations.sha256 -text

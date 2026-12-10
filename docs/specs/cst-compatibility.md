@@ -197,6 +197,22 @@ judgment are the trust boundary, particularly for forks. The workflow runs on
 `pull_request_target`; candidate generation code is untrusted. Repository
 branch-protection/CODEOWNERS settings are not configured or certified here.
 
+## Code Intelligence Query Pack extension
+
+ADR 0009 adds a separately reported grouped query series without replacing these
+schema/ordered CST/flat observations. See [the query contract](code-intelligence-queries.md)
+for role/name/owner and site/callee/opaque captures, exact group multisets and
+registry/resource hashes. New captures/resources require review; schema-pure-additive
+classification does not automatically approve capture additions.
+
+`scripts/query-pack-ci.mjs` runs the candidate checker only when the fixed base
+does not yet own a pack checker, explicitly recording introduction authority.
+The existing base-owned checker remains required. Later bases materialize the
+base-owned pack checker and helpers, including checks for candidate deletion.
+Both reports and selection records are artifacts; there is no silent new-pack
+skip or permanent bootstrap exception. Pack approvals are separate, exact,
+base/input-bound review content. The existing extraction report format remains 2.
+
 ## Version and migration policy
 
 Maintain the single package/release version. In 0.x, public structure/capture

@@ -39,3 +39,10 @@
 
 (const_declarator
   name: (identifier) @name) @definition.constant
+
+; Conditional headers remain separate occurrences with repeated owner ranges.
+(conditional_sub_declaration name: (identifier) @name) @definition.function
+(conditional_function_declaration name: [(identifier) (bang_identifier)] @name) @definition.function
+(conditional_property_declaration name: (identifier) @name) @definition.method
+; Standard tags category; symbols.scm exposes the precise event role.
+(event_declaration name: (identifier) @name) @definition.method

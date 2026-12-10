@@ -510,14 +510,30 @@ This package includes initial Tree-sitter queries for:
 
 ```text
 queries/highlights.scm
+queries/highlights-vb6.scm
 queries/folds.scm
 queries/tags.scm
+queries/symbols.scm
+queries/calls.scm
+queries/code-intelligence.json
 ```
 
 These queries are intended as a starting point for editor integrations and
-tooling. They may evolve as the grammar stabilizes. Both grammars in
-`tree-sitter.json` point at the same query files; the VB6-only node types are
-not yet highlighted.
+tooling. They may evolve as the grammar stabilizes. `tree-sitter.json` selects
+`highlights.scm` for VBA and `highlights-vb6.scm` for VB6 (only the VBA-only
+PtrSafe pattern differs); tags and folds are shared.
+
+The separate Code Intelligence registry explicitly selects shared tags/symbols/calls
+resources for each dialect. Symbols expose role/name/owner; calls expose syntactic
+site/callee/opaque candidates without binding, index/function resolution or active
+conditional-branch selection. Process matches as groups, preserving repeated owners
+and duplicates. Scope/branch/shared-body/recovery context requires CST processing.
+See the [capture and delivery contract](docs/specs/code-intelligence-queries.md) and
+[consumer/resource example](examples/code-intelligence/consumer.mjs).
+
+The npm package includes these query resources. Go vendor and standalone Wasm do
+not automatically include them; deliver resources from the matching npm/repository
+version separately. No Go embed API or new release artifact is introduced.
 
 ## Development
 

@@ -23,6 +23,12 @@ mkdirSync(vendorRoot, { recursive: true });
 
 cpSync(join(sourceRoot, "index.html"), join(distRoot, "index.html"));
 cpSync(join(sourceRoot, "recovery.mjs"), join(distRoot, "recovery.mjs"));
+// Separate resources; these do not become part of the Wasm binary.
+mkdirSync(join(distRoot, "queries"), { recursive: true });
+for (const file of ["code-intelligence.json", "tags.scm", "symbols.scm", "calls.scm"]) {
+  cpSync(join(root, "queries", file), join(distRoot, "queries", file));
+}
+cpSync(join(root, "examples/code-intelligence/consumer.mjs"), join(distRoot, "query-consumer.mjs"));
 
 await build({
   entryPoints: [join(sourceRoot, "app.js")],

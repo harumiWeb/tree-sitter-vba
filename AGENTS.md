@@ -21,7 +21,8 @@ root: .   (shared grammar core in common/, dialect dirs vba/ and vb6/, VB6 corpu
 │   │   ├── 0005-vba-parser-stays-the-base-grammar.md
 │   │   ├── 0006-vb6-statements-require-separators.md
 │   │   ├── 0007-observe-and-approve-public-cst-differences.md
-│   │   └── 0008-measure-source-first-extraction-without-an-accuracy-gate.md
+│   │   ├── 0008-measure-source-first-extraction-without-an-accuracy-gate.md
+│   │   └── 0009-code-intelligence-query-groups.md
 │   ├── specs/
 │   │   ├── parser-table-layout.md
 │   │   ├── designer-resource-offsets.md
@@ -30,11 +31,13 @@ root: .   (shared grammar core in common/, dialect dirs vba/ and vb6/, VB6 corpu
 │   │   ├── inline-statement-sequences.md
 │   │   ├── cst-compatibility.md
 │   │   ├── extraction-benchmark.md
+│   │   ├── code-intelligence-queries.md
 │   │   ├── migrations-cst-contract.md
 │   │   └── wasm-artifact.md
 │   └── design.md
 ├── examples/
 │   ├── browser-consumer/
+│   ├── code-intelligence/consumer.mjs
 │   ├── realworld/
 │   ├── basic.bas
 │   ├── class.cls
@@ -44,7 +47,10 @@ root: .   (shared grammar core in common/, dialect dirs vba/ and vb6/, VB6 corpu
 │   ├── folds.scm
 │   ├── highlights.scm
 │   ├── highlights-vb6.scm
-│   └── tags.scm
+│   ├── tags.scm
+│   ├── symbols.scm
+│   ├── calls.scm
+│   └── code-intelligence.json
 ├── references/
 │   ├── microsoft-vba-language-reference.md
 │   ├── README.md
@@ -64,6 +70,8 @@ root: .   (shared grammar core in common/, dialect dirs vba/ and vb6/, VB6 corpu
 │   ├── check-cst-contract.mjs
 │   ├── cst-contract-ci.mjs
 │   ├── benchmark-extraction.mjs
+│   ├── check-query-pack.mjs
+│   ├── query-pack-ci.mjs
 │   └── parse-examples.mjs
 ├── playground/
 │   ├── examples/
@@ -82,6 +90,10 @@ root: .   (shared grammar core in common/, dialect dirs vba/ and vb6/, VB6 corpu
 │   ├── corpus/
 │   ├── contracts/  (human-authored cases, fixtures and exact approvals)
 │   ├── extraction/  (source-first annotations, byte-preserved fixtures and test-only evaluator/walker)
+│   ├── query-pack/  (source-first controls, strict grouped adapter/runtime and exact pack approvals)
+│   ├── query-pack.test.mjs
+│   ├── query-pack-process.test.mjs
+│   ├── query-pack-ci.test.mjs
 │   ├── extraction-benchmark.test.mjs
 │   ├── extraction-runtime.test.mjs
 │   ├── cst-contract-diff.test.mjs
