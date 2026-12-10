@@ -13,6 +13,7 @@ import {
   summaries,
   validateReport,
   FORMAT_VERSION,
+  provenancePaths,
 } from "../test/extraction/evaluate.mjs";
 
 const require = createRequire(import.meta.url);
@@ -80,38 +81,8 @@ export function benchmark({
       require("tree-sitter-cli/package.json").version !== "0.26.9"
     )
       throw new Error("Pinned CLI 0.26.9 required");
-    const provenancePaths = [
-      "package.json",
-      "pnpm-lock.yaml",
-      "common/define-grammar.js",
-      "tree-sitter.json",
-      "scripts/run-tree-sitter.mjs",
-      "scripts/compact-vba-parser.mjs",
-      "scripts/check-cst-contract.mjs",
-      "scripts/cst-contract-diff.mjs",
-      "playground/site/source-positions.mjs",
-      "scripts/benchmark-extraction.mjs",
-      "test/extraction/extract.mjs",
-      "test/extraction/evaluate.mjs",
-      "test/extraction/report-format.json",
-      "test/extraction/annotations.json",
-      "test/extraction/annotations.sha256",
-      "vba/grammar.js",
-      "vb6/grammar.js",
-      "vba/src/parser.c",
-      "vb6/src/parser.c",
-      "vba/src/node-types.json",
-      "vb6/src/node-types.json",
-      "vb6/src/scanner.c",
-      "queries/tags.scm",
-      "queries/highlights.scm",
-      "queries/highlights-vb6.scm",
-      "queries/folds.scm",
-      ...ann.fixtures.map((f) => f.source),
-      ...ann.fixtures[0].provenance.references,
-    ];
     const fileHashes = Object.fromEntries(
-      provenancePaths.map((p) => [p, digest(readFileSync(join(root, p)))]),
+      provenancePaths(ann).map((p) => [p, digest(readFileSync(join(root, p)))]),
     );
     const results = [];
     for (const f of ann.fixtures)

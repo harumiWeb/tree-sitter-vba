@@ -7,10 +7,42 @@ import {
   positionedNodes,
   captureMultiset,
 } from "../../scripts/check-cst-contract.mjs";
-import { digest, json } from "../../scripts/cst-contract-diff.mjs";
+import { digest, json, git } from "../../scripts/cst-contract-diff.mjs";
 import { extract } from "./extract.mjs";
 
 export const FORMAT_VERSION = 1;
+export function provenancePaths(ann) {
+  return [
+    "package.json",
+    "pnpm-lock.yaml",
+    "common/define-grammar.js",
+    "tree-sitter.json",
+    "scripts/run-tree-sitter.mjs",
+    "scripts/compact-vba-parser.mjs",
+    "scripts/check-cst-contract.mjs",
+    "scripts/cst-contract-diff.mjs",
+    "playground/site/source-positions.mjs",
+    "scripts/benchmark-extraction.mjs",
+    "test/extraction/extract.mjs",
+    "test/extraction/evaluate.mjs",
+    "test/extraction/report-format.json",
+    "test/extraction/annotations.json",
+    "test/extraction/annotations.sha256",
+    "vba/grammar.js",
+    "vb6/grammar.js",
+    "vba/src/parser.c",
+    "vb6/src/parser.c",
+    "vba/src/node-types.json",
+    "vb6/src/node-types.json",
+    "vb6/src/scanner.c",
+    "queries/tags.scm",
+    "queries/highlights.scm",
+    "queries/highlights-vb6.scm",
+    "queries/folds.scm",
+    ...ann.fixtures.map((f) => f.source),
+    ...ann.fixtures[0].provenance.references,
+  ];
+}
 export const metricNames = [
   "walker_definitions",
   "tags_definitions",
@@ -401,15 +433,33 @@ export function validateReport(report, ann, root = resolve(import.meta.dirname, 
     "Invalid report limitations",
   );
   const p = report.provenance;
-  for (const required of [
-    "test/extraction/annotations.json",
-    "test/extraction/report-format.json",
-    "test/extraction/extract.mjs",
-    "test/extraction/evaluate.mjs",
-    "scripts/benchmark-extraction.mjs",
-    ...ann.fixtures.map((f) => f.source),
-  ])
-    assert(hash(p.files?.[required]), "Missing input provenance hash");
+  objectKeys(
+    p,
+    [
+      "revision",
+      "tree",
+      "worktree_status",
+      "node",
+      "platform",
+      "arch",
+      "cli",
+      "abi",
+      "annotation_sha256",
+      "format_sha256",
+      "input_sha256",
+      "files",
+      "generation_owner",
+      "native_cache",
+      "independent_annotation_review",
+    ],
+    "report provenance",
+  );
+  objectKeys(p.files, provenancePaths(ann), "input provenance hashes");
+  assert(
+    p.revision === git(root, "rev-parse", "HEAD").trim() &&
+      p.tree === git(root, "rev-parse", "HEAD^{tree}").trim(),
+    "Report revision/tree mismatch",
+  );
   for (const [path, value] of Object.entries(p.files ?? {})) {
     assert(
       resolve(root, path).startsWith(resolve(root) + sep) &&

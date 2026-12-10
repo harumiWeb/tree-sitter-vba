@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import { benchmark } from "../scripts/benchmark-extraction.mjs";
 import { loadAnnotations, evaluate, validateReport } from "./extraction/evaluate.mjs";
 import { parseCLI, captureMultiset } from "../scripts/check-cst-contract.mjs";
+import { digest } from "../scripts/cst-contract-diff.mjs";
 const root = resolve(import.meta.dirname, ".."),
   ann = loadAnnotations(root);
 // One owner executes the real CLI sequentially. No parser generation in tests.
@@ -109,6 +110,19 @@ for (const [name, mutate] of [
   ["row", (r) => r.results.pop()],
   ["raw", (r) => (r.results[0].raw.tags.stdout = null)],
   ["provenance", (r) => (r.provenance.format_sha256 = "wrong")],
+  [
+    "missing query provenance with recomputed digest",
+    (r) => {
+      delete r.provenance.files["queries/tags.scm"];
+      r.provenance.input_sha256 = digest(JSON.stringify(r.provenance.files));
+    },
+  ],
+  [
+    "wrong fixed SHA",
+    (r) => {
+      r.provenance.revision = "0".repeat(40);
+    },
+  ],
   [
     "invalid diagnostics",
     (r) => delete r.results.find((x) => x.fixture === "recovery").evaluation.diagnostics.invalid,
