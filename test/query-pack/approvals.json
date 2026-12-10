@@ -1,6 +1,6 @@
 {
   "base": "564e60716a0e94fb69ea95b940bf59821284fc33",
-  "input_digest": "a105fe1eae38125296b06207ad638f116de4c66ac30fe709fa46f794415de852",
+  "input_digest": "eaaa6206048bf26af7884a382887965f0bbe66bc3ac2eb95652e1179058b22b9",
   "entries": [
     {
       "id": "7cd0233a7d1e2f5cfdcd198dc216c976793f48a4c36d1a3e927368c71c36a033",
@@ -9,7 +9,7 @@
       "expires": "2027-01-09"
     },
     {
-      "id": "e5b8d8aec598be8e423d2aeab4d6936804fdab6aa5d10200ca8c0dc15c3fe29b",
+      "id": "09c32e8fee47eb70861e3b64d914d045cade92da69949c4b401fbe9c6c194552",
       "reason": "Adds symbols/calls and registry resources and appends four tags patterns; old tags capture names/ranges/multiplicity are retained and six-fixture tags gain three definitions per dialect. Observation: resources",
       "migration": "Follow docs/specs/code-intelligence-queries.md and docs/specs/migrations-cst-contract.md: load matching resources, process match-local groups, retain syntactic ambiguity/opaque/recovery and consumer-owned context; minor 0.x release decision remains separate. Review this exact manifest and new source oracle independently; no owner authentication is implied.",
       "expires": "2027-01-09"
