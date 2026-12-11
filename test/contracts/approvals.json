@@ -1,5 +1,18 @@
 {
-  "base": null,
-  "input_digest": null,
-  "entries": []
+  "base": "9a8c3f2591c9903c33c439d5ce2c416f5abb822e",
+  "input_digest": "87efe2144ff1cd604935b31e23fdc49602e2d0e42c08f9d20316f01045476b3f",
+  "entries": [
+    {
+      "id": "0fe8d1003aa281a684ff2e7eb720c81c4710ebe86d872a9a376b0da6ee683ed9",
+      "reason": "A Case value that starts with a comparison was read as an arithmetic expression, so `Case a > 1 And b < 2` became `a > (1 And b) < 2` (with an ERROR node in vba). It is now read as a condition, like the condition after `If`. This adds condition_binary_expression and parenthesized_condition_expression to the possible children of case_expression. No child type is removed.",
+      "migration": "Case a > 1 And b < 2 / Or: was comparison_expression(comparison_expression(a, >, binary_expression(1 And b)), <, 2); now condition_binary_expression(comparison_expression, comparison_expression), And tighter than Or. Case (a > 1) And (b < 2): was binary_expression of two parenthesized_expression; now condition_binary_expression of two parenthesized_condition_expression. Case (a > 1 And b < 2), Case (x) and Case (1 + 2): parenthesized_expression becomes parenthesized_condition_expression with the same child. Highlights: (condition_binary_expression) @operator now also matches Case conditions, so the whole condition gets an @operator capture in addition to the captures of the individual operators. Case obj Is Nothing, Case Is > 10, Case 1 To 5 and Case 5 keep their trees. Code that reads the children of case_expression should accept the two new types. The maintainers validate xlflow lint separately.",
+      "expires": "2027-03-31"
+    },
+    {
+      "id": "641ce7510ef70f4e12627cbe9fff4f05be1162ad73435db1ece97982befde6a0",
+      "reason": "A Case value that starts with a comparison was read as an arithmetic expression, so `Case a > 1 And b < 2` became `a > (1 And b) < 2` (with an ERROR node in vba). It is now read as a condition, like the condition after `If`. This adds condition_binary_expression and parenthesized_condition_expression to the possible children of case_expression. No child type is removed.",
+      "migration": "Case a > 1 And b < 2 / Or: was comparison_expression(comparison_expression(a, >, binary_expression(1 And b)), <, 2); now condition_binary_expression(comparison_expression, comparison_expression), And tighter than Or. Case (a > 1) And (b < 2): was binary_expression of two parenthesized_expression; now condition_binary_expression of two parenthesized_condition_expression. Case (a > 1 And b < 2), Case (x) and Case (1 + 2): parenthesized_expression becomes parenthesized_condition_expression with the same child. Highlights: (condition_binary_expression) @operator now also matches Case conditions, so the whole condition gets an @operator capture in addition to the captures of the individual operators. Case obj Is Nothing, Case Is > 10, Case 1 To 5 and Case 5 keep their trees. Code that reads the children of case_expression should accept the two new types. The maintainers validate xlflow lint separately.",
+      "expires": "2027-03-31"
+    }
+  ]
 }
