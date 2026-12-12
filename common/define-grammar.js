@@ -2672,10 +2672,10 @@ module.exports = function defineGrammar(dialect) {
           ...(isVB6 ? [$.comparison_expression] : []),
         ),
 
-      // Both sides may contain logical values. Left-only recursion forces
-      // `a = b Or c = d And e = f` into `(a = b Or c = d) And e = f`.
-      // VB6 must reduce comparisons through the same hidden unit on both sides
-      // so that the right-hand logical reading survives to apply precedence.
+      // Or needs a logical value on its right so And can bind there first.
+      // Keep And left-recursive: it binds more tightly and associates left.
+      // VB6 must reduce Or's right comparison through the same hidden unit as
+      // its left comparison so that the right-hand logical reading survives.
       logical_value_expression: ($) =>
         prec.dynamic(
           1,
@@ -2685,7 +2685,7 @@ module.exports = function defineGrammar(dialect) {
               seq(
                 choice(logicalComparison($), $._expression),
                 caseInsensitive("And"),
-                choice(logicalComparison($), $.logical_value_expression),
+                $.comparison_expression,
               ),
             ),
             prec.left(5, seq(logicalComparison($), caseInsensitive("And"), $._expression)),
@@ -2694,7 +2694,7 @@ module.exports = function defineGrammar(dialect) {
               seq(
                 $.logical_value_expression,
                 caseInsensitive("And"),
-                choice($.logical_value_expression, logicalComparison($), $._expression),
+                choice($.comparison_expression, $._expression),
               ),
             ),
             prec.left(

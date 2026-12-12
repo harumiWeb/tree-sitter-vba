@@ -86,10 +86,10 @@ int main(int argc, char **argv) {
   const TSLanguage *a = raw_language(), *b = packed_language();
   REQUIRE(sizeof(uint16_t) == 2 && sizeof(uint32_t) == 4);
   REQUIRE(a->abi_version == 15 && b->abi_version == 15);
-  REQUIRE(a->state_count == 16080 && b->state_count == 16080);
+  REQUIRE(a->state_count == 16069 && b->state_count == 16069);
   REQUIRE(a->symbol_count == 419 && b->symbol_count == 419);
   REQUIRE(a->token_count == 181 && b->token_count == 181);
-  REQUIRE(a->large_state_count == 7545 && b->large_state_count == 6500);
+  REQUIRE(a->large_state_count == 7536 && b->large_state_count == 6500);
   REQUIRE(raw_map_count() == a->state_count - a->large_state_count);
   REQUIRE(packed_map_count() == b->state_count - b->large_state_count);
   REQUIRE(raw_action_count() == packed_action_count());
@@ -129,7 +129,7 @@ int main(int argc, char **argv) {
     }
   }
   REQUIRE(!fclose(before) && !fclose(after));
-  printf("{\"lookupEntries\":%llu,\"zeroEntries\":%llu,\"terminalEntries\":%llu,\"gotoEntries\":%llu,\"lookaheadSequences\":16080,\"differences\":0,\"rawLargeStates\":7545,\"packedLargeStates\":6500,\"rawSmallValues\":%u,\"packedSmallValues\":%u,\"rawMaxMapOffset\":%u,\"packedMaxMapOffset\":%u}\n",
+  printf("{\"lookupEntries\":%llu,\"zeroEntries\":%llu,\"terminalEntries\":%llu,\"gotoEntries\":%llu,\"lookaheadSequences\":16069,\"differences\":0,\"rawLargeStates\":7536,\"packedLargeStates\":6500,\"rawSmallValues\":%u,\"packedSmallValues\":%u,\"rawMaxMapOffset\":%u,\"packedMaxMapOffset\":%u}\n",
     (unsigned long long)entries, (unsigned long long)zero, (unsigned long long)terminals,
     (unsigned long long)gotos,
     raw_small_count(), packed_small_count(), raw_max_map, packed_max_map);

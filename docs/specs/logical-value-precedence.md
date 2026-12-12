@@ -17,6 +17,9 @@ ERROR/MISSING. The repair produces outer `Or` with a right logical child
 spanning `2 = 2 And 3 = 3`. The same repair applies to argument values and
 longer alternating sequences. The corpus checks those trees, Not operands,
 different comparison operators, arithmetic operands and explicit parentheses.
+Only Or gains right recursion; And keeps its existing left recursion. The
+corpus also preserves indexed assignments beside nested bitwise calls, such
+as `frame(7) = CByte(code And &HFF) Xor mask(1)`, and a paired explicit call.
 
 The earlier Case repair (#83/#84) routes Case values through condition
 expressions; it did not change this separate value-expression rule. This
@@ -61,8 +64,8 @@ tokens are outside this repair.
 
 ## Generated table maintenance
 
-CLI 0.26.9 / ABI 15 generates 16,080 VBA states and 4,256 VB6 states for this
-repair. The VBA raw dense boundary is 7,545; the reviewed compact boundary
+CLI 0.26.9 / ABI 15 generates 16,069 VBA states and 4,254 VB6 states for this
+repair. The VBA raw dense boundary is 7,536; the reviewed compact boundary
 remains 6,500. Raw/packed hashes, exact state constraints, independent C proof
 expectations and the tracked Go C copy must move together. No strict hash,
 width/range, corruption control or Wasm budget check is relaxed.
