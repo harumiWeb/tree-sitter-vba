@@ -2,6 +2,16 @@
 
 All notable changes to tree-sitter-vba will be documented in this file.
 
+## [v0.15.1]
+
+### Added
+
+- GitHub Releases now include generated C parser archives for VBA and VB6,
+  a provenance manifest (`c-parsers.json`), and checksums (`SHA256SUMS`) (#90).
+  The standalone VBA Wasm and its checksum continue to ship alongside them.
+  See the [C release artifacts guide](docs/specs/c-release-artifacts.md)
+  for archive contents and build instructions.
+
 ## [v0.15.0]
 
 ### Added
