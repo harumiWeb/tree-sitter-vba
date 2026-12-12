@@ -25,8 +25,8 @@ before the attempt. Successful regeneration restores the same reviewed bytes.
 The tracked Go copy is not overwritten by a failed generation attempt; its
 artifact check rejects the invalid generated counterpart.
 
-The transformation changes only `LARGE_STATE_COUNT` (7,527 to 6,500) and the
-three parse-storage arrays. States 6,500 through 7,526 (1,027 rows) move to the existing
+The transformation changes only `LARGE_STATE_COUNT` (7,545 to 6,500) and the
+three parse-storage arrays. States 6,500 through 7,544 (1,045 rows) move to the existing
 sparse format. All state/symbol/action IDs, lexer/keyword modes, aliases, action
 arrays, metadata, ABI 15 and runtime contracts stay unchanged. The sparse map
 is indexed by `state - large_state_count`; new rows are prepended and every
@@ -41,7 +41,7 @@ the earlier estimate but preserves the iterator behavior of the dense rows.
 
 `pnpm test:parser-layout` regenerates VBA and runs an independent compiled-C
 consumer of both results. It does not use the transformer to interpret tables.
-It checks every one of 6,727,883 state/symbol lookups, including zero/default
+It checks every one of 6,737,520 state/symbol lookups, including zero/default
 values, terminal action entries and nonterminal gotos, and all lookahead
 sequences. Alias-only symbols and error sentinels are not legal raw lookup
 indices. Runtime sentinel short-circuits are outside this generated-table
@@ -54,8 +54,9 @@ successful regeneration, independent artifact guards, and real Git autocrlf
 checkouts with strict Go-copy corruption checks.
 
 Issue #93 selects the fixed 6,500 boundary after comparing storage and parse
-costs. This moves 1,011 more states than the previous 7,511 layout; the canonical
-raw boundary remains 7,527. The proof requires these exact raw/packed boundaries
+costs. On that original grammar it moved 1,011 more states than the previous
+7,511 layout. The raw boundary is 7,545 after the Issue #95 grammar repair.
+The proof requires these exact raw/packed boundaries
 and its negative control corrupts an action in the first moved sparse row.
 The existing Wasm size gate remains unchanged. A 7 MiB planning target and
 the observed-performance reference points (+5% large-fixture median and

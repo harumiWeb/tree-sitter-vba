@@ -1,3 +1,12 @@
+# Item312: logical value CST precedence
+
+- [x] Confirm fixed downstream snapshots, upstream pin/main, Issue83/PR84 and authoritative precedence; save bare generated dialect evidence under `reports/item312/`.
+- [x] Reproduce assignment/argument And-after-Or defect, search duplicates, create Issue95 with validated UTF-8 body and decoded readback.
+- [x] Extend logical value right recursion with VB6's existing hidden comparison reduction; preserve node kinds, condition/Case controls, boundary6500 and strict artifact guards.
+- [x] Add shared exact corpus; regenerate both dialects, derive audited raw/packed pins, synchronize Go C and prove all table lookups/iterators with corruption control.
+- [ ] Freeze local implementation commit; run fixed-SHA contract/Query Pack, full checks, Go, examples/captures and Wasm budgets; report exact policy decisions and known condition limitations for independent review.
+- No PR, push, merge, release, downstream edits or external comments in this dispatch.
+
 # Item257: PR86 main integration
 
 - Preserve initial clean tracked state and all ignored build evidence in `tmp/item257/before-build`.

@@ -2672,6 +2672,10 @@ module.exports = function defineGrammar(dialect) {
           ...(isVB6 ? [$.comparison_expression] : []),
         ),
 
+      // Both sides may contain logical values. Left-only recursion forces
+      // `a = b Or c = d And e = f` into `(a = b Or c = d) And e = f`.
+      // VB6 must reduce comparisons through the same hidden unit on both sides
+      // so that the right-hand logical reading survives to apply precedence.
       logical_value_expression: ($) =>
         prec.dynamic(
           1,
@@ -2681,7 +2685,7 @@ module.exports = function defineGrammar(dialect) {
               seq(
                 choice(logicalComparison($), $._expression),
                 caseInsensitive("And"),
-                $.comparison_expression,
+                choice(logicalComparison($), $.logical_value_expression),
               ),
             ),
             prec.left(5, seq(logicalComparison($), caseInsensitive("And"), $._expression)),
@@ -2690,7 +2694,7 @@ module.exports = function defineGrammar(dialect) {
               seq(
                 $.logical_value_expression,
                 caseInsensitive("And"),
-                choice($.comparison_expression, $._expression),
+                choice($.logical_value_expression, logicalComparison($), $._expression),
               ),
             ),
             prec.left(
@@ -2698,7 +2702,7 @@ module.exports = function defineGrammar(dialect) {
               seq(
                 choice(logicalComparison($), $._expression),
                 caseInsensitive("Or"),
-                $.comparison_expression,
+                choice(logicalComparison($), $.logical_value_expression),
               ),
             ),
             prec.left(4, seq(logicalComparison($), caseInsensitive("Or"), $._expression)),
@@ -2707,7 +2711,7 @@ module.exports = function defineGrammar(dialect) {
               seq(
                 $.logical_value_expression,
                 caseInsensitive("Or"),
-                choice($.comparison_expression, $._expression),
+                choice($.logical_value_expression, logicalComparison($), $._expression),
               ),
             ),
           ),

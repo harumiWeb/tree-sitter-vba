@@ -29,6 +29,7 @@ root: .   (shared grammar core in common/, dialect dirs vba/ and vb6/, VB6 corpu
 │   │   ├── form-component-references.md
 │   │   ├── conditional-event-attributes.md
 │   │   ├── inline-statement-sequences.md
+│   │   ├── logical-value-precedence.md
 │   │   ├── cst-compatibility.md
 │   │   ├── extraction-benchmark.md
 │   │   ├── code-intelligence-queries.md
