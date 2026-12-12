@@ -2,6 +2,16 @@
 
 All notable changes to tree-sitter-vba will be documented in this file.
 
+## Unreleased
+
+### Fixed
+
+- Comparison-containing value expressions now group `A Or B And C` as
+  `A Or (B And C)` in assignments and arguments in VBA and VB6 (#95).
+  The existing `logical_value_expression` node kind remains; nested child
+  ranges change, affecting custom whole-node captures. See the
+  [migration and limits](docs/specs/logical-value-precedence.md).
+
 ## [v0.15.1]
 
 ### Added

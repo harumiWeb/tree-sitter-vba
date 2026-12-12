@@ -1,0 +1,978 @@
+==================
+Logical value precedence in value contexts
+==================
+
+Sub Probe()
+    ' mixed
+    result = 1 = 1 Or 2 = 2 And 3 = 3
+    ' reverse
+    result = 1 = 1 And 2 = 2 Or 3 = 3
+    ' alternating
+    result = a = b Or c <> d And e < f Or g >= h And i <= j
+    ' not
+    result = Not a = b Or c = d And e = f
+    ' not-right
+    result = a = b Or Not c = d And e = f
+    ' explicit-left
+    result = (a = b Or c = d) And e = f
+    ' explicit-right
+    result = a = b Or (c = d And e = f)
+    ' whole-group
+    result = (a = b Or c = d And e = f)
+    ' same-and
+    result = a = b And c = d And e = f
+    ' same-or
+    result = a = b Or c = d Or e = f
+    ' boolean
+    result = True Or False And False
+    ' boolean-not
+    result = Not True And False Or True
+    ' bitwise
+    result = 1 Or 2 And 4
+    ' mixed-types
+    result = True Or 1 = 2 And False
+    ' compare-right
+    result = True Or False And 1 = 2
+    ' arithmetic
+    result = a + 1 > b * 2 Or c <> d And e <= f
+    ' identity-like
+    result = obj Is Nothing Or name Like "x*" And n > 0
+    ' simple
+    result = a = b
+    ' simple-group
+    result = (x)
+    ' arithmetic-group
+    result = (1 + 2)
+End Sub
+
+---
+
+(source_file
+  (newline)
+  (sub_declaration
+    (identifier)
+    (parameter_list)
+    (newline)
+    (comment)
+    (block
+      (newline)
+      (assignment_statement
+        (identifier)
+        (logical_value_expression
+          (comparison_expression
+            (number_literal)
+            (comparison_operator)
+            (number_literal))
+          (logical_value_expression
+            (comparison_expression
+              (number_literal)
+              (comparison_operator)
+              (number_literal))
+            (comparison_expression
+              (number_literal)
+              (comparison_operator)
+              (number_literal)))))
+      (newline)
+      (comment)
+      (newline)
+      (assignment_statement
+        (identifier)
+        (logical_value_expression
+          (logical_value_expression
+            (comparison_expression
+              (number_literal)
+              (comparison_operator)
+              (number_literal))
+            (comparison_expression
+              (number_literal)
+              (comparison_operator)
+              (number_literal)))
+          (comparison_expression
+            (number_literal)
+            (comparison_operator)
+            (number_literal))))
+      (newline)
+      (comment)
+      (newline)
+      (assignment_statement
+        (identifier)
+        (logical_value_expression
+          (logical_value_expression
+            (comparison_expression
+              (identifier)
+              (comparison_operator)
+              (identifier))
+            (logical_value_expression
+              (comparison_expression
+                (identifier)
+                (comparison_operator)
+                (identifier))
+              (comparison_expression
+                (identifier)
+                (comparison_operator)
+                (identifier))))
+          (logical_value_expression
+            (comparison_expression
+              (identifier)
+              (comparison_operator)
+              (identifier))
+            (comparison_expression
+              (identifier)
+              (comparison_operator)
+              (identifier)))))
+      (newline)
+      (comment)
+      (newline)
+      (assignment_statement
+        (identifier)
+        (logical_value_expression
+          (unary_expression
+            (comparison_expression
+              (identifier)
+              (comparison_operator)
+              (identifier)))
+          (logical_value_expression
+            (comparison_expression
+              (identifier)
+              (comparison_operator)
+              (identifier))
+            (comparison_expression
+              (identifier)
+              (comparison_operator)
+              (identifier)))))
+      (newline)
+      (comment)
+      (newline)
+      (assignment_statement
+        (identifier)
+        (logical_value_expression
+          (comparison_expression
+            (identifier)
+            (comparison_operator)
+            (identifier))
+          (logical_value_expression
+            (unary_expression
+              (comparison_expression
+                (identifier)
+                (comparison_operator)
+                (identifier)))
+            (comparison_expression
+              (identifier)
+              (comparison_operator)
+              (identifier)))))
+      (newline)
+      (comment)
+      (newline)
+      (assignment_statement
+        (identifier)
+        (logical_value_expression
+          (parenthesized_expression
+            (condition_binary_expression
+              (comparison_expression
+                (identifier)
+                (comparison_operator)
+                (identifier))
+              (comparison_expression
+                (identifier)
+                (comparison_operator)
+                (identifier))))
+          (comparison_expression
+            (identifier)
+            (comparison_operator)
+            (identifier))))
+      (newline)
+      (comment)
+      (newline)
+      (assignment_statement
+        (identifier)
+        (logical_value_expression
+          (comparison_expression
+            (identifier)
+            (comparison_operator)
+            (identifier))
+          (parenthesized_expression
+            (condition_binary_expression
+              (comparison_expression
+                (identifier)
+                (comparison_operator)
+                (identifier))
+              (comparison_expression
+                (identifier)
+                (comparison_operator)
+                (identifier))))))
+      (newline)
+      (comment)
+      (newline)
+      (assignment_statement
+        (identifier)
+        (parenthesized_expression
+          (condition_binary_expression
+            (comparison_expression
+              (identifier)
+              (comparison_operator)
+              (identifier))
+            (condition_binary_expression
+              (comparison_expression
+                (identifier)
+                (comparison_operator)
+                (identifier))
+              (comparison_expression
+                (identifier)
+                (comparison_operator)
+                (identifier))))))
+      (newline)
+      (comment)
+      (newline)
+      (assignment_statement
+        (identifier)
+        (logical_value_expression
+          (logical_value_expression
+            (comparison_expression
+              (identifier)
+              (comparison_operator)
+              (identifier))
+            (comparison_expression
+              (identifier)
+              (comparison_operator)
+              (identifier)))
+          (comparison_expression
+            (identifier)
+            (comparison_operator)
+            (identifier))))
+      (newline)
+      (comment)
+      (newline)
+      (assignment_statement
+        (identifier)
+        (logical_value_expression
+          (logical_value_expression
+            (comparison_expression
+              (identifier)
+              (comparison_operator)
+              (identifier))
+            (comparison_expression
+              (identifier)
+              (comparison_operator)
+              (identifier)))
+          (comparison_expression
+            (identifier)
+            (comparison_operator)
+            (identifier))))
+      (newline)
+      (comment)
+      (newline)
+      (assignment_statement
+        (identifier)
+        (binary_expression
+          (boolean_literal)
+          (binary_expression
+            (boolean_literal)
+            (boolean_literal))))
+      (newline)
+      (comment)
+      (newline)
+      (assignment_statement
+        (identifier)
+        (binary_expression
+          (binary_expression
+            (unary_expression
+              (boolean_literal))
+            (boolean_literal))
+          (boolean_literal)))
+      (newline)
+      (comment)
+      (newline)
+      (assignment_statement
+        (identifier)
+        (binary_expression
+          (number_literal)
+          (binary_expression
+            (number_literal)
+            (number_literal))))
+      (newline)
+      (comment)
+      (newline)
+      (assignment_statement
+        (identifier)
+        (logical_value_expression
+          (boolean_literal)
+          (logical_value_expression
+            (comparison_expression
+              (number_literal)
+              (comparison_operator)
+              (number_literal))
+            (boolean_literal))))
+      (newline)
+      (comment)
+      (newline)
+      (assignment_statement
+        (identifier)
+        (logical_value_expression
+          (boolean_literal)
+          (logical_value_expression
+            (boolean_literal)
+            (comparison_expression
+              (number_literal)
+              (comparison_operator)
+              (number_literal)))))
+      (newline)
+      (comment)
+      (newline)
+      (assignment_statement
+        (identifier)
+        (logical_value_expression
+          (comparison_expression
+            (binary_expression
+              (identifier)
+              (number_literal))
+            (comparison_operator)
+            (binary_expression
+              (identifier)
+              (number_literal)))
+          (logical_value_expression
+            (comparison_expression
+              (identifier)
+              (comparison_operator)
+              (identifier))
+            (comparison_expression
+              (identifier)
+              (comparison_operator)
+              (identifier)))))
+      (newline)
+      (comment)
+      (newline)
+      (assignment_statement
+        (identifier)
+        (logical_value_expression
+          (comparison_expression
+            (identifier)
+            (comparison_operator)
+            (nothing_literal))
+          (logical_value_expression
+            (comparison_expression
+              (identifier)
+              (comparison_operator)
+              (string_literal))
+            (comparison_expression
+              (identifier)
+              (comparison_operator)
+              (number_literal)))))
+      (newline)
+      (comment)
+      (newline)
+      (assignment_statement
+        (identifier)
+        (comparison_expression
+          (identifier)
+          (comparison_operator)
+          (identifier)))
+      (newline)
+      (comment)
+      (newline)
+      (assignment_statement
+        (identifier)
+        (parenthesized_expression
+          (identifier)))
+      (newline)
+      (comment)
+      (newline)
+      (assignment_statement
+        (identifier)
+        (parenthesized_expression
+          (binary_expression
+            (number_literal)
+            (number_literal))))
+      (newline))
+    (end_sub_statement))
+  (newline))
+
+==================
+Logical value precedence in argument contexts
+==================
+
+Sub Probe()
+    ' mixed
+    Call Sink(1 = 1 Or 2 = 2 And 3 = 3)
+    ' reverse
+    Call Sink(1 = 1 And 2 = 2 Or 3 = 3)
+    ' alternating
+    Call Sink(a = b Or c <> d And e < f Or g >= h And i <= j)
+    ' not
+    Call Sink(Not a = b Or c = d And e = f)
+    ' not-right
+    Call Sink(a = b Or Not c = d And e = f)
+    ' explicit-left
+    Call Sink((a = b Or c = d) And e = f)
+    ' explicit-right
+    Call Sink(a = b Or (c = d And e = f))
+    ' whole-group
+    Call Sink((a = b Or c = d And e = f))
+    ' same-and
+    Call Sink(a = b And c = d And e = f)
+    ' same-or
+    Call Sink(a = b Or c = d Or e = f)
+    ' boolean
+    Call Sink(True Or False And False)
+    ' boolean-not
+    Call Sink(Not True And False Or True)
+    ' bitwise
+    Call Sink(1 Or 2 And 4)
+    ' mixed-types
+    Call Sink(True Or 1 = 2 And False)
+    ' compare-right
+    Call Sink(True Or False And 1 = 2)
+    ' arithmetic
+    Call Sink(a + 1 > b * 2 Or c <> d And e <= f)
+    ' identity-like
+    Call Sink(obj Is Nothing Or name Like "x*" And n > 0)
+    ' simple
+    Call Sink(a = b)
+    ' simple-group
+    Call Sink((x))
+    ' arithmetic-group
+    Call Sink((1 + 2))
+End Sub
+
+---
+
+(source_file
+  (newline)
+  (sub_declaration
+    (identifier)
+    (parameter_list)
+    (newline)
+    (comment)
+    (block
+      (newline)
+      (call_statement
+        (identifier)
+        (argument_list
+          (logical_value_expression
+            (comparison_expression
+              (number_literal)
+              (comparison_operator)
+              (number_literal))
+            (logical_value_expression
+              (comparison_expression
+                (number_literal)
+                (comparison_operator)
+                (number_literal))
+              (comparison_expression
+                (number_literal)
+                (comparison_operator)
+                (number_literal))))))
+      (newline)
+      (comment)
+      (newline)
+      (call_statement
+        (identifier)
+        (argument_list
+          (logical_value_expression
+            (logical_value_expression
+              (comparison_expression
+                (number_literal)
+                (comparison_operator)
+                (number_literal))
+              (comparison_expression
+                (number_literal)
+                (comparison_operator)
+                (number_literal)))
+            (comparison_expression
+              (number_literal)
+              (comparison_operator)
+              (number_literal)))))
+      (newline)
+      (comment)
+      (newline)
+      (call_statement
+        (identifier)
+        (argument_list
+          (logical_value_expression
+            (logical_value_expression
+              (comparison_expression
+                (identifier)
+                (comparison_operator)
+                (identifier))
+              (logical_value_expression
+                (comparison_expression
+                  (identifier)
+                  (comparison_operator)
+                  (identifier))
+                (comparison_expression
+                  (identifier)
+                  (comparison_operator)
+                  (identifier))))
+            (logical_value_expression
+              (comparison_expression
+                (identifier)
+                (comparison_operator)
+                (identifier))
+              (comparison_expression
+                (identifier)
+                (comparison_operator)
+                (identifier))))))
+      (newline)
+      (comment)
+      (newline)
+      (call_statement
+        (identifier)
+        (argument_list
+          (logical_value_expression
+            (unary_expression
+              (comparison_expression
+                (identifier)
+                (comparison_operator)
+                (identifier)))
+            (logical_value_expression
+              (comparison_expression
+                (identifier)
+                (comparison_operator)
+                (identifier))
+              (comparison_expression
+                (identifier)
+                (comparison_operator)
+                (identifier))))))
+      (newline)
+      (comment)
+      (newline)
+      (call_statement
+        (identifier)
+        (argument_list
+          (logical_value_expression
+            (comparison_expression
+              (identifier)
+              (comparison_operator)
+              (identifier))
+            (logical_value_expression
+              (unary_expression
+                (comparison_expression
+                  (identifier)
+                  (comparison_operator)
+                  (identifier)))
+              (comparison_expression
+                (identifier)
+                (comparison_operator)
+                (identifier))))))
+      (newline)
+      (comment)
+      (newline)
+      (call_statement
+        (identifier)
+        (argument_list
+          (logical_value_expression
+            (parenthesized_expression
+              (condition_binary_expression
+                (comparison_expression
+                  (identifier)
+                  (comparison_operator)
+                  (identifier))
+                (comparison_expression
+                  (identifier)
+                  (comparison_operator)
+                  (identifier))))
+            (comparison_expression
+              (identifier)
+              (comparison_operator)
+              (identifier)))))
+      (newline)
+      (comment)
+      (newline)
+      (call_statement
+        (identifier)
+        (argument_list
+          (logical_value_expression
+            (comparison_expression
+              (identifier)
+              (comparison_operator)
+              (identifier))
+            (parenthesized_expression
+              (condition_binary_expression
+                (comparison_expression
+                  (identifier)
+                  (comparison_operator)
+                  (identifier))
+                (comparison_expression
+                  (identifier)
+                  (comparison_operator)
+                  (identifier)))))))
+      (newline)
+      (comment)
+      (newline)
+      (call_statement
+        (identifier)
+        (argument_list
+          (parenthesized_expression
+            (condition_binary_expression
+              (comparison_expression
+                (identifier)
+                (comparison_operator)
+                (identifier))
+              (condition_binary_expression
+                (comparison_expression
+                  (identifier)
+                  (comparison_operator)
+                  (identifier))
+                (comparison_expression
+                  (identifier)
+                  (comparison_operator)
+                  (identifier)))))))
+      (newline)
+      (comment)
+      (newline)
+      (call_statement
+        (identifier)
+        (argument_list
+          (logical_value_expression
+            (logical_value_expression
+              (comparison_expression
+                (identifier)
+                (comparison_operator)
+                (identifier))
+              (comparison_expression
+                (identifier)
+                (comparison_operator)
+                (identifier)))
+            (comparison_expression
+              (identifier)
+              (comparison_operator)
+              (identifier)))))
+      (newline)
+      (comment)
+      (newline)
+      (call_statement
+        (identifier)
+        (argument_list
+          (logical_value_expression
+            (logical_value_expression
+              (comparison_expression
+                (identifier)
+                (comparison_operator)
+                (identifier))
+              (comparison_expression
+                (identifier)
+                (comparison_operator)
+                (identifier)))
+            (comparison_expression
+              (identifier)
+              (comparison_operator)
+              (identifier)))))
+      (newline)
+      (comment)
+      (newline)
+      (call_statement
+        (identifier)
+        (argument_list
+          (binary_expression
+            (boolean_literal)
+            (binary_expression
+              (boolean_literal)
+              (boolean_literal)))))
+      (newline)
+      (comment)
+      (newline)
+      (call_statement
+        (identifier)
+        (argument_list
+          (binary_expression
+            (binary_expression
+              (unary_expression
+                (boolean_literal))
+              (boolean_literal))
+            (boolean_literal))))
+      (newline)
+      (comment)
+      (newline)
+      (call_statement
+        (identifier)
+        (argument_list
+          (binary_expression
+            (number_literal)
+            (binary_expression
+              (number_literal)
+              (number_literal)))))
+      (newline)
+      (comment)
+      (newline)
+      (call_statement
+        (identifier)
+        (argument_list
+          (logical_value_expression
+            (boolean_literal)
+            (logical_value_expression
+              (comparison_expression
+                (number_literal)
+                (comparison_operator)
+                (number_literal))
+              (boolean_literal)))))
+      (newline)
+      (comment)
+      (newline)
+      (call_statement
+        (identifier)
+        (argument_list
+          (logical_value_expression
+            (boolean_literal)
+            (logical_value_expression
+              (boolean_literal)
+              (comparison_expression
+                (number_literal)
+                (comparison_operator)
+                (number_literal))))))
+      (newline)
+      (comment)
+      (newline)
+      (call_statement
+        (identifier)
+        (argument_list
+          (logical_value_expression
+            (comparison_expression
+              (binary_expression
+                (identifier)
+                (number_literal))
+              (comparison_operator)
+              (binary_expression
+                (identifier)
+                (number_literal)))
+            (logical_value_expression
+              (comparison_expression
+                (identifier)
+                (comparison_operator)
+                (identifier))
+              (comparison_expression
+                (identifier)
+                (comparison_operator)
+                (identifier))))))
+      (newline)
+      (comment)
+      (newline)
+      (call_statement
+        (identifier)
+        (argument_list
+          (logical_value_expression
+            (comparison_expression
+              (identifier)
+              (comparison_operator)
+              (nothing_literal))
+            (logical_value_expression
+              (comparison_expression
+                (identifier)
+                (comparison_operator)
+                (string_literal))
+              (comparison_expression
+                (identifier)
+                (comparison_operator)
+                (number_literal))))))
+      (newline)
+      (comment)
+      (newline)
+      (call_statement
+        (identifier)
+        (argument_list
+          (comparison_expression
+            (identifier)
+            (comparison_operator)
+            (identifier))))
+      (newline)
+      (comment)
+      (newline)
+      (call_statement
+        (identifier)
+        (argument_list
+          (parenthesized_expression
+            (identifier))))
+      (newline)
+      (comment)
+      (newline)
+      (call_statement
+        (identifier)
+        (argument_list
+          (parenthesized_expression
+            (binary_expression
+              (number_literal)
+              (number_literal)))))
+      (newline))
+    (end_sub_statement))
+  (newline))
+
+==================
+Logical value change preserves conditions and branch fields
+==================
+
+Sub Probe()
+    If a = b Or c = d And e = f Then result = 1 Else result = 2
+    If (a = b Or c = d) And e = f Then result = 3
+    If Not True And False Or True Then result = 4
+    While a = b Or c = d And e = f
+        result = 5
+    Wend
+    Do While a = b Or c = d And e = f
+        result = 6
+    Loop
+End Sub
+
+---
+
+(source_file
+  (newline)
+  (sub_declaration
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (single_line_if_statement
+        (condition_binary_expression
+          (comparison_expression
+            (identifier)
+            (comparison_operator)
+            (identifier))
+          (condition_binary_expression
+            (comparison_expression
+              (identifier)
+              (comparison_operator)
+              (identifier))
+            (comparison_expression
+              (identifier)
+              (comparison_operator)
+              (identifier))))
+        (assignment_statement
+          (identifier)
+          (number_literal))
+        (assignment_statement
+          (identifier)
+          (number_literal)))
+      (newline)
+      (single_line_if_statement
+        (condition_binary_expression
+          (parenthesized_condition_expression
+            (condition_binary_expression
+              (comparison_expression
+                (identifier)
+                (comparison_operator)
+                (identifier))
+              (comparison_expression
+                (identifier)
+                (comparison_operator)
+                (identifier))))
+          (comparison_expression
+            (identifier)
+            (comparison_operator)
+            (identifier)))
+        (assignment_statement
+          (identifier)
+          (number_literal)))
+      (newline)
+      (single_line_if_statement
+        (binary_expression
+          (binary_expression
+            (unary_expression
+              (boolean_literal))
+            (boolean_literal))
+          (boolean_literal))
+        (assignment_statement
+          (identifier)
+          (number_literal)))
+      (newline)
+      (while_statement
+        (condition_binary_expression
+          (comparison_expression
+            (identifier)
+            (comparison_operator)
+            (identifier))
+          (condition_binary_expression
+            (comparison_expression
+              (identifier)
+              (comparison_operator)
+              (identifier))
+            (comparison_expression
+              (identifier)
+              (comparison_operator)
+              (identifier))))
+        (newline)
+        (block
+          (assignment_statement
+            (identifier)
+            (number_literal))
+          (newline)))
+      (newline)
+      (do_statement
+        (do_condition
+          (condition_binary_expression
+            (comparison_expression
+              (identifier)
+              (comparison_operator)
+              (identifier))
+            (condition_binary_expression
+              (comparison_expression
+                (identifier)
+                (comparison_operator)
+                (identifier))
+              (comparison_expression
+                (identifier)
+                (comparison_operator)
+                (identifier)))))
+        (newline)
+        (block
+          (assignment_statement
+            (identifier)
+            (number_literal))
+          (newline)))
+      (newline))
+    (end_sub_statement))
+  (newline))
+
+==================
+Indexed assignment beside bitwise calls retains its target
+==================
+
+Sub Probe()
+    frame(7) = CByte(code And &HFF) Xor mask(1)
+    Call Sink((7) = CByte(code And &HFF) Xor mask(1))
+End Sub
+
+---
+
+(source_file
+  (newline)
+  (sub_declaration
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (assignment_statement
+        (call_expression
+          (identifier)
+          (argument_list
+            (number_literal)))
+        (binary_expression
+          (call_expression
+            (identifier)
+            (argument_list
+              (binary_expression
+                (identifier)
+                (number_literal))))
+          (call_expression
+            (identifier)
+            (argument_list
+              (number_literal)))))
+      (newline)
+      (call_statement
+        (identifier)
+        (argument_list
+          (comparison_expression
+            (parenthesized_expression
+              (number_literal))
+            (comparison_operator)
+            (binary_expression
+              (call_expression
+                (identifier)
+                (argument_list
+                  (binary_expression
+                    (identifier)
+                    (number_literal))))
+              (call_expression
+                (identifier)
+                (argument_list
+                  (number_literal)))))))
+      (newline))
+    (end_sub_statement))
+  (newline))

@@ -21,7 +21,7 @@ test("only the reviewed generator snapshot is compacted, deterministically and i
   assert.doesNotThrow(() => checkPackedVbaParser(packed));
   assert.throws(() => checkPackedVbaParser(raw), /not the reviewed packed parser/);
   assert.throws(() => compactVbaParser(raw + "\n"), /unknown raw parser/);
-  assert.throws(() => compactVbaParser(raw.replace("LARGE_STATE_COUNT 7527", "LARGE_STATE_COUNT 65536")), /unknown raw parser/);
+  assert.throws(() => compactVbaParser(raw.replace("LARGE_STATE_COUNT 7536", "LARGE_STATE_COUNT 65536")), /unknown raw parser/);
   assert.throws(() => compactVbaParser(packed.replace("LARGE_STATE_COUNT 6500", "LARGE_STATE_COUNT 6499")), /unknown raw parser/);
   assert.throws(() => compactVbaParser(raw.replaceAll("\n", "\r\n")), /unknown raw parser/);
   assert.doesNotThrow(() => assertGeneratorVersion("0.26.9"));
@@ -37,9 +37,9 @@ test("independent compiled runtime lookups and iterator order agree; storage cor
     const evidence = join(temp, "good"), good = run(packedPath, evidence);
     assert.equal(good.status, 0, good.stdout + good.stderr);
     const proof = JSON.parse(readFileSync(join(evidence, "comparison.json")));
-    assert.equal(proof.lookupEntries, 6727883);
-    assert.equal(proof.lookaheadSequences, 16057);
-    assert.equal(proof.rawLargeStates, 7527);
+    assert.equal(proof.lookupEntries, 6732911);
+    assert.equal(proof.lookaheadSequences, 16069);
+    assert.equal(proof.rawLargeStates, 7536);
     assert.equal(proof.packedLargeStates, 6500);
     assert.equal("sentinelEntryChecks" in proof, false);
     assert.equal(proof.sentinelValidation.performed, false);

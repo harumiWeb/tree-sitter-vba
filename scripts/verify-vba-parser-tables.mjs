@@ -13,7 +13,7 @@ const hash = (v) => createHash("sha256").update(v).digest("hex");
 // and LARGE_STATE_COUNT must stay byte-identical (lex/keyword/actions/aliases).
 function nonTable(source) {
   return source
-    .replace(/^\/\* VBA table layout v1: 1027 trailing dense states stored sparsely\. \*\/\n/, "")
+    .replace(/^\/\* VBA table layout v1: 1036 trailing dense states stored sparsely\. \*\/\n/, "")
     .replace(/^#define LARGE_STATE_COUNT \d+$/m, "#define LARGE_STATE_COUNT storage_boundary")
     .replace(/^static const uint16_t ts_parse_table\[LARGE_STATE_COUNT\]\[SYMBOL_COUNT\] = \{[\s\S]*?^\};/m, "DENSE_STORAGE")
     .replace(/^static const uint16_t ts_small_parse_table\[\] = \{[\s\S]*?^\};/m, "SPARSE_STORAGE")
