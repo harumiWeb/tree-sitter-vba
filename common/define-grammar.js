@@ -1370,8 +1370,10 @@ module.exports = function defineGrammar(dialect) {
           // `Case Is ...` above is the distinct leading-`Is` range/comparison
           // form. A comparison beginning with an expression is also a valid
           // case value, notably `obj Is Nothing` in `Select Case True/False`.
-          $.comparison_expression,
-          $._expression,
+          // Read it as a condition, so `And`/`Or` join whole comparisons
+          // (`Case a > 1 And b < 2`) as they do after `If`, instead of
+          // binding to the operand next to them.
+          $._condition_expression,
         ),
 
       // Separate inline and multiline control forms, then alias them at use sites.

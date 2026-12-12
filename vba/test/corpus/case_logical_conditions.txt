@@ -1,0 +1,284 @@
+==================
+Case clauses group And/Or between comparisons
+==================
+
+Sub Test()
+    Select Case True
+        Case a > 1 And b < 2
+        Case x = 1 Or x = 2
+        Case obj Is Nothing And n = 0, other = 1
+    End Select
+End Sub
+
+---
+
+(source_file
+  (newline)
+  (sub_declaration
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (select_statement
+        (boolean_literal)
+        (newline)
+        (case_clause
+          (case_expression
+            (condition_binary_expression
+              (comparison_expression
+                (identifier)
+                (comparison_operator)
+                (number_literal))
+              (comparison_expression
+                (identifier)
+                (comparison_operator)
+                (number_literal))))
+          (newline))
+        (case_clause
+          (case_expression
+            (condition_binary_expression
+              (comparison_expression
+                (identifier)
+                (comparison_operator)
+                (number_literal))
+              (comparison_expression
+                (identifier)
+                (comparison_operator)
+                (number_literal))))
+          (newline))
+        (case_clause
+          (case_expression
+            (condition_binary_expression
+              (comparison_expression
+                (identifier)
+                (comparison_operator)
+                (nothing_literal))
+              (comparison_expression
+                (identifier)
+                (comparison_operator)
+                (number_literal))))
+          (case_expression
+            (comparison_expression
+              (identifier)
+              (comparison_operator)
+              (number_literal)))
+          (newline)))
+      (newline))
+    (end_sub_statement))
+  (newline))
+
+==================
+Case clauses with explicit parentheses around comparisons
+==================
+
+Sub Test()
+    Select Case True
+        Case (a > 1) And (b < 2)
+        Case (a > 1 And b < 2)
+    End Select
+End Sub
+
+---
+
+(source_file
+  (newline)
+  (sub_declaration
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (select_statement
+        (boolean_literal)
+        (newline)
+        (case_clause
+          (case_expression
+            (condition_binary_expression
+              (parenthesized_condition_expression
+                (comparison_expression
+                  (identifier)
+                  (comparison_operator)
+                  (number_literal)))
+              (parenthesized_condition_expression
+                (comparison_expression
+                  (identifier)
+                  (comparison_operator)
+                  (number_literal)))))
+          (newline))
+        (case_clause
+          (case_expression
+            (parenthesized_condition_expression
+              (condition_binary_expression
+                (comparison_expression
+                  (identifier)
+                  (comparison_operator)
+                  (number_literal))
+                (comparison_expression
+                  (identifier)
+                  (comparison_operator)
+                  (number_literal)))))
+          (newline)))
+      (newline))
+    (end_sub_statement))
+  (newline))
+
+==================
+Case clauses with simple parenthesized values
+==================
+
+Sub Test()
+    Select Case True
+        Case (x)
+        Case (1 + 2)
+    End Select
+End Sub
+
+---
+
+(source_file
+  (newline)
+  (sub_declaration
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (select_statement
+        (boolean_literal)
+        (newline)
+        (case_clause
+          (case_expression
+            (parenthesized_condition_expression
+              (identifier)))
+          (newline))
+        (case_clause
+          (case_expression
+            (parenthesized_condition_expression
+              (binary_expression
+                (number_literal)
+                (number_literal))))
+          (newline)))
+      (newline))
+    (end_sub_statement))
+  (newline))
+
+==================
+Case clauses mix And and Or by precedence
+==================
+
+Sub Test()
+    Select Case True
+        Case a > 1 And b < 2 Or c = 3
+        Case a > 1 Or b < 2 And c = 3
+        Case a > 1 Or b < 2
+    End Select
+End Sub
+
+---
+
+(source_file
+  (newline)
+  (sub_declaration
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (select_statement
+        (boolean_literal)
+        (newline)
+        (case_clause
+          (case_expression
+            (condition_binary_expression
+              (condition_binary_expression
+                (comparison_expression
+                  (identifier)
+                  (comparison_operator)
+                  (number_literal))
+                (comparison_expression
+                  (identifier)
+                  (comparison_operator)
+                  (number_literal)))
+              (comparison_expression
+                (identifier)
+                (comparison_operator)
+                (number_literal))))
+          (newline))
+        (case_clause
+          (case_expression
+            (condition_binary_expression
+              (comparison_expression
+                (identifier)
+                (comparison_operator)
+                (number_literal))
+              (condition_binary_expression
+                (comparison_expression
+                  (identifier)
+                  (comparison_operator)
+                  (number_literal))
+                (comparison_expression
+                  (identifier)
+                  (comparison_operator)
+                  (number_literal)))))
+          (newline))
+        (case_clause
+          (case_expression
+            (condition_binary_expression
+              (comparison_expression
+                (identifier)
+                (comparison_operator)
+                (number_literal))
+              (comparison_expression
+                (identifier)
+                (comparison_operator)
+                (number_literal))))
+          (newline)))
+      (newline))
+    (end_sub_statement))
+  (newline))
+
+==================
+Case clauses keep Is, Is Nothing, To and plain value forms
+==================
+
+Sub Test()
+    Select Case True
+        Case obj Is Nothing
+        Case Is > 10
+        Case 1 To 5
+        Case 5
+    End Select
+End Sub
+
+---
+
+(source_file
+  (newline)
+  (sub_declaration
+    (identifier)
+    (parameter_list)
+    (newline)
+    (block
+      (select_statement
+        (boolean_literal)
+        (newline)
+        (case_clause
+          (case_expression
+            (comparison_expression
+              (identifier)
+              (comparison_operator)
+              (nothing_literal)))
+          (newline))
+        (case_clause
+          (case_expression
+            (number_literal))
+          (newline))
+        (case_clause
+          (case_expression
+            (number_literal)
+            (number_literal))
+          (newline))
+        (case_clause
+          (case_expression
+            (number_literal))
+          (newline)))
+      (newline))
+    (end_sub_statement))
+  (newline))

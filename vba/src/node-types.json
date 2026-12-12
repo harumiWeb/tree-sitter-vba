@@ -1113,6 +1113,10 @@
           "named": true
         },
         {
+          "type": "condition_binary_expression",
+          "named": true
+        },
+        {
           "type": "date_literal",
           "named": true
         },
@@ -1146,6 +1150,10 @@
         },
         {
           "type": "number_literal",
+          "named": true
+        },
+        {
+          "type": "parenthesized_condition_expression",
           "named": true
         },
         {

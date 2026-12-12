@@ -2,6 +2,38 @@
 
 All notable changes to tree-sitter-vba will be documented in this file.
 
+## [Unreleased]
+
+### Fixed
+
+- `And`/`Or` in a `Case` value bound to the operands next to them instead of
+  joining the comparisons: `Case a > 1 And b < 2` was `a > (1 And b) < 2`
+  (with an `ERROR` node in `vba`). A `Case` value is now read as a condition,
+  as after `If`. Both `vba` and `vb6`.
+
+### Changed
+
+Public tree changes for `Case` values (`vba` and `vb6`; `Case obj Is Nothing`,
+`Case Is > 10`, `Case 1 To 5` and `Case 5` keep their trees):
+
+- `Case a > 1 And b < 2` and `Case a > 1 Or b < 2` are a
+  `condition_binary_expression` of two `comparison_expression`s. `And` binds
+  tighter than `Or`.
+- `Case (a > 1) And (b < 2)` was a `binary_expression` of two
+  `parenthesized_expression`s. It is now a `condition_binary_expression` of
+  two `parenthesized_condition_expression`s.
+- `Case (a > 1 And b < 2)` was a `parenthesized_expression`. It is now a
+  `parenthesized_condition_expression`.
+- Simple parenthesized values (`Case (x)`, `Case (1 + 2)`) were a
+  `parenthesized_expression`. They are now a `parenthesized_condition_expression`
+  with the same child.
+- `case_expression` in `node-types.json` gains `condition_binary_expression`
+  and `parenthesized_condition_expression` as children.
+- Highlighting: the existing `(condition_binary_expression) @operator` pattern
+  now also matches a `Case` condition, so the whole `a > 1 And b < 2` gets an
+  `@operator` capture in addition to the captures of `>` and `<`. In `vba`
+  the `<` of that example was not captured before, because of the `ERROR` node.
+
 ## [v0.14.6] - 2026-11-30
 
 All entries concern the `vb6` parser; the `vba` parser is unchanged. See
