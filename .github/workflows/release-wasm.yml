@@ -1,4 +1,4 @@
-name: Release WebAssembly parser
+name: Release parser artifacts
 
 on:
   push:
@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   release:
-    name: Build and release WebAssembly parser
+    name: Build and release WebAssembly and C parsers
     runs-on: ubuntu-latest
 
     steps:
@@ -55,13 +55,22 @@ jobs:
       - name: Create checksum
         run: sha256sum build/wasm/tree-sitter-vba.wasm > build/wasm/tree-sitter-vba.wasm.sha256
 
+      - name: Verify standalone WebAssembly checksum
+        run: sha256sum --check build/wasm/tree-sitter-vba.wasm.sha256
+
+      - name: Build and verify generated C release archives
+        run: node scripts/check-c-release.mjs build/c-release "$GITHUB_REF_NAME"
+
       - name: Create or update GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           if ! gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes
+            gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --generate-notes
           fi
           gh release upload "$GITHUB_REF_NAME" \
             build/wasm/tree-sitter-vba.wasm \
-            build/wasm/tree-sitter-vba.wasm.sha256
+            build/wasm/tree-sitter-vba.wasm.sha256 \
+            build/c-release/*.tar.gz \
+            build/c-release/c-parsers.json \
+            build/c-release/SHA256SUMS

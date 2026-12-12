@@ -43,7 +43,9 @@ Resource loading is separate from compiling queries with a consumer's chosen
 Tree-sitter binding. The browser smoke test verifies HTTP retrieval; both dialects
 compile through the pinned native CLI. Go vendoring and standalone release Wasm
 do **not** automatically include queries. Go users must deliver matching resources
-separately. Go embed APIs and new release artifacts are deferred.
+separately. Go embed APIs are deferred. The
+[generated C release archives](c-release-artifacts.md) include the registry and
+matching query files.
 
 ## Capture contracts
 

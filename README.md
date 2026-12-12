@@ -197,6 +197,12 @@ Example output:
           (string_literal))))))
 ```
 
+## Generated C release archives
+
+GitHub Releases that include the generated C assets provide a native archive
+for each dialect. See the [C release artifact contract](docs/specs/c-release-artifacts.md)
+for downloads, checksums, runtime compatibility, C build commands, and queries.
+
 ## Node.js native build requirements
 
 The npm package currently builds its native addon from source during
