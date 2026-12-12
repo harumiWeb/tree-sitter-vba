@@ -1119304,8 +1119304,8 @@ TS_PUBLIC const TSLanguage *tree_sitter_vba(void) {
     .max_reserved_word_set_size = 2,
     .metadata = {
       .major_version = 0,
-      .minor_version = 14,
-      .patch_version = 6,
+      .minor_version = 15,
+      .patch_version = 0,
     },
   };
   return &language;

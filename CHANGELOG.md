@@ -2,7 +2,21 @@
 
 All notable changes to tree-sitter-vba will be documented in this file.
 
-## [Unreleased]
+## [v0.15.0]
+
+### Added
+
+- A shared Code Intelligence Query Pack for VBA and VB6 ships in the repository,
+  the npm package, and browser builds that bundle the query resources. The
+  `queries/code-intelligence.json` registry points to `tags.scm`, `symbols.scm`
+  and `calls.scm`. Tags cover definitions including Events and external Declares.
+  Symbol matches pair role and name captures to retain declaration ownership.
+  Call matches capture the site and a structured callee when available, or mark
+  an opaque call. These are syntactic candidates. Consumers resolve names,
+  distinguish call-shaped indexing, and choose active conditional branches.
+  Go vendoring and the standalone release Wasm asset do not bundle queries.
+  Load matching resources separately when using either distribution.
+  See the [Query Pack contract](docs/specs/code-intelligence-queries.md) (#85).
 
 ### Fixed
 
@@ -10,6 +24,18 @@ All notable changes to tree-sitter-vba will be documented in this file.
   joining the comparisons: `Case a > 1 And b < 2` was `a > (1 And b) < 2`
   (with an `ERROR` node in `vba`). A `Case` value is now read as a condition,
   as after `If`. Both `vba` and `vb6`.
+- Both dialects retain exported procedure `Attribute` lines within their
+  conditional header branch, before the branch statements. Conditional `Event`
+  attributes also remain metadata in the owning branch (#74, #75).
+- VBA `.frm` and `.ctl` designer headers accept COM component references such as
+  `Object = "{GUID}#1.2#0"; "X.OCX"`. Designer resource references also accept
+  bare hexadecimal offsets such as `Picture = "X.ctx":003B` in the root header
+  and `Begin` blocks, using the existing VBA `frm_blob_reference` node shape.
+  VB6 already accepted these offsets (#77, #78).
+- VB6 selects `queries/highlights-vb6.scm`, which omits the VBA-only
+  `ptrsafe_modifier` pattern that prevented the old shared query from compiling
+  against VB6. Consumers loading highlights directly should select the query
+  for their dialect (#79).
 
 ### Changed
 
@@ -33,6 +59,28 @@ Public tree changes for `Case` values (`vba` and `vb6`; `Case obj Is Nothing`,
   now also matches a `Case` condition, so the whole `a > 1 And b < 2` gets an
   `@operator` capture in addition to the captures of `>` and `<`. In `vba`
   the `<` of that example was not captured before, because of the `ERROR` node.
+
+Other public tree changes:
+
+- In both dialects, a structured `redim_statement` with `Preserve` has an
+  optional `preserve` field containing the named `preserve_modifier` node.
+  Consumers can read the field instead of inspecting keyword text or child
+  positions. The field is absent without the modifier (#86).
+
+### Maintenance
+
+- CI compares public CST schemas, representative trees and query captures
+  against the branch or PR base. The Query Pack gate also checks grouped
+  captures and registry resources. Observed contract differences require exact
+  approvals (#79, #85).
+- The source-first extraction benchmark reports precision and recall on a fixed
+  small sample of authored annotations. CI records the measurements without
+  imposing an accuracy threshold (#80).
+- Inline the hidden literal helper without changing its public CST shape and
+  compact the generated VBA parse tables. The browser Wasm size limit remains
+  7,864,320 bytes (7.50 MiB) (#76, #78).
+- Pin the transitive development dependency `tinypool` to 2.1.2 to address
+  security advisories (#73).
 
 ## [v0.14.6] - 2026-11-30
 
