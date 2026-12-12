@@ -37,7 +37,7 @@ redim statements
 
 Sub Test()
     ReDim output(1 To rowCount, 1 To columnCount)
-    ReDim Preserve items(0 To count)
+    ReDim pReSeRvE items(0 To count), backups(1 To count)
 End Sub
 
 ---
@@ -45,28 +45,35 @@ End Sub
 (source_file
   (newline)
   (sub_declaration
-    (identifier)
-    (parameter_list)
+    name: (identifier)
+    parameters: (parameter_list)
     (newline)
-    (block
+    body: (block
       (redim_statement
         (redim_declarator
-          (identifier)
+          name: (identifier)
           (array_bounds
             (array_bound
-              (number_literal)
-              (identifier))
+              lower: (number_literal)
+              upper: (identifier))
             (array_bound
-              (number_literal)
-              (identifier)))))
+              lower: (number_literal)
+              upper: (identifier)))))
       (newline)
       (redim_statement
+        preserve: (preserve_modifier)
         (redim_declarator
-          (identifier)
+          name: (identifier)
           (array_bounds
             (array_bound
-              (number_literal)
-              (identifier)))))
+              lower: (number_literal)
+              upper: (identifier))))
+        (redim_declarator
+          name: (identifier)
+          (array_bounds
+            (array_bound
+              lower: (number_literal)
+              upper: (identifier)))))
       (newline))
-    (end_sub_statement))
+    end: (end_sub_statement))
   (newline))

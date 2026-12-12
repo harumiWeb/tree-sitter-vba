@@ -9103,7 +9103,18 @@
   {
     "type": "redim_statement",
     "named": true,
-    "fields": {},
+    "fields": {
+      "preserve": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "preserve_modifier",
+            "named": true
+          }
+        ]
+      }
+    },
     "children": {
       "multiple": true,
       "required": true,
@@ -11821,6 +11832,10 @@
   },
   {
     "type": "paramarray_modifier",
+    "named": true
+  },
+  {
+    "type": "preserve_modifier",
     "named": true
   },
   {

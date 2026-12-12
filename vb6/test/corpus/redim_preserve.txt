@@ -1,0 +1,34 @@
+==================
+ReDim Preserve retains its modifier
+==================
+
+Sub Test()
+    ReDim Preserve items(0 To count), backups(1 To count)
+End Sub
+
+---
+
+(source_file
+  (newline)
+  (sub_declaration
+    name: (identifier)
+    parameters: (parameter_list)
+    (newline)
+    body: (block
+      (redim_statement
+        preserve: (preserve_modifier)
+        (redim_declarator
+          name: (identifier)
+          (array_bounds
+            (array_bound
+              lower: (number_literal)
+              upper: (identifier))))
+        (redim_declarator
+          name: (identifier)
+          (array_bounds
+            (array_bound
+              lower: (number_literal)
+              upper: (identifier)))))
+      (newline))
+    end: (end_sub_statement))
+  (newline))

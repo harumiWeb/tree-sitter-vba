@@ -855,6 +855,8 @@ module.exports = function defineGrammar(dialect) {
 
       _redim_keyword: (_) => caseInsensitive("ReDim"),
 
+      preserve_modifier: (_) => caseInsensitive("Preserve"),
+
       with_events_modifier: (_) => caseInsensitive("WithEvents"),
 
       // VBA7 only. In VB6 `PtrSafe` is not a keyword; a Declare carrying it is an error.
@@ -1784,7 +1786,11 @@ module.exports = function defineGrammar(dialect) {
       redim_statement: ($) =>
         choice(
           ...(isVBA ? [$._ambiguous_redim_statement] : []),
-          seq($._redim_keyword, optional(caseInsensitive("Preserve")), commaSep1($.redim_declarator)),
+          seq(
+            $._redim_keyword,
+            optional(field("preserve", $.preserve_modifier)),
+            commaSep1($.redim_declarator),
+          ),
         ),
 
       _ambiguous_redim_statement: (_) =>

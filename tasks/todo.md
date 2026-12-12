@@ -1,3 +1,11 @@
+# Item257: PR86 main integration
+
+- Preserve initial clean tracked state and all ignored build evidence in `tmp/item257/before-build`.
+- Merge fetched main `021081d` into existing PR branch without rewriting history; keep Case condition and ReDim Preserve changes.
+- Regenerate with CLI 0.26.9 / ABI15; derive new raw/packed pins, synchronize Go and both schemas, retain table/Wasm gates.
+- Run full pnpm check, compiled table proof, Go, PR/push event comparisons; inspect exact CST/Query Pack differences and stale approvals before push.
+- Recheck remote head/main, normal push only if comparisons allow it; save Japanese report and latest remote CI/review snapshot, without merge/release/comments.
+
 # Item127: Pass2 display-encoding regression remediation
 
 - Start: `57d3256d57c8a60f83789740c3876d503be184b8`; base `34d5d0d9ad4c6b77352105944d482ab074544d5d`. Preserve all previous evidence; Pass2 found valid backtick text rejected by JSON-style comparison.
