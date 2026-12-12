@@ -25,8 +25,8 @@ before the attempt. Successful regeneration restores the same reviewed bytes.
 The tracked Go copy is not overwritten by a failed generation attempt; its
 artifact check rejects the invalid generated counterpart.
 
-The transformation changes only `LARGE_STATE_COUNT` (7,527 to 7,511) and the
-three parse-storage arrays. States 7,511 through 7,526 move to the existing
+The transformation changes only `LARGE_STATE_COUNT` (7,527 to 6,500) and the
+three parse-storage arrays. States 6,500 through 7,526 (1,027 rows) move to the existing
 sparse format. All state/symbol/action IDs, lexer/keyword modes, aliases, action
 arrays, metadata, ABI 15 and runtime contracts stay unchanged. The sparse map
 is indexed by `state - large_state_count`; new rows are prepended and every
@@ -52,6 +52,15 @@ deliberately corrupted sparse value. Before/after lookup buffers are u16le.
 The same test entry also exercises an isolated grammar syntax failure and
 successful regeneration, independent artifact guards, and real Git autocrlf
 checkouts with strict Go-copy corruption checks.
+
+Issue #93 selects the fixed 6,500 boundary after comparing storage and parse
+costs. This moves 1,011 more states than the previous 7,511 layout; the canonical
+raw boundary remains 7,527. The proof requires these exact raw/packed boundaries
+and its negative control corrupts an action in the first moved sparse row.
+The existing Wasm size gate remains unchanged. A 7 MiB planning target and
+the observed-performance reference points (+5% large-fixture median and
++5 microseconds small-fixture latency) are interpretation aids only, not CI
+thresholds or automatic boundary-selection rules.
 
 CI and `pnpm check` include this gate. `pnpm check:go-parser` verifies the packed
 source and its tracked Go copy. npm packaging still includes one generated C

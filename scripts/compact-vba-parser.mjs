@@ -5,9 +5,9 @@ import { pathToFileURL } from "node:url";
 
 // Intentionally one grammar/CLI snapshot, not a general C-table optimizer.
 export const RAW_VBA_SHA256 = "27dde171a7d345dd6f6ee3c42bc7b5c9fac42680f91964ed31866c9ae70d328c";
-export const PACKED_VBA_SHA256 = "459fd31924a956714df5bd792309853181bfa901aaa2657f2a880c2d8344301f";
+export const PACKED_VBA_SHA256 = "572f5da8dc9379d19b8c79c72838708bf2641ff547f7170ffa90f2a515f7b898";
 export const PINNED_CLI_VERSION = "0.26.9";
-const marker = "/* VBA table layout v1: 16 trailing dense states stored sparsely. */\n";
+const marker = "/* VBA table layout v1: 1027 trailing dense states stored sparsely. */\n";
 const digest = (text) => createHash("sha256").update(text).digest("hex");
 
 function fail(message) {
@@ -46,7 +46,7 @@ export function compactVbaParser(source) {
   const rows = [...dense.body.matchAll(/^  \[STATE\((\d+)\)\] = \{\n([\s\S]*?)^  \},/gm)];
   if (rows.length !== 7527 || dense.body.replace(/^  \[STATE\((\d+)\)\] = \{\n([\s\S]*?)^  \},/gm, "").trim()) fail("dense row syntax");
   if (new Set(rows.map((m) => Number(m[1]))).size !== 7527 || rows.some((m) => Number(m[1]) >= 7527)) fail("dense state IDs");
-  const newBoundary = 7511;
+  const newBoundary = 6500;
   let prefix = "", offset = 0;
   const newMap = [];
   for (let state = newBoundary; state < 7527; state++) {
@@ -100,7 +100,7 @@ export function compactVbaParser(source) {
   ].sort((a, b) => b[0].start - a[0].start);
   let packed = source;
   for (const [part, replacement] of replacements) packed = packed.slice(0, part.start) + replacement + packed.slice(part.end);
-  packed = marker + packed.replace("#define LARGE_STATE_COUNT 7527\n", "#define LARGE_STATE_COUNT 7511\n");
+  packed = marker + packed.replace("#define LARGE_STATE_COUNT 7527\n", "#define LARGE_STATE_COUNT 6500\n");
   if (digest(packed) !== PACKED_VBA_SHA256) fail("unexpected transformed output");
   return packed;
 }
