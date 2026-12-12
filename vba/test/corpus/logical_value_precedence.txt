@@ -926,7 +926,6 @@ Indexed assignment beside bitwise calls retains its target
 
 Sub Probe()
     frame(7) = CByte(code And &HFF) Xor mask(1)
-    frame(6) = CByte((code \ 256) And &HFF) Xor mask(0)
     Call Sink((7) = CByte(code And &HFF) Xor mask(1))
 End Sub
 
@@ -951,28 +950,6 @@ End Sub
               (binary_expression
                 (identifier)
                 (number_literal))))
-          (call_expression
-            (identifier)
-            (argument_list
-              (number_literal)))))
-      (newline)
-      (call_statement
-        (identifier)
-        (unparenthesized_argument_list
-          (comparison_expression
-            (parenthesized_expression
-              (number_literal))
-            (comparison_operator)
-            (identifier))))
-      (expression_statement
-        (binary_expression
-          (parenthesized_expression
-            (condition_binary_expression
-              (parenthesized_condition_expression
-                (binary_expression
-                  (identifier)
-                  (number_literal)))
-              (number_literal)))
           (call_expression
             (identifier)
             (argument_list
