@@ -33,10 +33,11 @@ may intentionally normalize the three logical node families into one binary
 kind and preserve explicit grouping nodes. That adaptation is distinct from
 repairing incorrectly grouped operands.
 
-Consumers must traverse the new nesting and use current byte ranges. Existing
-whole-node highlight patterns for logical values also move their inner capture
-from the former left subtree to the new right subtree. Comparison captures
-retain their operand ranges. Explicit parentheses remain barriers; parenthesis
+Consumers must traverse the new nesting and use current byte ranges. Custom
+queries capturing whole logical value nodes will capture a different inner
+subtree range. The bundled highlight capture multisets remain unchanged in the
+paired fixtures; comparison captures retain their operand ranges. Explicit
+parentheses remain barriers; parenthesis
 node names still depend on condition/value context. If statements retain their
 existing single-line consequence/alternative fields and multiline fragment
 representation; this change does not select or evaluate branches.
