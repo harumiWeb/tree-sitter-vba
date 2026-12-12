@@ -119,6 +119,9 @@ jobs:
       - name: Check browser parser artifact size
         run: pnpm check:wasm-size
 
+      - name: Verify generated C release archives
+        run: node scripts/check-c-release.mjs build/c-release
+
       - name: Test native and browser parser parity
         run: pnpm test:parity
 

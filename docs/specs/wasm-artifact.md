@@ -144,6 +144,7 @@ The release workflow is the canonical distribution path. It checks out the
 version tag, installs the frozen dependencies, validates the tag against
 `package.json`, builds and loads the artifact, creates its checksum, and
 uploads both files to the matching GitHub Release.
+The same workflow verifies and uploads the [generated C archives](c-release-artifacts.md).
 
 ## Consumer loading contract
 

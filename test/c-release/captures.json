@@ -1,0 +1,20 @@
+{
+  "vba": [
+    "tags name 4 8",
+    "tags definition.function 0 32",
+    "symbols symbol.name 4 8",
+    "symbols symbol.sub 0 32",
+    "calls call.site 13 24",
+    "calls call.callee 18 22"
+  ],
+  "vb6": [
+    "tags name 4 8",
+    "tags definition.function 0 43",
+    "tags name 11 16",
+    "tags definition.label 11 17",
+    "symbols symbol.name 4 8",
+    "symbols symbol.sub 0 43",
+    "calls call.site 20 35",
+    "calls call.callee 25 33"
+  ]
+}

@@ -33,7 +33,8 @@ root: .   (shared grammar core in common/, dialect dirs vba/ and vb6/, VB6 corpu
 │   │   ├── extraction-benchmark.md
 │   │   ├── code-intelligence-queries.md
 │   │   ├── migrations-cst-contract.md
-│   │   └── wasm-artifact.md
+│   │   ├── wasm-artifact.md
+│   │   └── c-release-artifacts.md
 │   └── design.md
 ├── examples/
 │   ├── browser-consumer/
@@ -64,6 +65,7 @@ root: .   (shared grammar core in common/, dialect dirs vba/ and vb6/, VB6 corpu
 │   ├── build-browser-consumer.mjs
 │   ├── build-playground.mjs
 │   ├── build-wasm.mjs
+│   ├── check-c-release.mjs
 │   ├── check-third-party-licenses.mjs
 │   ├── compare-cst.mjs   (vba tree diff over examples/ against a reference checkout)
 │   ├── cst-contract-diff.mjs
@@ -87,6 +89,7 @@ root: .   (shared grammar core in common/, dialect dirs vba/ and vb6/, VB6 corpu
 │   └── todo.md
 ├── test/
 │   ├── browser-consumer/
+│   ├── c-release/
 │   ├── corpus/
 │   ├── contracts/  (human-authored cases, fixtures and exact approvals)
 │   ├── extraction/  (source-first annotations, byte-preserved fixtures and test-only evaluator/walker)
