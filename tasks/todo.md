@@ -141,3 +141,11 @@
 - [x] Initialize the pinned CLI configuration before CI comparisons; keep strict stderr rejection, trusted base ownership, pins and approval rules unchanged. Add a fresh-user real-process regression proving failure before initialization and identical query output after initialization.
 - Windows query/process (25 tests) and corpus/stress tests pass. Linux observes the identical 72 differences (excluding only the approval-result annotation); rebind only the existing input digest, preserving every entry/base/reason/migration/expiry. Final gate, push and PR-readback results belong in `reports/item184-fix1/`; do not merge or poll CI.
 - Coordinator approved a bounded Issue82 introduction selection correction after push replay exposed the single-base manifest conflict. Implement strict feature-only main merge-base selection for the pack, preserving legacy push before/after, exact approval checks, removal protection and next-base authority. Record real event/negative evidence and final digest-bound local commit under `reports/item184-fix1/`; stop for limited independent review before any push or PR-body update.
+# Issue #93 / Item303: fixed VBA boundary 6500
+
+- Base: current upstream main and v0.15.1 both `d815f43a802d65675d6669fbde707088e9525c46`; no divergence, clean workspace. Owner approved Item292 boundary6500. Preserve all trial evidence under `C:/Users/HARUMI/orca/artifacts/issue93-20261212`.
+- [x] Read Issue93, layout contract, generation guards and trial measurement machinery; keep grammar/runtime/ABI/queries/VB6/gate unchanged.
+- [ ] Update only the supported fixed layout, independent proof expectations and representative corruption control; regenerate and synchronize tracked Go C.
+- [ ] Freeze local implementation commit, then validate its canonical committed tree with full standard checks, positioned CST/recovery, committed-tree CST/Query Pack, extraction, Go, native/Wasm/browser and standalone C consumers.
+- [ ] Rerun fixed serial full/incremental and build/RSS comparisons with unchanged toolchain/fixtures; record spreads, deltas, actual artifact bytes/headroom and limits in persistent Japanese report. No push/PR/publication/tag changes; independent review belongs to coordinator.
+
