@@ -4,8 +4,8 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 // Intentionally one grammar/CLI snapshot, not a general C-table optimizer.
-export const RAW_VBA_SHA256 = "160d297a69857b03bc5199ac85ee1086b78e98d85c44d9b8427580c5ac7b3e62";
-export const PACKED_VBA_SHA256 = "056d115437c61bae18f171da101d250dfeca878bd256190fd92f414b77270e1a";
+export const RAW_VBA_SHA256 = "5d4506d18d0c14b60cda7973cd09b837492b510efd82369087ded737012ad9e0";
+export const PACKED_VBA_SHA256 = "c68f0abe7b9f35807d182e6848fe44922490aa2f330d5a4f9919736dc31d68b0";
 export const PINNED_CLI_VERSION = "0.26.9";
 const marker = "/* VBA table layout v1: 1036 trailing dense states stored sparsely. */\n";
 const digest = (text) => createHash("sha256").update(text).digest("hex");
