@@ -2,7 +2,7 @@
 
 All notable changes to tree-sitter-vba will be documented in this file.
 
-## Unreleased
+## [v0.16.0]
 
 ### Fixed
 
@@ -11,6 +11,24 @@ All notable changes to tree-sitter-vba will be documented in this file.
   The existing `logical_value_expression` node kind remains; nested child
   ranges change, affecting custom whole-node captures. See the
   [migration and limits](docs/specs/logical-value-precedence.md).
+
+### Maintenance
+
+- Reduce the fixed VBA dense-table boundary to 6,500 (#93, #94), restoring
+  Wasm size headroom without changing the grammar, runtime, queries, or gates.
+  The PR94 Linux build measured 7,281,666 bytes, 579,665 bytes smaller than
+  v0.15.1, below the unchanged 7,864,320-byte limit. These are measurements
+  of that build; the value-expression fix also regenerates the tables.
+
+### Compatibility
+
+- This minor 0.x release changes public CST nesting and source ranges under
+  ADR 0007. Custom `logical_value_expression` consumers must traverse the
+  new nesting and use current byte ranges; whole-node captures can change.
+  Node names, fields, schemas and bundled query resources remain stable.
+- This release repairs comparison-containing assignment and argument values.
+  Mixed `Not`/comparison and Boolean/comparison grouping in `If` and `Case`
+  remains outside this repair; see the linked migration and limits above.
 
 ## [v0.15.1]
 
