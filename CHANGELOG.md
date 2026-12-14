@@ -2,7 +2,7 @@
 
 All notable changes to tree-sitter-vba will be documented in this file.
 
-## [v0.16.1] - 2026-12-14
+## [v0.17.0] - 2026-12-14
 
 ### Fixed
 
@@ -13,7 +13,7 @@ All notable changes to tree-sitter-vba will be documented in this file.
 
 ### Compatibility
 
-- This patch intentionally corrects public condition CST nesting and whole-node
+- This minor 0.x release intentionally corrects public condition CST nesting and whole-node
   byte ranges. Bundled highlight and custom whole-node capture ranges/counts can
   change despite stable node names, fields, schemas and query resources. Follow
   the [condition CST migration](docs/specs/comparison-condition-boundary.md#public-cst-and-capture-migration);
@@ -24,9 +24,9 @@ All notable changes to tree-sitter-vba will be documented in this file.
 
 ### Maintenance
 
-- Prepare v0.16.1 package and grammar metadata, regenerate the Go embedded C
+- Prepare v0.17.0 package and grammar metadata, regenerate the Go embedded C
   parser and audit exact raw/packed pins. The release preparation changes only
-  embedded patch-version metadata in both generated dialect parsers; CLI 0.26.9,
+  embedded minor-version metadata in both generated dialect parsers; CLI 0.26.9,
   ABI 15, dense boundary 6,500 and the 7,864,320-byte Wasm gate remain unchanged.
 - The date above records release preparation; publication is a separate step.
 
