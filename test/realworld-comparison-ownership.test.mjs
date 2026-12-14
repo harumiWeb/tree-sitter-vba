@@ -60,7 +60,7 @@ test("VBA real-world comparison repair preserves complete value/call ownership",
   } finally { rmSync(work, { recursive: true, force: true }); }
 });
 
-test("preserve full-file legacy WebDriver and Wasabi ownership exactly", () => {
+test("parse full legacy WebDriver and Wasabi modules and compare selected-line statement ownership", () => {
  const work=mkdtempSync(join(tmpdir(), "comparison-legacy-"));
  const oracle=JSON.parse(readFileSync(join(root,"test/comparison-boundary/baseline-ownership.json")));
  try { for(const f of oracle.fixtures){
