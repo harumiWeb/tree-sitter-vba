@@ -190,15 +190,15 @@ End Sub
           (line_continuation)
           (parenthesized_condition_expression
             (condition_binary_expression
-              (comparison_expression
-                (binary_expression
+              (condition_binary_expression
+                (identifier)
+                (line_continuation)
+                (comparison_expression
                   (identifier)
-                  (line_continuation)
-                  (identifier))
-                (comparison_operator)
-                (qualified_member_expression
-                  (identifier)
-                  (identifier)))
+                  (comparison_operator)
+                  (qualified_member_expression
+                    (identifier)
+                    (identifier))))
               (line_continuation)
               (comparison_expression
                 (identifier)

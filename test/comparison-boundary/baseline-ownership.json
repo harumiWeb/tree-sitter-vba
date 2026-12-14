@@ -1,0 +1,849 @@
+{
+  "base": "312153d10a6c372fac0b4ce19c9b26bc9e425e3c",
+  "purpose": "Preserve explicitly scoped legacy CST limitations, not a semantic oracle",
+  "fixtures": [
+    {
+      "path": "examples/third_party/WebDriver-BiDi-for-SeleniumVBA-main/src/BiDiSocketCommunicator.cls",
+      "statements": [
+        {
+          "type": "call_statement",
+          "start": [
+            3263,
+            4
+          ],
+          "end": [
+            3263,
+            22
+          ],
+          "line": 3264,
+          "source": "payload(0) = CByte"
+        },
+        {
+          "type": "expression_statement",
+          "start": [
+            3263,
+            22
+          ],
+          "end": [
+            3263,
+            55
+          ],
+          "line": 3264,
+          "source": "((statusCode \\ &H100&) And &HFF&)"
+        },
+        {
+          "type": "call_statement",
+          "start": [
+            4473,
+            4
+          ],
+          "end": [
+            4473,
+            22
+          ],
+          "line": 4474,
+          "source": "payload(1) = CByte"
+        },
+        {
+          "type": "expression_statement",
+          "start": [
+            4473,
+            22
+          ],
+          "end": [
+            4473,
+            54
+          ],
+          "line": 4474,
+          "source": "((sequence \\ &H10000) And &HFF&)"
+        },
+        {
+          "type": "call_statement",
+          "start": [
+            4474,
+            4
+          ],
+          "end": [
+            4474,
+            22
+          ],
+          "line": 4475,
+          "source": "payload(2) = CByte"
+        },
+        {
+          "type": "expression_statement",
+          "start": [
+            4474,
+            22
+          ],
+          "end": [
+            4474,
+            53
+          ],
+          "line": 4475,
+          "source": "((sequence \\ &H100&) And &HFF&)"
+        },
+        {
+          "type": "call_statement",
+          "start": [
+            4527,
+            8
+          ],
+          "end": [
+            4527,
+            31
+          ],
+          "line": 4528,
+          "source": "frame(position) = CByte"
+        },
+        {
+          "type": "expression_statement",
+          "start": [
+            4527,
+            31
+          ],
+          "end": [
+            4527,
+            67
+          ],
+          "line": 4528,
+          "source": "((payloadLength \\ &H100&) And &HFF&)"
+        },
+        {
+          "type": "call_statement",
+          "start": [
+            4535,
+            8
+          ],
+          "end": [
+            4535,
+            35
+          ],
+          "line": 4536,
+          "source": "frame(position + 4) = CByte"
+        },
+        {
+          "type": "expression_statement",
+          "start": [
+            4535,
+            35
+          ],
+          "end": [
+            4535,
+            74
+          ],
+          "line": 4536,
+          "source": "((payloadLength \\ &H1000000) And &HFF&)"
+        },
+        {
+          "type": "call_statement",
+          "start": [
+            4536,
+            8
+          ],
+          "end": [
+            4536,
+            35
+          ],
+          "line": 4537,
+          "source": "frame(position + 5) = CByte"
+        },
+        {
+          "type": "expression_statement",
+          "start": [
+            4536,
+            35
+          ],
+          "end": [
+            4536,
+            72
+          ],
+          "line": 4537,
+          "source": "((payloadLength \\ &H10000) And &HFF&)"
+        },
+        {
+          "type": "call_statement",
+          "start": [
+            4537,
+            8
+          ],
+          "end": [
+            4537,
+            35
+          ],
+          "line": 4538,
+          "source": "frame(position + 6) = CByte"
+        },
+        {
+          "type": "expression_statement",
+          "start": [
+            4537,
+            35
+          ],
+          "end": [
+            4537,
+            71
+          ],
+          "line": 4538,
+          "source": "((payloadLength \\ &H100&) And &HFF&)"
+        }
+      ]
+    },
+    {
+      "path": "examples/third_party/wasabi-main/package/Wasabi.bas",
+      "statements": [
+        {
+          "type": "call_statement",
+          "start": [
+            2150,
+            8
+          ],
+          "end": [
+            2150,
+            24
+          ],
+          "line": 2151,
+          "source": "frame(2) = CByte"
+        },
+        {
+          "type": "expression_statement",
+          "start": [
+            2150,
+            24
+          ],
+          "end": [
+            2150,
+            53
+          ],
+          "line": 2151,
+          "source": "((payloadLen \\ 256) And &HFF)"
+        },
+        {
+          "type": "call_statement",
+          "start": [
+            2165,
+            8
+          ],
+          "end": [
+            2165,
+            24
+          ],
+          "line": 2166,
+          "source": "frame(6) = CByte"
+        },
+        {
+          "type": "expression_statement",
+          "start": [
+            2165,
+            24
+          ],
+          "end": [
+            2165,
+            58
+          ],
+          "line": 2166,
+          "source": "((payloadLen \\ 16777216) And &HFF)"
+        },
+        {
+          "type": "call_statement",
+          "start": [
+            2166,
+            8
+          ],
+          "end": [
+            2166,
+            24
+          ],
+          "line": 2167,
+          "source": "frame(7) = CByte"
+        },
+        {
+          "type": "expression_statement",
+          "start": [
+            2166,
+            24
+          ],
+          "end": [
+            2166,
+            55
+          ],
+          "line": 2167,
+          "source": "((payloadLen \\ 65536) And &HFF)"
+        },
+        {
+          "type": "call_statement",
+          "start": [
+            2167,
+            8
+          ],
+          "end": [
+            2167,
+            24
+          ],
+          "line": 2168,
+          "source": "frame(8) = CByte"
+        },
+        {
+          "type": "expression_statement",
+          "start": [
+            2167,
+            24
+          ],
+          "end": [
+            2167,
+            53
+          ],
+          "line": 2168,
+          "source": "((payloadLen \\ 256) And &HFF)"
+        },
+        {
+          "type": "call_statement",
+          "start": [
+            2818,
+            8
+          ],
+          "end": [
+            2818,
+            36
+          ],
+          "line": 2819,
+          "source": "sendBuf(5 + hostLen) = CByte"
+        },
+        {
+          "type": "expression_statement",
+          "start": [
+            2818,
+            36
+          ],
+          "end": [
+            2818,
+            60
+          ],
+          "line": 2819,
+          "source": "((.port \\ 256) And &HFF)"
+        },
+        {
+          "type": "call_statement",
+          "start": [
+            4605,
+            4
+          ],
+          "end": [
+            4605,
+            24
+          ],
+          "line": 4606,
+          "source": "varHeader(8) = CByte"
+        },
+        {
+          "type": "expression_statement",
+          "start": [
+            4605,
+            24
+          ],
+          "end": [
+            4605,
+            51
+          ],
+          "line": 4606,
+          "source": "((keepAlive \\ 256) And 255)"
+        },
+        {
+          "type": "call_statement",
+          "start": [
+            4611,
+            8
+          ],
+          "end": [
+            4611,
+            26
+          ],
+          "line": 4612,
+          "source": "propBuf(1) = CByte"
+        },
+        {
+          "type": "expression_statement",
+          "start": [
+            4611,
+            26
+          ],
+          "end": [
+            4611,
+            65
+          ],
+          "line": 4612,
+          "source": "((sessionExpirySec \\ 16777216) And 255)"
+        },
+        {
+          "type": "call_statement",
+          "start": [
+            4612,
+            8
+          ],
+          "end": [
+            4612,
+            26
+          ],
+          "line": 4613,
+          "source": "propBuf(2) = CByte"
+        },
+        {
+          "type": "expression_statement",
+          "start": [
+            4612,
+            26
+          ],
+          "end": [
+            4612,
+            62
+          ],
+          "line": 4613,
+          "source": "((sessionExpirySec \\ 65536) And 255)"
+        },
+        {
+          "type": "call_statement",
+          "start": [
+            4613,
+            8
+          ],
+          "end": [
+            4613,
+            26
+          ],
+          "line": 4614,
+          "source": "propBuf(3) = CByte"
+        },
+        {
+          "type": "expression_statement",
+          "start": [
+            4613,
+            26
+          ],
+          "end": [
+            4613,
+            60
+          ],
+          "line": 4614,
+          "source": "((sessionExpirySec \\ 256) And 255)"
+        },
+        {
+          "type": "call_statement",
+          "start": [
+            4645,
+            4
+          ],
+          "end": [
+            4645,
+            24
+          ],
+          "line": 4646,
+          "source": "payload(pos) = CByte"
+        },
+        {
+          "type": "expression_statement",
+          "start": [
+            4645,
+            24
+          ],
+          "end": [
+            4645,
+            46
+          ],
+          "line": 4646,
+          "source": "((cLen \\ 256) And 255)"
+        },
+        {
+          "type": "call_statement",
+          "start": [
+            4654,
+            8
+          ],
+          "end": [
+            4654,
+            28
+          ],
+          "line": 4655,
+          "source": "payload(pos) = CByte"
+        },
+        {
+          "type": "expression_statement",
+          "start": [
+            4654,
+            28
+          ],
+          "end": [
+            4654,
+            50
+          ],
+          "line": 4655,
+          "source": "((uLen \\ 256) And 255)"
+        },
+        {
+          "type": "call_statement",
+          "start": [
+            4662,
+            8
+          ],
+          "end": [
+            4662,
+            28
+          ],
+          "line": 4663,
+          "source": "payload(pos) = CByte"
+        },
+        {
+          "type": "expression_statement",
+          "start": [
+            4662,
+            28
+          ],
+          "end": [
+            4662,
+            50
+          ],
+          "line": 4663,
+          "source": "((pLen \\ 256) And 255)"
+        },
+        {
+          "type": "call_statement",
+          "start": [
+            4729,
+            4
+          ],
+          "end": [
+            4729,
+            21
+          ],
+          "line": 4730,
+          "source": "packet(2) = CByte"
+        },
+        {
+          "type": "expression_statement",
+          "start": [
+            4729,
+            21
+          ],
+          "end": [
+            4729,
+            48
+          ],
+          "line": 4730,
+          "source": "((packetId \\ 256) And &HFF)"
+        },
+        {
+          "type": "call_statement",
+          "start": [
+            5868,
+            8
+          ],
+          "end": [
+            5868,
+            24
+          ],
+          "line": 5869,
+          "source": "frame(6) = CByte"
+        },
+        {
+          "type": "expression_statement",
+          "start": [
+            5868,
+            24
+          ],
+          "end": [
+            5868,
+            59
+          ],
+          "line": 5869,
+          "source": "((code \\ 256) And &HFF) Xor mask(0)"
+        },
+        {
+          "type": "call_statement",
+          "start": [
+            7661,
+            4
+          ],
+          "end": [
+            7661,
+            18
+          ],
+          "line": 7662,
+          "source": "res(1) = CByte"
+        },
+        {
+          "type": "expression_statement",
+          "start": [
+            7661,
+            18
+          ],
+          "end": [
+            7661,
+            41
+          ],
+          "line": 7662,
+          "source": "((kLen \\ 256) And &HFF)"
+        },
+        {
+          "type": "call_statement",
+          "start": [
+            7661,
+            43
+          ],
+          "end": [
+            7661,
+            72
+          ],
+          "line": 7662,
+          "source": "res(2) = CByte(kLen And &HFF)"
+        },
+        {
+          "type": "call_statement",
+          "start": [
+            7663,
+            4
+          ],
+          "end": [
+            7663,
+            25
+          ],
+          "line": 7664,
+          "source": "res(3 + kLen) = CByte"
+        },
+        {
+          "type": "expression_statement",
+          "start": [
+            7663,
+            25
+          ],
+          "end": [
+            7663,
+            48
+          ],
+          "line": 7664,
+          "source": "((vLen \\ 256) And &HFF)"
+        },
+        {
+          "type": "call_statement",
+          "start": [
+            7663,
+            50
+          ],
+          "end": [
+            7663,
+            86
+          ],
+          "line": 7664,
+          "source": "res(4 + kLen) = CByte(vLen And &HFF)"
+        },
+        {
+          "type": "call_statement",
+          "start": [
+            7709,
+            4
+          ],
+          "end": [
+            7709,
+            24
+          ],
+          "line": 7710,
+          "source": "payload(pos) = CByte"
+        },
+        {
+          "type": "expression_statement",
+          "start": [
+            7709,
+            24
+          ],
+          "end": [
+            7709,
+            47
+          ],
+          "line": 7710,
+          "source": "((tLen \\ 256) And &HFF)"
+        },
+        {
+          "type": "call_statement",
+          "start": [
+            7724,
+            12
+          ],
+          "end": [
+            7724,
+            32
+          ],
+          "line": 7725,
+          "source": "payload(pos) = CByte"
+        },
+        {
+          "type": "expression_statement",
+          "start": [
+            7724,
+            32
+          ],
+          "end": [
+            7724,
+            59
+          ],
+          "line": 7725,
+          "source": "((packetId \\ 256) And &HFF)"
+        },
+        {
+          "type": "call_statement",
+          "start": [
+            7788,
+            4
+          ],
+          "end": [
+            7788,
+            22
+          ],
+          "line": 7789,
+          "source": "payload(0) = CByte"
+        },
+        {
+          "type": "expression_statement",
+          "start": [
+            7788,
+            22
+          ],
+          "end": [
+            7788,
+            49
+          ],
+          "line": 7789,
+          "source": "((packetId \\ 256) And &HFF)"
+        },
+        {
+          "type": "call_statement",
+          "start": [
+            7791,
+            4
+          ],
+          "end": [
+            7791,
+            22
+          ],
+          "line": 7792,
+          "source": "payload(3) = CByte"
+        },
+        {
+          "type": "expression_statement",
+          "start": [
+            7791,
+            22
+          ],
+          "end": [
+            7791,
+            65
+          ],
+          "line": 7792,
+          "source": "(((UBound(topicBytes) + 1) \\ 256) And &HFF)"
+        },
+        {
+          "type": "call_statement",
+          "start": [
+            7792,
+            4
+          ],
+          "end": [
+            7792,
+            22
+          ],
+          "line": 7793,
+          "source": "payload(4) = CByte"
+        },
+        {
+          "type": "expression_statement",
+          "start": [
+            7792,
+            22
+          ],
+          "end": [
+            7792,
+            57
+          ],
+          "line": 7793,
+          "source": "((UBound(topicBytes) + 1) And &HFF)"
+        },
+        {
+          "type": "call_statement",
+          "start": [
+            7829,
+            4
+          ],
+          "end": [
+            7829,
+            22
+          ],
+          "line": 7830,
+          "source": "payload(0) = CByte"
+        },
+        {
+          "type": "expression_statement",
+          "start": [
+            7829,
+            22
+          ],
+          "end": [
+            7829,
+            49
+          ],
+          "line": 7830,
+          "source": "((packetId \\ 256) And &HFF)"
+        },
+        {
+          "type": "call_statement",
+          "start": [
+            7832,
+            4
+          ],
+          "end": [
+            7832,
+            22
+          ],
+          "line": 7833,
+          "source": "payload(3) = CByte"
+        },
+        {
+          "type": "expression_statement",
+          "start": [
+            7832,
+            22
+          ],
+          "end": [
+            7832,
+            65
+          ],
+          "line": 7833,
+          "source": "(((UBound(topicBytes) + 1) \\ 256) And &HFF)"
+        },
+        {
+          "type": "call_statement",
+          "start": [
+            7833,
+            4
+          ],
+          "end": [
+            7833,
+            22
+          ],
+          "line": 7834,
+          "source": "payload(4) = CByte"
+        },
+        {
+          "type": "expression_statement",
+          "start": [
+            7833,
+            22
+          ],
+          "end": [
+            7833,
+            57
+          ],
+          "line": 7834,
+          "source": "((UBound(topicBytes) + 1) And &HFF)"
+        }
+      ]
+    }
+  ],
+  "note": "All baseline statement nodes on affected physical rows, including unchanged colon-separated neighbors; corrected incomplete delta-only oracle."
+}

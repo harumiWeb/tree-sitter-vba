@@ -22,7 +22,8 @@ root: .   (shared grammar core in common/, dialect dirs vba/ and vb6/, VB6 corpu
 │   │   ├── 0006-vb6-statements-require-separators.md
 │   │   ├── 0007-observe-and-approve-public-cst-differences.md
 │   │   ├── 0008-measure-source-first-extraction-without-an-accuracy-gate.md
-│   │   └── 0009-code-intelligence-query-groups.md
+│   │   ├── 0009-code-intelligence-query-groups.md
+│   │   └── 0010-isolate-condition-comparison-precedence.md
 │   ├── specs/
 │   │   ├── parser-table-layout.md
 │   │   ├── designer-resource-offsets.md
@@ -30,6 +31,7 @@ root: .   (shared grammar core in common/, dialect dirs vba/ and vb6/, VB6 corpu
 │   │   ├── conditional-event-attributes.md
 │   │   ├── inline-statement-sequences.md
 │   │   ├── logical-value-precedence.md
+│   │   ├── comparison-condition-boundary.md
 │   │   ├── cst-compatibility.md
 │   │   ├── extraction-benchmark.md
 │   │   ├── code-intelligence-queries.md
@@ -89,6 +91,9 @@ root: .   (shared grammar core in common/, dialect dirs vba/ and vb6/, VB6 corpu
 │   ├── lessons.md
 │   └── todo.md
 ├── test/
+│   ├── comparison-boundary/  (source-authored condition trees and baseline ownership)
+│   ├── comparison-boundary-runtime.test.mjs
+│   ├── realworld-comparison-ownership.test.mjs
 │   ├── browser-consumer/
 │   ├── c-release/
 │   ├── corpus/

@@ -102,14 +102,31 @@ module.exports = function defineGrammar(dialect) {
     supertypes: ($) => [$.member_expression],
 
     // Remove the hidden literal helper's table column without changing public nodes.
-    inline: ($) => [$._literal],
+    inline: ($) => [$._literal, $._condition_comparison_left, $._condition_marked_not, $._condition_right_value],
 
     conflicts: ($) => [
+      [$._case_value, $._condition_value, $._condition_marked_value],
+      [$._condition_marked_value, $._condition_pure_expression],
+      [$._condition_marked_value, $._condition_value],
+      [$._condition_marked_value, $._condition_unit, $._condition_value],
+      [$._condition_unary, $._condition_marked_not_node],
       [$._primary_expression, $._callable_expression],
       [$._expression, $._comparison_operand],
       [$._comparison_operand, $.unary_expression],
       [$._argument, $.parenthesized_expression],
       [$._condition_expression, $.parenthesized_expression],
+      [$._value_condition_expression, $.parenthesized_expression],
+      [$._condition_primary, $._primary_expression],
+      [$._condition_primary, $._callable_expression],
+      [$._condition_expression, $._condition_value_group],
+      [$._condition_value, $._condition_unit],
+      [$._case_unary, $.unary_expression],
+      [$._case_value, $._condition_value],
+      [$._case_value, $._condition_unit, $._condition_value],
+      [$._case_value, $._condition_value, $._condition_arithmetic_operand],
+      ...(isVBA ? [[$._condition_unit, $._condition_value, $._condition_arithmetic_operand]] : []),
+      [$._condition_value, $._condition_arithmetic_operand],
+      [$._condition_group, $.parenthesized_condition_expression],
       [$._argument_sequence],
       [$.block],
       [$.case_clause],
@@ -157,7 +174,7 @@ module.exports = function defineGrammar(dialect) {
       // comparison is the left operand of a logical value (argument list of
       // `Foo(...)`) or of a condition (parenthesized first argument); see
       // _logical_comparison.
-      ...(isVB6 ? [[$._logical_comparison, $._condition_expression]] : []),
+      ...(isVB6 ? [[$._logical_comparison, $._value_condition_expression]] : []),
       // VB6 only. `Items(0 To 5) As Long` / `Items(0 To 5)`: a Type member's bounds
       // are those of a member with As or the ranged bounds of one without, and
       // only the token after the `)` tells which; see type_member.
@@ -1365,8 +1382,8 @@ module.exports = function defineGrammar(dialect) {
 
       case_expression: ($) =>
         choice(
-          seq(caseInsensitive("Is"), choice("<", "<=", ">", ">=", "=", "<>"), $._expression),
-          seq($._expression, caseInsensitive("To"), $._expression),
+          seq(caseInsensitive("Is"), choice("<", "<=", ">", ">=", "=", "<>"), $._case_value),
+          seq($._case_value, caseInsensitive("To"), $._case_value),
           // `Case Is ...` above is the distinct leading-`Is` range/comparison
           // form. A comparison beginning with an expression is also a valid
           // case value, notably `obj Is Nothing` in `Select Case True/False`.
@@ -1374,6 +1391,24 @@ module.exports = function defineGrammar(dialect) {
           // (`Case a > 1 And b < 2`) as they do after `If`, instead of
           // binding to the operand next to them.
           $._condition_expression,
+        ),
+
+      _case_value: ($) => choice($._condition_primary, alias($._case_binary, $.binary_expression), alias($._case_unary, $.unary_expression)),
+      _case_unary: ($) => choice(prec(13, seq(choice("+", "-"), $._case_value)), prec(6, seq(caseInsensitive("Not"), choice($.comparison_expression, $._case_value)))),
+
+      _case_binary: ($) =>
+        choice(
+          prec.right(14, seq($._case_value, "^", $._case_value)),
+          prec.left(12, seq($._case_value, choice("*", "/"), $._case_value)),
+          prec.left(11, seq($._case_value, "\\", $._case_value)),
+          prec.left(10, seq($._case_value, caseInsensitive("Mod"), $._case_value)),
+          prec.left(9, seq($._case_value, choice("+", "-"), $._case_value)),
+          prec.left(8, seq($._case_value, "&", $._case_value)),
+          prec.left(5, seq($._case_value, caseInsensitive("And"), $._case_value)),
+          prec.left(4, seq($._case_value, caseInsensitive("Or"), $._case_value)),
+          prec.left(3, seq($._case_value, caseInsensitive("Xor"), $._case_value)),
+          prec.left(2, seq($._case_value, caseInsensitive("Eqv"), $._case_value)),
+          prec.left(1, seq($._case_value, caseInsensitive("Imp"), $._case_value)),
         ),
 
       // Separate inline and multiline control forms, then alias them at use sites.
@@ -2617,13 +2652,106 @@ module.exports = function defineGrammar(dialect) {
       byval_argument: ($) =>
         seq(caseInsensitive("ByVal"), field("value", choice($.comparison_expression, $._expression))),
 
-      _condition_expression: ($) =>
+      _value_condition_expression: ($) => choice($.condition_binary_expression, $.comparison_expression, $.parenthesized_condition_expression, $._expression),
+
+      _condition_expression: ($) => choice($._condition_unit, alias($._condition_group, $.parenthesized_condition_expression)),
+
+      // Groups reached as condition operands cannot fall back to the value
+      // comparison. A value group body excludes a direct condition-group alias.
+      _condition_unit: ($) => choice(
+        alias($._condition_marked_binary, $.condition_binary_expression),
+        alias($._condition_pure_binary, $.condition_binary_expression),
+        alias($._condition_comparison, $.comparison_expression),
+        $._condition_value,
+        $._condition_primary,
+        alias($._condition_unary, $.unary_expression),
+        alias($._condition_marked_not_node, $.unary_expression),
+      ),
+      _condition_group: ($) => prec.dynamic(1, seq("(", $._condition_expression, ")")),
+      _condition_value_group: ($) => seq("(", $._condition_unit, ")"),
+      _condition_value: ($) => choice($._condition_primary, alias($._condition_value_binary, $.binary_expression), alias($._condition_unary, $.unary_expression)),
+      _condition_unary: ($) => choice(
+        prec(13, seq(choice("+", "-"), $._condition_value)),
+        prec(6, seq(caseInsensitive("Not"), $._condition_value)),
+      ),
+      _condition_comparison: ($) => prec.left(7, seq(
+        field("left", $._condition_comparison_left),
+        field("operator", $.comparison_operator),
+        field("right", $._condition_arithmetic_operand),
+      )),
+      _condition_comparison_left: ($) => choice($._condition_primary, $._condition_signed, alias($._condition_arithmetic_binary, $.binary_expression), ...(isVB6 ? [alias($._condition_comparison, $.comparison_expression)] : [])),
+      _condition_arithmetic_operand: ($) => choice($._condition_primary, alias($._condition_arithmetic_binary, $.binary_expression), alias($._condition_signed, $.unary_expression)),
+      _condition_signed: ($) => prec(13, seq(choice("+", "-"), $._condition_arithmetic_operand)),
+      _condition_arithmetic_binary: ($) => choice(
+        prec.right(14, seq($._condition_arithmetic_operand, "^", $._condition_arithmetic_operand)),
+        prec.left(12, seq($._condition_arithmetic_operand, choice("*", "/"), $._condition_arithmetic_operand)),
+        prec.left(11, seq($._condition_arithmetic_operand, "\\", $._condition_arithmetic_operand)),
+        prec.left(10, seq($._condition_arithmetic_operand, caseInsensitive("Mod"), $._condition_arithmetic_operand)),
+        prec.left(9, seq($._condition_arithmetic_operand, choice("+", "-"), $._condition_arithmetic_operand)),
+        prec.left(8, seq($._condition_arithmetic_operand, "&", $._condition_arithmetic_operand)),
+      ),
+
+      _condition_primary: ($) =>
         choice(
-          $.condition_binary_expression,
-          $.comparison_expression,
-          $.parenthesized_condition_expression,
-          $._expression,
+          $._literal,
+          $.file_number_literal,
+          $.call_expression,
+          $.member_expression,
+          ...(isVB6 ? [alias($._name_member_expression, $.qualified_member_expression)] : []),
+          alias(caseInsensitive("Line"), $.identifier),
+          alias(caseInsensitive("Name"), $.identifier),
+          $.identifier,
+          ...(isVB6 ? [$.bang_identifier] : []),
+          $.new_expression,
+          $.addressof_expression,
+          $.type_of_expression,
+          alias($._condition_value_group, $.parenthesized_expression),
         ),
+
+      _condition_value_binary: ($) =>
+        choice(
+          prec.right(14, seq($._condition_value, "^", $._condition_value)),
+          prec.left(12, seq($._condition_value, choice("*", "/"), $._condition_value)),
+          prec.left(11, seq($._condition_value, "\\", $._condition_value)),
+          prec.left(10, seq($._condition_value, caseInsensitive("Mod"), $._condition_value)),
+          prec.left(9, seq($._condition_value, choice("+", "-"), $._condition_value)),
+          prec.left(8, seq($._condition_value, "&", $._condition_value)),
+          prec.left(5, seq($._condition_value, caseInsensitive("And"), $._condition_value)),
+          prec.left(4, seq($._condition_value, caseInsensitive("Or"), $._condition_value)),
+          prec.left(3, seq($._condition_value, caseInsensitive("Xor"), $._condition_value)),
+          prec.left(2, seq($._condition_value, caseInsensitive("Eqv"), $._condition_value)),
+          prec.left(1, seq($._condition_value, caseInsensitive("Imp"), $._condition_value)),
+        ),
+
+      // The left entry survives the value reduction before a following comparison;
+      // the separate legacy pure entry keeps its original shift decisions.
+      _condition_marked_value: ($) => choice($._condition_primary, alias($._condition_value_binary, $.binary_expression), alias($._condition_unary, $.unary_expression), alias($._condition_group, $.parenthesized_condition_expression), alias($._condition_pure_binary, $.condition_binary_expression)),
+      _condition_right_value: ($) => choice($._condition_value, alias($._condition_group, $.parenthesized_condition_expression)),
+      // Retain the legacy pure/group reduction entry, without a bare comparison.
+      _condition_pure_expression: ($) => choice(alias($._condition_pure_binary, $.condition_binary_expression), alias($._condition_group, $.parenthesized_condition_expression), $._condition_value),
+      _condition_pure_binary: ($) => choice(
+        prec.left(5, seq($._condition_pure_expression, caseInsensitive("And"), $._condition_pure_expression)),
+        prec.left(4, seq($._condition_pure_expression, caseInsensitive("Or"), $._condition_pure_expression)),
+        prec.left(3, seq($._condition_pure_expression, caseInsensitive("Xor"), $._condition_pure_expression)),
+        prec.left(2, seq($._condition_pure_expression, caseInsensitive("Eqv"), $._condition_pure_expression)),
+        prec.left(1, seq($._condition_pure_expression, caseInsensitive("Imp"), $._condition_pure_expression)),
+      ),
+      // Only bare comparisons seed this recursive family. Pure operands cannot
+      // form a marked binary by themselves, so a long pure prefix keeps its
+      // binary_expression reductions. Static precedence chooses the logical
+      // boundary and left associativity, without a score per node or operand.
+      // Keep the shared marked expression reduction: expanding each logical
+      // tier separately duplicates states and exceeds the browser Wasm budget.
+      _condition_marked_not: ($) => choice(alias($._condition_comparison, $.comparison_expression), alias($._condition_marked_not_node, $.unary_expression)),
+      _condition_marked_not_node: ($) => prec(6, seq(caseInsensitive("Not"), choice(alias($._condition_comparison, $.comparison_expression), alias($._condition_marked_not_node, $.unary_expression)))),
+      _condition_marked_expression: ($) => choice($._condition_marked_not, alias($._condition_marked_binary, $.condition_binary_expression)),
+      _condition_marked_binary: ($) => choice(
+        prec.left(5, choice(seq($._condition_marked_expression, caseInsensitive("And"), choice($._condition_right_value, $._condition_marked_expression)), seq($._condition_marked_value, caseInsensitive("And"), $._condition_marked_expression))),
+        prec.left(4, choice(seq($._condition_marked_expression, caseInsensitive("Or"), choice($._condition_right_value, $._condition_marked_expression)), seq($._condition_marked_value, caseInsensitive("Or"), $._condition_marked_expression))),
+        prec.left(3, choice(seq($._condition_marked_expression, caseInsensitive("Xor"), choice($._condition_right_value, $._condition_marked_expression)), seq($._condition_marked_value, caseInsensitive("Xor"), $._condition_marked_expression))),
+        prec.left(2, choice(seq($._condition_marked_expression, caseInsensitive("Eqv"), choice($._condition_right_value, $._condition_marked_expression)), seq($._condition_marked_value, caseInsensitive("Eqv"), $._condition_marked_expression))),
+        prec.left(1, choice(seq($._condition_marked_expression, caseInsensitive("Imp"), choice($._condition_right_value, $._condition_marked_expression)), seq($._condition_marked_value, caseInsensitive("Imp"), $._condition_marked_expression))),
+      ),
 
       _primary_expression: ($) =>
         choice(
@@ -2730,15 +2858,15 @@ module.exports = function defineGrammar(dialect) {
 
       condition_binary_expression: ($) =>
         choice(
-          prec.left(5, seq($._condition_expression, caseInsensitive("And"), $._condition_expression)),
-          prec.left(4, seq($._condition_expression, caseInsensitive("Or"), $._condition_expression)),
-          prec.left(3, seq($._condition_expression, caseInsensitive("Xor"), $._condition_expression)),
-          prec.left(2, seq($._condition_expression, caseInsensitive("Eqv"), $._condition_expression)),
-          prec.left(1, seq($._condition_expression, caseInsensitive("Imp"), $._condition_expression)),
+          prec.left(5, seq($._value_condition_expression, caseInsensitive("And"), $._value_condition_expression)),
+          prec.left(4, seq($._value_condition_expression, caseInsensitive("Or"), $._value_condition_expression)),
+          prec.left(3, seq($._value_condition_expression, caseInsensitive("Xor"), $._value_condition_expression)),
+          prec.left(2, seq($._value_condition_expression, caseInsensitive("Eqv"), $._value_condition_expression)),
+          prec.left(1, seq($._value_condition_expression, caseInsensitive("Imp"), $._value_condition_expression)),
         ),
 
       parenthesized_condition_expression: ($) =>
-        prec.dynamic(1, seq("(", $._condition_expression, ")")),
+        prec.dynamic(1, seq("(", $._value_condition_expression, ")")),
 
       _assignable_expression: ($) =>
         choice(

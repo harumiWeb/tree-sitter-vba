@@ -1,0 +1,200 @@
+==================
+Issue99 not-left if
+==================
+Sub Probe()
+If Not a = b Or c = d And e = f Then x = 1 Else x = 2
+End Sub
+
+---
+
+(source_file (sub_declaration name: (identifier) parameters: (parameter_list) (newline) body: (block (single_line_if_statement condition: (condition_binary_expression (unary_expression (comparison_expression left: (identifier) operator: (comparison_operator) right: (identifier))) (condition_binary_expression (comparison_expression left: (identifier) operator: (comparison_operator) right: (identifier)) (comparison_expression left: (identifier) operator: (comparison_operator) right: (identifier)))) consequence: (assignment_statement left: (identifier) right: (number_literal)) alternative: (assignment_statement left: (identifier) right: (number_literal))) (newline)) end: (end_sub_statement)) (newline))
+
+==================
+Issue99 not-left case
+==================
+Sub Probe()
+Select Case True
+Case Not a = b Or c = d And e = f
+x = 1
+End Select
+End Sub
+
+---
+
+(source_file (sub_declaration name: (identifier) parameters: (parameter_list) (newline) body: (block (select_statement value: (boolean_literal) (newline) (case_clause (case_expression (condition_binary_expression (unary_expression (comparison_expression left: (identifier) operator: (comparison_operator) right: (identifier))) (condition_binary_expression (comparison_expression left: (identifier) operator: (comparison_operator) right: (identifier)) (comparison_expression left: (identifier) operator: (comparison_operator) right: (identifier))))) (newline) body: (block (assignment_statement left: (identifier) right: (number_literal)) (newline)))) (newline)) end: (end_sub_statement)) (newline))
+
+==================
+Issue99 not-right if
+==================
+Sub Probe()
+If a = b Or Not c = d And e = f Then x = 1 Else x = 2
+End Sub
+
+---
+
+(source_file (sub_declaration name: (identifier) parameters: (parameter_list) (newline) body: (block (single_line_if_statement condition: (condition_binary_expression (comparison_expression left: (identifier) operator: (comparison_operator) right: (identifier)) (condition_binary_expression (unary_expression (comparison_expression left: (identifier) operator: (comparison_operator) right: (identifier))) (comparison_expression left: (identifier) operator: (comparison_operator) right: (identifier)))) consequence: (assignment_statement left: (identifier) right: (number_literal)) alternative: (assignment_statement left: (identifier) right: (number_literal))) (newline)) end: (end_sub_statement)) (newline))
+
+==================
+Issue99 not-right case
+==================
+Sub Probe()
+Select Case True
+Case a = b Or Not c = d And e = f
+x = 1
+End Select
+End Sub
+
+---
+
+(source_file (sub_declaration name: (identifier) parameters: (parameter_list) (newline) body: (block (select_statement value: (boolean_literal) (newline) (case_clause (case_expression (condition_binary_expression (comparison_expression left: (identifier) operator: (comparison_operator) right: (identifier)) (condition_binary_expression (unary_expression (comparison_expression left: (identifier) operator: (comparison_operator) right: (identifier))) (comparison_expression left: (identifier) operator: (comparison_operator) right: (identifier))))) (newline) body: (block (assignment_statement left: (identifier) right: (number_literal)) (newline)))) (newline)) end: (end_sub_statement)) (newline))
+
+==================
+Issue99 boolean-left if
+==================
+Sub Probe()
+If True Or 1 = 2 And False Then x = 1 Else x = 2
+End Sub
+
+---
+
+(source_file (sub_declaration name: (identifier) parameters: (parameter_list) (newline) body: (block (single_line_if_statement condition: (condition_binary_expression (boolean_literal) (condition_binary_expression (comparison_expression left: (number_literal) operator: (comparison_operator) right: (number_literal)) (boolean_literal))) consequence: (assignment_statement left: (identifier) right: (number_literal)) alternative: (assignment_statement left: (identifier) right: (number_literal))) (newline)) end: (end_sub_statement)) (newline))
+
+==================
+Issue99 boolean-left case
+==================
+Sub Probe()
+Select Case True
+Case True Or 1 = 2 And False
+x = 1
+End Select
+End Sub
+
+---
+
+(source_file (sub_declaration name: (identifier) parameters: (parameter_list) (newline) body: (block (select_statement value: (boolean_literal) (newline) (case_clause (case_expression (condition_binary_expression (boolean_literal) (condition_binary_expression (comparison_expression left: (number_literal) operator: (comparison_operator) right: (number_literal)) (boolean_literal)))) (newline) body: (block (assignment_statement left: (identifier) right: (number_literal)) (newline)))) (newline)) end: (end_sub_statement)) (newline))
+
+==================
+Issue99 boolean-prefix if
+==================
+Sub Probe()
+If True Or False And 1 = 2 Then x = 1 Else x = 2
+End Sub
+
+---
+
+(source_file (sub_declaration name: (identifier) parameters: (parameter_list) (newline) body: (block (single_line_if_statement condition: (condition_binary_expression (boolean_literal) (condition_binary_expression (boolean_literal) (comparison_expression left: (number_literal) operator: (comparison_operator) right: (number_literal)))) consequence: (assignment_statement left: (identifier) right: (number_literal)) alternative: (assignment_statement left: (identifier) right: (number_literal))) (newline)) end: (end_sub_statement)) (newline))
+
+==================
+Issue99 boolean-prefix case
+==================
+Sub Probe()
+Select Case True
+Case True Or False And 1 = 2
+x = 1
+End Select
+End Sub
+
+---
+
+(source_file (sub_declaration name: (identifier) parameters: (parameter_list) (newline) body: (block (select_statement value: (boolean_literal) (newline) (case_clause (case_expression (condition_binary_expression (boolean_literal) (condition_binary_expression (boolean_literal) (comparison_expression left: (number_literal) operator: (comparison_operator) right: (number_literal))))) (newline) body: (block (assignment_statement left: (identifier) right: (number_literal)) (newline)))) (newline)) end: (end_sub_statement)) (newline))
+
+==================
+Issue99 reduced-not-left if
+==================
+Sub Probe()
+If Not a = b Or c = d Then x = 1 Else x = 2
+End Sub
+
+---
+
+(source_file (sub_declaration name: (identifier) parameters: (parameter_list) (newline) body: (block (single_line_if_statement condition: (condition_binary_expression (unary_expression (comparison_expression left: (identifier) operator: (comparison_operator) right: (identifier))) (comparison_expression left: (identifier) operator: (comparison_operator) right: (identifier))) consequence: (assignment_statement left: (identifier) right: (number_literal)) alternative: (assignment_statement left: (identifier) right: (number_literal))) (newline)) end: (end_sub_statement)) (newline))
+
+==================
+Issue99 reduced-not-left case
+==================
+Sub Probe()
+Select Case True
+Case Not a = b Or c = d
+x = 1
+End Select
+End Sub
+
+---
+
+(source_file (sub_declaration name: (identifier) parameters: (parameter_list) (newline) body: (block (select_statement value: (boolean_literal) (newline) (case_clause (case_expression (condition_binary_expression (unary_expression (comparison_expression left: (identifier) operator: (comparison_operator) right: (identifier))) (comparison_expression left: (identifier) operator: (comparison_operator) right: (identifier)))) (newline) body: (block (assignment_statement left: (identifier) right: (number_literal)) (newline)))) (newline)) end: (end_sub_statement)) (newline))
+
+==================
+Issue99 reduced-not-and if
+==================
+Sub Probe()
+If Not c = d And e = f Then x = 1 Else x = 2
+End Sub
+
+---
+
+(source_file (sub_declaration name: (identifier) parameters: (parameter_list) (newline) body: (block (single_line_if_statement condition: (condition_binary_expression (unary_expression (comparison_expression left: (identifier) operator: (comparison_operator) right: (identifier))) (comparison_expression left: (identifier) operator: (comparison_operator) right: (identifier))) consequence: (assignment_statement left: (identifier) right: (number_literal)) alternative: (assignment_statement left: (identifier) right: (number_literal))) (newline)) end: (end_sub_statement)) (newline))
+
+==================
+Issue99 reduced-not-and case
+==================
+Sub Probe()
+Select Case True
+Case Not c = d And e = f
+x = 1
+End Select
+End Sub
+
+---
+
+(source_file (sub_declaration name: (identifier) parameters: (parameter_list) (newline) body: (block (select_statement value: (boolean_literal) (newline) (case_clause (case_expression (condition_binary_expression (unary_expression (comparison_expression left: (identifier) operator: (comparison_operator) right: (identifier))) (comparison_expression left: (identifier) operator: (comparison_operator) right: (identifier)))) (newline) body: (block (assignment_statement left: (identifier) right: (number_literal)) (newline)))) (newline)) end: (end_sub_statement)) (newline))
+
+==================
+Issue99 reduced-boolean if
+==================
+Sub Probe()
+If True Or 1 = 2 Then x = 1 Else x = 2
+End Sub
+
+---
+
+(source_file (sub_declaration name: (identifier) parameters: (parameter_list) (newline) body: (block (single_line_if_statement condition: (condition_binary_expression (boolean_literal) (comparison_expression left: (number_literal) operator: (comparison_operator) right: (number_literal))) consequence: (assignment_statement left: (identifier) right: (number_literal)) alternative: (assignment_statement left: (identifier) right: (number_literal))) (newline)) end: (end_sub_statement)) (newline))
+
+==================
+Issue99 reduced-boolean case
+==================
+Sub Probe()
+Select Case True
+Case True Or 1 = 2
+x = 1
+End Select
+End Sub
+
+---
+
+(source_file (sub_declaration name: (identifier) parameters: (parameter_list) (newline) body: (block (select_statement value: (boolean_literal) (newline) (case_clause (case_expression (condition_binary_expression (boolean_literal) (comparison_expression left: (number_literal) operator: (comparison_operator) right: (number_literal)))) (newline) body: (block (assignment_statement left: (identifier) right: (number_literal)) (newline)))) (newline)) end: (end_sub_statement)) (newline))
+
+==================
+Issue99 reduced-and if
+==================
+Sub Probe()
+If False And 1 = 2 Then x = 1 Else x = 2
+End Sub
+
+---
+
+(source_file (sub_declaration name: (identifier) parameters: (parameter_list) (newline) body: (block (single_line_if_statement condition: (condition_binary_expression (boolean_literal) (comparison_expression left: (number_literal) operator: (comparison_operator) right: (number_literal))) consequence: (assignment_statement left: (identifier) right: (number_literal)) alternative: (assignment_statement left: (identifier) right: (number_literal))) (newline)) end: (end_sub_statement)) (newline))
+
+==================
+Issue99 reduced-and case
+==================
+Sub Probe()
+Select Case True
+Case False And 1 = 2
+x = 1
+End Select
+End Sub
+
+---
+
+(source_file (sub_declaration name: (identifier) parameters: (parameter_list) (newline) body: (block (select_statement value: (boolean_literal) (newline) (case_clause (case_expression (condition_binary_expression (boolean_literal) (comparison_expression left: (number_literal) operator: (comparison_operator) right: (number_literal)))) (newline) body: (block (assignment_statement left: (identifier) right: (number_literal)) (newline)))) (newline)) end: (end_sub_statement)) (newline))
+

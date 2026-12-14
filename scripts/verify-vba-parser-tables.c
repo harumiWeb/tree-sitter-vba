@@ -64,7 +64,7 @@ static unsigned lookaheads(const TSLanguage *l, uint32_t state, uint32_t length,
     uint32_t at = l->small_parse_table_map[state - l->large_state_count];
     REQUIRE(at < length);
     uint16_t groups = l->small_parse_table[at++];
-    uint8_t seen[419] = {0};
+    uint8_t seen[440] = {0};
     for (unsigned g = 0; g < groups; g++) {
       REQUIRE(at + 2 <= length);
       uint16_t value = l->small_parse_table[at++];
@@ -86,10 +86,10 @@ int main(int argc, char **argv) {
   const TSLanguage *a = raw_language(), *b = packed_language();
   REQUIRE(sizeof(uint16_t) == 2 && sizeof(uint32_t) == 4);
   REQUIRE(a->abi_version == 15 && b->abi_version == 15);
-  REQUIRE(a->state_count == 16069 && b->state_count == 16069);
-  REQUIRE(a->symbol_count == 419 && b->symbol_count == 419);
+  REQUIRE(a->state_count == 17303 && b->state_count == 17303);
+  REQUIRE(a->symbol_count == 440 && b->symbol_count == 440);
   REQUIRE(a->token_count == 181 && b->token_count == 181);
-  REQUIRE(a->large_state_count == 7536 && b->large_state_count == 6500);
+  REQUIRE(a->large_state_count == 8085 && b->large_state_count == 6500);
   REQUIRE(raw_map_count() == a->state_count - a->large_state_count);
   REQUIRE(packed_map_count() == b->state_count - b->large_state_count);
   REQUIRE(raw_action_count() == packed_action_count());
@@ -105,7 +105,7 @@ int main(int argc, char **argv) {
   for (uint32_t i = 0; i < raw_map_count(); i++) if (a->small_parse_table_map[i] > raw_max_map) raw_max_map = a->small_parse_table_map[i];
   for (uint32_t i = 0; i < packed_map_count(); i++) if (b->small_parse_table_map[i] > packed_max_map) packed_max_map = b->small_parse_table_map[i];
   for (uint32_t state = 0; state < a->state_count; state++) {
-    uint16_t sa[419], sb[419], va[419], vb[419];
+    uint16_t sa[440], sb[440], va[440], vb[440];
     unsigned na = lookaheads(a, state, raw_small_count(), sa, va);
     unsigned nb = lookaheads(b, state, packed_small_count(), sb, vb);
     REQUIRE(na == nb && !memcmp(sa, sb, na * sizeof(uint16_t)) && !memcmp(va, vb, na * sizeof(uint16_t)));
@@ -129,7 +129,7 @@ int main(int argc, char **argv) {
     }
   }
   REQUIRE(!fclose(before) && !fclose(after));
-  printf("{\"lookupEntries\":%llu,\"zeroEntries\":%llu,\"terminalEntries\":%llu,\"gotoEntries\":%llu,\"lookaheadSequences\":16069,\"differences\":0,\"rawLargeStates\":7536,\"packedLargeStates\":6500,\"rawSmallValues\":%u,\"packedSmallValues\":%u,\"rawMaxMapOffset\":%u,\"packedMaxMapOffset\":%u}\n",
+  printf("{\"lookupEntries\":%llu,\"zeroEntries\":%llu,\"terminalEntries\":%llu,\"gotoEntries\":%llu,\"lookaheadSequences\":17303,\"differences\":0,\"rawLargeStates\":8085,\"packedLargeStates\":6500,\"rawSmallValues\":%u,\"packedSmallValues\":%u,\"rawMaxMapOffset\":%u,\"packedMaxMapOffset\":%u}\n",
     (unsigned long long)entries, (unsigned long long)zero, (unsigned long long)terminals,
     (unsigned long long)gotos,
     raw_small_count(), packed_small_count(), raw_max_map, packed_max_map);

@@ -149,3 +149,9 @@
 - [ ] Freeze local implementation commit, then validate its canonical committed tree with full standard checks, positioned CST/recovery, committed-tree CST/Query Pack, extraction, Go, native/Wasm/browser and standalone C consumers.
 - [ ] Rerun fixed serial full/incremental and build/RSS comparisons with unchanged toolchain/fixtures; record spreads, deltas, actual artifact bytes/headroom and limits in persistent Japanese report. No push/PR/publication/tag changes; independent review belongs to coordinator.
 
+
+## Issue #99: comparison boundary recovery
+
+- Preserve H20 and all item359b/c/d evidence; keep pure/group reductions, value/call ownership, compact6500 and the Wasm budget.
+- H23 shares marked logical recursion using static precedence while retaining distinct marked-left and pure/group entry reductions.
+- Early checks pass; run final source-first tests, compiled table proof, all 481 CST/capture comparisons, fixed-SHA contracts and pnpm check on the local commit. Independent review belongs to the coordinator; no push or PR.
