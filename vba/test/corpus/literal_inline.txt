@@ -119,12 +119,12 @@ End Sub
     (newline)
     body: (block
       (single_line_if_statement
-        condition: (comparison_expression
-          left: (binary_expression
-            (boolean_literal)
-            (number_literal))
-          operator: (comparison_operator)
-          right: (number_literal))
+        condition: (condition_binary_expression
+          (boolean_literal)
+          (comparison_expression
+            left: (number_literal)
+            operator: (comparison_operator)
+            right: (number_literal)))
         consequence: (call_statement
           callee: (identifier)
           arguments: (unparenthesized_argument_list

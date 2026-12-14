@@ -53,7 +53,8 @@ main above, `If Not a = b Or c = d And e = f Then ...` can put `Or` inside a
 comparison operand. `If True Or 1 = 2 And False Then ...` and
 `If True Or False And 1 = 2 Then ...` also expose incorrect comparison grouping.
 The same cases occur in Case contexts and remain unchanged by this repair.
-They require a separate condition/comparison grammar decision. Pure Boolean
+They are addressed by the separate Issue #99
+[condition/comparison boundary](comparison-condition-boundary.md) repair. Pure Boolean
 `Not True And False Or True`, ordinary comparison conditions, and explicit
 parenthesis controls are tested independently; a clean parse alone does not
 prove correct grouping. No new Excel or VB6 compiler observation is claimed.

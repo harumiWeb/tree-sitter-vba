@@ -1,0 +1,36 @@
+==================
+preserve pure Not group family boolean
+==================
+
+Sub Probe()
+If Not (True) And False Then x = 1
+End Sub
+
+---
+
+(source_file (newline) (sub_declaration (identifier) (parameter_list) (newline) (block (single_line_if_statement (binary_expression (unary_expression (parenthesized_expression (boolean_literal))) (boolean_literal)) (assignment_statement (identifier) (number_literal))) (newline)) (end_sub_statement)) (newline))
+
+==================
+preserve pure Not group family comparison
+==================
+
+Sub Probe()
+If Not (1 = 2) And True Then x = 1
+End Sub
+
+---
+
+(source_file (newline) (sub_declaration (identifier) (parameter_list) (newline) (block (single_line_if_statement (binary_expression (unary_expression (parenthesized_expression (comparison_expression (number_literal) (comparison_operator) (number_literal)))) (boolean_literal)) (assignment_statement (identifier) (number_literal))) (newline)) (end_sub_statement)) (newline))
+
+==================
+preserve pure Not group family repeated
+==================
+
+Sub Probe()
+If Not Not (1 = 2) Or True Then x = 1
+End Sub
+
+---
+
+(source_file (newline) (sub_declaration (identifier) (parameter_list) (newline) (block (single_line_if_statement (binary_expression (unary_expression (unary_expression (parenthesized_expression (comparison_expression (number_literal) (comparison_operator) (number_literal))))) (boolean_literal)) (assignment_statement (identifier) (number_literal))) (newline)) (end_sub_statement)) (newline))
+

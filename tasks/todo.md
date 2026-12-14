@@ -148,4 +148,3 @@
 - [ ] Update only the supported fixed layout, independent proof expectations and representative corruption control; regenerate and synchronize tracked Go C.
 - [ ] Freeze local implementation commit, then validate its canonical committed tree with full standard checks, positioned CST/recovery, committed-tree CST/Query Pack, extraction, Go, native/Wasm/browser and standalone C consumers.
 - [ ] Rerun fixed serial full/incremental and build/RSS comparisons with unchanged toolchain/fixtures; record spreads, deltas, actual artifact bytes/headroom and limits in persistent Japanese report. No push/PR/publication/tag changes; independent review belongs to coordinator.
-

@@ -2,7 +2,35 @@
 
 All notable changes to tree-sitter-vba will be documented in this file.
 
-## [v0.16.0]
+## [v0.17.0] - 2026-12-14
+
+### Fixed
+
+- Correct comparison operands swallowing logical prefixes in VBA and VB6
+  conditions, including If/ElseIf, ordinary Case values, loops and procedure-body
+  conditional compilation (#99). Comparisons bind before Not, And, Or, Xor, Eqv
+  and Imp; existing pure/group families and value/call ownership are retained.
+
+### Compatibility
+
+- This minor 0.x release intentionally corrects public condition CST nesting and whole-node
+  byte ranges. Bundled highlight and custom whole-node capture ranges/counts can
+  change despite stable node names, fields, schemas and query resources. Follow
+  the [condition CST migration](docs/specs/comparison-condition-boundary.md#public-cst-and-capture-migration);
+  rebuild parser-versioned range/capture caches and traverse current operands.
+- Unparenthesized comparison-bearing Case Is/To operands remain outside this
+  repair. Syntax checks do not establish evaluation, coercion, compiler acceptance
+  or performance.
+
+### Maintenance
+
+- Prepare v0.17.0 package and grammar metadata, regenerate the Go embedded C
+  parser and audit exact raw/packed pins. The release preparation changes only
+  embedded minor-version metadata in both generated dialect parsers; CLI 0.26.9,
+  ABI 15, dense boundary 6,500 and the 7,864,320-byte Wasm gate remain unchanged.
+- The date above records release preparation; publication is a separate step.
+
+## [v0.16.0] - 2026-12-13
 
 ### Fixed
 
