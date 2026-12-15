@@ -1,0 +1,40 @@
+{
+  "sources": {
+    "vbcorlib": [
+      "kellyethridge/VBCorLib",
+      "100acbbae0c072132267ec01c7aed808ff606e25"
+    ],
+    "vbccr": [
+      "Kr00l/VBCCR",
+      "4b86c5c2c075bb5ad0ffa9ac47234d2505bc2f83"
+    ],
+    "examples": [
+      "harumiWeb/tree-sitter-vba",
+      "83c5c3c3c7210468fb6745b585b5fb6532aa2376"
+    ],
+    "main": [
+      "DeusData/codebase-memory-mcp",
+      "7413c9210a95b12fa94ac413c777c7d813547372"
+    ]
+  },
+  "expected": {
+    "inputs": "29dde04b5c3217cfbe4fdb9e7d45519d68ce4cfd42c3e31a002640578b46ebc9",
+    "licenses": {
+      "vbcorlib": {
+        "LICENSE": "d2f56cd26c508c98f86fb6d57cc3b2380822a1a57afdc361a7297564680ebebd"
+      },
+      "vbccr": {
+        "LICENSE.md": "20432b31dc540981dab7d7d15fcdd7579c9a9ac9e49dafb89fe6305972cd2818"
+      },
+      "examples": {
+        "LICENSE": "f58a3dc0eafdfbb9615856ba74f340c96db45d0f7423cbb28bbdc12bef5c08a1",
+        "THIRD_PARTY_LICENSE.md": "455c537366393fb42281a2672e5f49921ff336b5d196ae81c3a5e7e2a97b0481"
+      },
+      "main": {
+        "THIRD_PARTY.md": "6060669700af663290f2343e34a3aee839c120139579601e612ecc3b9a066b98",
+        "internal/cbm/vendored/ts_runtime/LICENSE": "c5cfb43042b6b72045f4ba997834d0a7786d2793d91680868b5815b39f14fc78"
+      }
+    },
+    "runtime": "6c87f843ae39e37511a180b52832c2c7a8670370f6aa4621f2051a73998f6927"
+  }
+}
