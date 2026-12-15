@@ -83,6 +83,21 @@ const contexts = {
   directiveElseIf: e => `#If False Then\nx = 0\n#ElseIf ${e} Then\nx = 1\n#End If\n`,
 };
 
+// Source-authored RHS prefix cases. Comparison precedence does not prohibit
+// a prefix operator where the comparison's right operand starts (MS-VBAL 5.6.9).
+const rhsNotCases = [
+  { id: "rhs-not-comparison", text: "a = Not b = c And d", tree: ["condition_binary_expression", ["comparison_expression", ["identifier", "a"], "=", ["unary_expression", "Not", comparison("b", "c")]], "And", ["identifier", "d"]] },
+  { id: "rhs-not-sum", text: "a = Not b + c", tree: ["comparison_expression", ["identifier", "a"], "=", ["unary_expression", "Not", ["binary_expression", ["identifier", "b"], "+", ["identifier", "c"]]]] },
+  { id: "signed-control", text: "a = -b And c", tree: ["condition_binary_expression", ["comparison_expression", ["identifier", "a"], "=", ["unary_expression", "-", ["identifier", "b"]]], "And", ["identifier", "c"]] },
+  { id: "rhs-not", text: "a = Not b", tree: ["comparison_expression", ["identifier", "a"], "=", ["unary_expression", "Not", ["identifier", "b"]]] },
+  { id: "rhs-not-ne", text: "a <> Not b", tree: ["comparison_expression", ["identifier", "a"], "<>", ["unary_expression", "Not", ["identifier", "b"]]] },
+  { id: "both-not", text: "Not a = Not b", tree: ["unary_expression", "Not", ["comparison_expression", ["identifier", "a"], "=", ["unary_expression", "Not", ["identifier", "b"]]]] },
+  { id: "rhs-not-chain", text: "a = Not Not b", tree: ["comparison_expression", ["identifier", "a"], "=", ["unary_expression", "Not", ["unary_expression", "Not", ["identifier", "b"]]]] },
+  { id: "rhs-not-and", text: "a = Not b And c", tree: ["condition_binary_expression", ["comparison_expression", ["identifier", "a"], "=", ["unary_expression", "Not", ["identifier", "b"]]], "And", ["identifier", "c"]] },
+  { id: "lhs-not-or", text: "Not a = b Or c = d", tree: ["condition_binary_expression", ["unary_expression", "Not", comparison("a", "b")], "Or", comparison("c", "d")] },
+  { id: "rhs-group-not", text: "a = (Not b)", tree: ["comparison_expression", ["identifier", "a"], "=", ["parenthesized_expression", ["unary_expression", "Not", ["identifier", "b"]]]] },
+];
+
 function parse(dialect, source, work, name) {
   const file = join(work, name + ".bas");
   writeFileSync(file, source);
@@ -198,7 +213,7 @@ for (const dialect of ["vba", "vb6"]) test(`${dialect}: explicit barriers, Case 
     assert.ok(Buffer.from(source).subarray(bodies[0].start, bodies[0].end).toString().startsWith("x = 1"));
     assert.ok(Buffer.from(source).subarray(bodies[1].start, bodies[1].end).toString().startsWith("x = 2"));
     // These existing unsupported bare Case operands must not become accepted.
-    for (const line of ["Case True Or 1 = 2 To 9", "Case Is > True Or 1 = 2", "If True Or @ 1 = 2 Then x = 1"]) {
+    for (const line of ["Case True Or 1 = 2 To 9", "Case Is > True Or 1 = 2", "If True Or @ 1 = 2 Then x = 1", "If a = Not @ b Then x = 1"]) {
       const bad = line.startsWith("Case") ? `Sub Probe()\nSelect Case True\n${line}\nx = 1\nEnd Select\nEnd Sub\nSub Later()\nCall AfterTarget(7)\nEnd Sub\n` : `Sub Probe()\n${line}\nEnd Sub\nSub Later()\nCall AfterTarget(7)\nEnd Sub\n`;
       const b = parse(dialect, bad, work, "recovery");
       assert.equal(b.status, 1, line);
@@ -208,6 +223,122 @@ for (const dialect of ["vba", "vb6"]) test(`${dialect}: explicit barriers, Case 
       const owner = b.nodes[b.nodes[after.parent].parent];
       assert.equal(owner.type, "block");
       assert.equal(b.nodes[owner.parent].type, "sub_declaration");
+    }
+  } finally { rmSync(work, { recursive: true, force: true }); }
+});
+
+for (const dialect of ["vba", "vb6"]) test(`${dialect}: source-authored RHS Not across condition consumers`, () => {
+  const work = mkdtempSync(join(tmpdir(), "rhs-not-conditions-"));
+  try {
+    // Keep CLI position validation bounded by parsing one short matrix at a time.
+    for (const newline of ["\n", "\r\n"]) for (const c of rhsNotCases) {
+      let source = "' 日本語 😀\n";
+      const checks = [];
+      for (const [context, wrap] of Object.entries(contexts)) {
+        const prefix = `Sub Probe${checks.length}()\n`, body = wrap(c.text);
+        checks.push({ c, context, offset: source.length + prefix.length + body.indexOf(c.text) });
+        source += prefix + body + "End Sub\n";
+      }
+      const lf = source;
+      source = source.replaceAll("\n", newline);
+      const r = parse(dialect, source, work, "conditions");
+      assert.equal(r.status, 0);
+      assert.deepEqual(r.rows.filter(n => n.type === "ERROR" || n.missing), []);
+      assertCallees(dialect, work, "conditions", []);
+      for (const check of checks) {
+        const offset = check.offset + (newline.length - 1) * (lf.slice(0, check.offset).match(/\n/g) ?? []).length;
+        const field = ["case", "list", "inlineGroup", "leadingIsGroup", "rangeGroup"].includes(check.context) ? null : "condition";
+        const expected = expectedTree(source, offset, check.c.tree, field);
+        const i = r.nodes.findIndex(n => n.type === expected.type && n.start === expected.start && n.end === expected.end);
+        assert.notEqual(i, -1, `${check.c.id}/${check.context}`);
+        assert.deepEqual(subtree(r.nodes, i), expected, `${check.c.id}/${check.context}`);
+        const prefix = source.slice(0, offset).split("\n");
+        const row = prefix.length - 1, col = Buffer.byteLength(prefix.at(-1));
+        const inside = r.rows.filter(n => n.start >= expected.start && n.end <= expected.end);
+        assert.deepEqual(inside[0].position, [row, col, row, col + Buffer.byteLength(c.text)]);
+        const operators = [...c.text.matchAll(/<>|[=+()\-]/g)].map(m => [row, col + m.index, row, col + m.index + m[0].length]);
+        assert.deepEqual(inside.filter(n => !n.named).map(n => n.position), operators);
+      }
+    }
+  } finally { rmSync(work, { recursive: true, force: true }); }
+});
+
+function assertCallees(dialect, work, name, expected) {
+  const query = spawnSync(process.execPath, [cli, "query", join(root, "queries/calls.scm"), join(work, name + ".bas")], {
+    cwd: join(root, dialect), encoding: "utf8", env: { ...process.env, CC: "gcc", CXX: "g++", NO_COLOR: "1", TREE_SITTER_LIBDIR: join(work, dialect) },
+  });
+  assert.equal(query.status, 0, query.stderr);
+  assert.deepEqual([...query.stdout.matchAll(/call\.callee, .*text: `([^`]+)`/g)].map(m => m[1]), expected);
+  assert.doesNotMatch(query.stdout, /call\.opaque/);
+}
+
+for (const dialect of ["vba", "vb6"]) test(`${dialect}: RHS Not loop has one whole condition and no false Query callee`, () => {
+  const work = mkdtempSync(join(tmpdir(), "rhs-not-ownership-"));
+  try {
+    for (const newline of ["\n", "\r\n"]) {
+      const source = "Sub Run()\nDo\n  DoIt\nLoop While Found = Not Negate\nCall AfterTarget(7)\nEnd Sub\n".replaceAll("\n", newline);
+      const r = parse(dialect, source, work, "loop");
+      assert.equal(r.status, 0);
+      assert.deepEqual(r.rows.filter(n => n.type === "ERROR" || n.missing), []);
+      const expected = expectedTree(source, source.indexOf("Found"), ["comparison_expression", ["identifier", "Found"], "=", ["unary_expression", "Not", ["identifier", "Negate"]]], "condition");
+      const i = r.nodes.findIndex(n => n.type === expected.type && n.start === expected.start && n.end === expected.end);
+      assert.notEqual(i, -1, "condition owns the entire Not operand");
+      assert.deepEqual(subtree(r.nodes, i), expected);
+      assert.equal(r.nodes[r.nodes[i].parent].type, "do_condition");
+      assert.equal(r.nodes[r.nodes[r.nodes[i].parent].parent].type, "do_statement");
+      const bytes = Buffer.from(source);
+      const text = n => bytes.subarray(n.start, n.end).toString();
+      const callees = r.nodes.filter(n => n.field === "callee");
+      assert.deepEqual(callees.map(text), ["DoIt", "AfterTarget"]);
+      for (const n of callees) {
+        let owner = n;
+        while (owner && owner.type !== "sub_declaration") owner = r.nodes[owner.parent];
+        assert.ok(owner && text(owner).startsWith("Sub Run()"));
+      }
+      // Positioned rows include anonymous tokens; unary Not stays hidden in
+      // this grammar, so assert its original source gap instead of inventing a node.
+      const rhs = r.nodes.find(n => n.field === "right" && n.type === "unary_expression" && text(n) === "Not Negate");
+      assert.equal(bytes.subarray(rhs.start, r.nodes.find(n => n.parent === r.nodes.indexOf(rhs)).start).toString(), "Not ");
+      assertCallees(dialect, work, "loop", ["DoIt", "AfterTarget"]);
+
+      const lines = ["Sub Run()", "If a = Not Foo(x) Then DoIt", "If a = Not obj.p Then DoIt",
+        "result = a = Not b", "Call Sink(a = Not b)", "Call Sink(ary(i))", "End Sub", ""];
+      const controls = lines.join(newline);
+      const parsed = parse(dialect, controls, work, "controls");
+      assert.equal(parsed.status, 0);
+      assert.deepEqual(parsed.rows.filter(n => n.missing || n.type === "ERROR"), []);
+      // Columns are UTF-8 byte offsets. All control lines here are ASCII.
+      const at = (line, col, token, type, field, parent) => {
+        const start = Buffer.byteLength(lines.slice(0, line).join(newline) + newline) + col;
+        assert.equal(lines[line].slice(col, col + token.length), token);
+        const row = parsed.rows.find(n => n.start === start && n.end === start + token.length && n.type === type);
+        assert.ok(row, token);
+        assert.deepEqual(row.position, [line, col, line, col + token.length]);
+        assert.equal(row.field, field);
+        if (type) {
+          const node = parsed.nodes.find(n => n.start === start && n.type === type);
+          assert.equal(parsed.nodes[node.parent].type, parent);
+        }
+      };
+      for (const [line, operand] of [[1, "Foo(x)"], [2, "obj.p"]]) {
+        at(line, 3, "a = Not " + operand, "comparison_expression", "condition", "single_line_if_statement");
+        at(line, 5, "=", null, null);
+        at(line, 7, "Not " + operand, "unary_expression", "right", "comparison_expression");
+      }
+      at(1, 11, "Foo(x)", "call_expression", null, "unary_expression");
+      at(1, 11, "Foo", "identifier", "function", "call_expression");
+      at(1, 14, "(", null, null);
+      at(1, 16, ")", null, null);
+      at(2, 11, "obj.p", "qualified_member_expression", null, "unary_expression");
+      at(2, 11, "obj", "identifier", "receiver", "qualified_member_expression");
+      // VB6 consumes the member separator through its hidden scanner token.
+      if (dialect === "vba") at(2, 14, ".", null, null);
+      else assert.ok(!parsed.rows.some(n => n.position[0] === 2 && n.position[1] === 14));
+      at(2, 15, "p", "identifier", "member", "qualified_member_expression");
+      at(3, 9, "a = Not b", "comparison_expression", "right", "assignment_statement");
+      at(4, 10, "a = Not b", "comparison_expression", null, "argument_list");
+      at(5, 10, "ary(i)", "call_expression", null, "argument_list");
+      assertCallees(dialect, work, "controls", ["Foo", "DoIt", "DoIt", "Sink", "Sink", "ary"]);
     }
   } finally { rmSync(work, { recursive: true, force: true }); }
 });

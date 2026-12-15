@@ -4,10 +4,10 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 // Intentionally one grammar/CLI snapshot, not a general C-table optimizer.
-export const RAW_VBA_SHA256 = "ac545f001d0cf0f25c2c0a5368b4fdec421fd71d3f36fba067139c37a6b84731";
-export const PACKED_VBA_SHA256 = "fa0a764e94446d691c1815ea31206b769707c0d9b6726cff6a76876c96ec12f2";
+export const RAW_VBA_SHA256 = "581a154c3aeab694fd4b023e5b9071f2bbf66b1bbb9737c196b289825db6ac73";
+export const PACKED_VBA_SHA256 = "c8f57615da4fd773da4c04928f763c57693b0413b54c03385ca545a915046b39";
 export const PINNED_CLI_VERSION = "0.26.9";
-const marker = "/* VBA table layout v1: 1585 trailing dense states stored sparsely. */\n";
+const marker = "/* VBA table layout v1: 1612 trailing dense states stored sparsely. */\n";
 const digest = (text) => createHash("sha256").update(text).digest("hex");
 
 function fail(message) {
@@ -22,7 +22,7 @@ export function compactVbaParser(source) {
   const hash = digest(source);
   if (hash === PACKED_VBA_SHA256) return source;
   if (hash !== RAW_VBA_SHA256) fail("unknown raw parser; review CLI/grammar and revalidate the pinned layout");
-  for (const [name, value] of Object.entries({ LANGUAGE_VERSION: 15, STATE_COUNT: 17303, LARGE_STATE_COUNT: 8085, SYMBOL_COUNT: 440, TOKEN_COUNT: 181 })) {
+  for (const [name, value] of Object.entries({ LANGUAGE_VERSION: 15, STATE_COUNT: 17357, LARGE_STATE_COUNT: 8112, SYMBOL_COUNT: 440, TOKEN_COUNT: 181 })) {
     if (!source.includes(`#define ${name} ${value}\n`)) fail(`unexpected ${name}`);
   }
   const enumText = source.match(/enum ts_symbol_identifiers \{([\s\S]*?)\n\};/);
@@ -44,12 +44,12 @@ export function compactVbaParser(source) {
   const sparse = table("uint16_t", "ts_small_parse_table", "[]");
   const map = table("uint32_t", "ts_small_parse_table_map", "[]");
   const rows = [...dense.body.matchAll(/^  \[STATE\((\d+)\)\] = \{\n([\s\S]*?)^  \},/gm)];
-  if (rows.length !== 8085 || dense.body.replace(/^  \[STATE\((\d+)\)\] = \{\n([\s\S]*?)^  \},/gm, "").trim()) fail("dense row syntax");
-  if (new Set(rows.map((m) => Number(m[1]))).size !== 8085 || rows.some((m) => Number(m[1]) >= 8085)) fail("dense state IDs");
+  if (rows.length !== 8112 || dense.body.replace(/^  \[STATE\((\d+)\)\] = \{\n([\s\S]*?)^  \},/gm, "").trim()) fail("dense row syntax");
+  if (new Set(rows.map((m) => Number(m[1]))).size !== 8112 || rows.some((m) => Number(m[1]) >= 8112)) fail("dense state IDs");
   const newBoundary = 6500;
   let prefix = "", offset = 0;
   const newMap = [];
-  for (let state = newBoundary; state < 8085; state++) {
+  for (let state = newBoundary; state < 8112; state++) {
     const row = rows.find((m) => Number(m[1]) === state);
     const entries = [...row[2].matchAll(/^    \[(\w+)\] = ((?:ACTIONS|STATE)\((\d+)\)),\n/gm)];
     if (!entries.length || row[2].replace(/^    \[(\w+)\] = ((?:ACTIONS|STATE)\((\d+)\)),\n/gm, "").trim()) fail("dense entry syntax");
@@ -57,7 +57,7 @@ export function compactVbaParser(source) {
     for (const e of entries) {
       const id = symbols.get(e[1]), value = Number(e[3]);
       if (id === undefined || id >= 440 || value > 65535 || seen.has(id)) fail("uint16 entry or duplicate symbol");
-      if (e[2].startsWith("STATE") && value >= 17303) fail("goto state width/range");
+      if (e[2].startsWith("STATE") && value >= 17357) fail("goto state width/range");
       seen.add(id);
     }
     entries.sort((a, b) => symbols.get(a[1]) - symbols.get(b[1]));
@@ -79,10 +79,10 @@ export function compactVbaParser(source) {
     }
   }
   const oldMapRows = [...map.body.matchAll(/^  \[SMALL_STATE\((\d+)\)\] = (\d+),$/gm)];
-  if (oldMapRows.length !== 17303 - 8085 || map.body.replace(/^  \[SMALL_STATE\((\d+)\)\] = (\d+),$/gm, "").trim()) fail("sparse map syntax");
+  if (oldMapRows.length !== 17357 - 8112 || map.body.replace(/^  \[SMALL_STATE\((\d+)\)\] = (\d+),$/gm, "").trim()) fail("sparse map syntax");
   for (let n = 0; n < oldMapRows.length; n++) {
     const m = oldMapRows[n];
-    if (Number(m[1]) !== 8085 + n || Number(m[2]) + offset > 0xffffffff) fail("sparse map index/uint32 overflow");
+    if (Number(m[1]) !== 8112 + n || Number(m[2]) + offset > 0xffffffff) fail("sparse map index/uint32 overflow");
     newMap.push(`  [SMALL_STATE(${m[1]})] = ${Number(m[2]) + offset},`);
   }
   let designators = 0;
@@ -100,7 +100,7 @@ export function compactVbaParser(source) {
   ].sort((a, b) => b[0].start - a[0].start);
   let packed = source;
   for (const [part, replacement] of replacements) packed = packed.slice(0, part.start) + replacement + packed.slice(part.end);
-  packed = marker + packed.replace("#define LARGE_STATE_COUNT 8085\n", "#define LARGE_STATE_COUNT 6500\n");
+  packed = marker + packed.replace("#define LARGE_STATE_COUNT 8112\n", "#define LARGE_STATE_COUNT 6500\n");
   if (digest(packed) !== PACKED_VBA_SHA256) fail("unexpected transformed output");
   return packed;
 }

@@ -2677,7 +2677,14 @@ module.exports = function defineGrammar(dialect) {
       _condition_comparison: ($) => prec.left(7, seq(
         field("left", $._condition_comparison_left),
         field("operator", $.comparison_operator),
-        field("right", $._condition_arithmetic_operand),
+        // A prefix Not can begin the operand even at comparison precedence.
+        // Reuse both routes so Not b = c owns the comparison, but Not b And c
+        // leaves And outside. Keep the shared value/call grammar isolated.
+        field("right", choice(
+          $._condition_arithmetic_operand,
+          alias($._condition_unary, $.unary_expression),
+          alias($._condition_marked_not_node, $.unary_expression),
+        )),
       )),
       _condition_comparison_left: ($) => choice($._condition_primary, $._condition_signed, alias($._condition_arithmetic_binary, $.binary_expression), ...(isVB6 ? [alias($._condition_comparison, $.comparison_expression)] : [])),
       _condition_arithmetic_operand: ($) => choice($._condition_primary, alias($._condition_arithmetic_binary, $.binary_expression), alias($._condition_signed, $.unary_expression)),
