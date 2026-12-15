@@ -2287,7 +2287,10 @@ module.exports = function defineGrammar(dialect) {
         seq(
           field(
             "kind",
-            choice(
+            // These keywords always take the same letter-range list. Keep
+            // their spelling in the source, with one hidden token column
+            // instead of one parser-table column per spelling.
+            token(choice(
               caseInsensitive("DefBool"),
               caseInsensitive("DefByte"),
               caseInsensitive("DefCur"),
@@ -2301,7 +2304,7 @@ module.exports = function defineGrammar(dialect) {
               caseInsensitive("DefSng"),
               caseInsensitive("DefStr"),
               caseInsensitive("DefVar"),
-            ),
+            )),
           ),
           commaSep1($.letter_range),
         ),

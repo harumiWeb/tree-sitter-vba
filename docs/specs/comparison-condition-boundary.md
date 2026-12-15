@@ -87,8 +87,10 @@ Fixed-base CST/schema and Query Pack differences retain their exact approval
 requirements. This specification grants no approvals and does not alter the
 Wasm budget or the compact dense boundary of 6500. The shared marked expression
 unit avoids multiplying reductions across separately expanded logical tiers.
-The measured VBA parser has 17,357 states, 440 symbols and raw dense boundary
-8,112. Its compact Wasm is 7,859,640 bytes. These are artifact measurements,
+The VBA parser measured for Issues #101 and #102 had 17,357 states, 440 symbols
+and raw dense boundary 8,112. Its compact Wasm was 7,859,640 bytes.
+See [parser table storage](parser-table-layout.md) for the current layout.
+These are artifact measurements,
 not a bound on every future grammar change.
 
 ## Verification boundaries
