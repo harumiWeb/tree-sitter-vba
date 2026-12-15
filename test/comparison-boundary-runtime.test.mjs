@@ -6,6 +6,7 @@ import { join, resolve } from "node:path";
 import { createRequire } from "node:module";
 import { spawnSync } from "node:child_process";
 import { parseCLI, positionedNodes, cstRows } from "../scripts/check-cst-contract.mjs";
+import { groupedMatches, groupMultiset } from "./query-pack/adapter.mjs";
 
 const root = resolve(import.meta.dirname, "..");
 const cli = createRequire(import.meta.url).resolve("tree-sitter-cli/cli.js");
@@ -244,7 +245,7 @@ for (const dialect of ["vba", "vb6"]) test(`${dialect}: source-authored RHS Not 
       const r = parse(dialect, source, work, "conditions");
       assert.equal(r.status, 0);
       assert.deepEqual(r.rows.filter(n => n.type === "ERROR" || n.missing), []);
-      assertCallees(dialect, work, "conditions", []);
+      assertCalls(dialect, work, "conditions", source, r.nodes, []);
       for (const check of checks) {
         const offset = check.offset + (newline.length - 1) * (lf.slice(0, check.offset).match(/\n/g) ?? []).length;
         const field = ["case", "list", "inlineGroup", "leadingIsGroup", "rangeGroup"].includes(check.context) ? null : "condition";
@@ -263,13 +264,33 @@ for (const dialect of ["vba", "vb6"]) test(`${dialect}: source-authored RHS Not 
   } finally { rmSync(work, { recursive: true, force: true }); }
 });
 
-function assertCallees(dialect, work, name, expected) {
-  const query = spawnSync(process.execPath, [cli, "query", join(root, "queries/calls.scm"), join(work, name + ".bas")], {
+// Source-authored zero-based rows and UTF-8 byte columns. Keep CR bytes when
+// converting positions to offsets, independently of the CLI capture decoder.
+function expectedCall(source, row, column, type, site, callee = site) {
+  const lines = source.split("\n");
+  const start = lines.slice(0, row).reduce((n, line) => n + Buffer.byteLength(line) + 1, column);
+  const width = Buffer.byteLength(site);
+  assert.equal(Buffer.from(lines[row]).subarray(column, column + width).toString(), site);
+  const index = site.indexOf(callee);
+  assert.notEqual(index, -1);
+  const calleeStart = start + Buffer.byteLength(site.slice(0, index));
+  const root = { type, start, end: start + width };
+  return { root, captures: [
+    { name: "call.site", ...root, text: site },
+    { name: "call.callee", type: "identifier", start: calleeStart, end: calleeStart + Buffer.byteLength(callee), text: callee },
+  ] };
+}
+
+function assertCalls(dialect, work, name, source, nodes, expected) {
+  const file = join(work, name + ".bas"), path = join(root, "queries/calls.scm");
+  // Avoid discovery warnings on fresh machines without suppressing query errors.
+  const config = join(work, "config.json");
+  writeFileSync(config, JSON.stringify({ "parser-directories": [work] }));
+  const query = spawnSync(process.execPath, [cli, "query", "--config-path", config, path, file], {
     cwd: join(root, dialect), encoding: "utf8", env: { ...process.env, CC: "gcc", CXX: "g++", NO_COLOR: "1", TREE_SITTER_LIBDIR: join(work, dialect) },
   });
-  assert.equal(query.status, 0, query.stderr);
-  assert.deepEqual([...query.stdout.matchAll(/call\.callee, .*text: `([^`]+)`/g)].map(m => m[1]), expected);
-  assert.doesNotMatch(query.stdout, /call\.opaque/);
+  const actual = groupedMatches(query, source, nodes, file, readFileSync(path, "utf8"));
+  assert.deepEqual(groupMultiset(actual), groupMultiset(expected), `${dialect}/${name}`);
 }
 
 for (const dialect of ["vba", "vb6"]) test(`${dialect}: RHS Not loop has one whole condition and no false Query callee`, () => {
@@ -299,7 +320,10 @@ for (const dialect of ["vba", "vb6"]) test(`${dialect}: RHS Not loop has one who
       // this grammar, so assert its original source gap instead of inventing a node.
       const rhs = r.nodes.find(n => n.field === "right" && n.type === "unary_expression" && text(n) === "Not Negate");
       assert.equal(bytes.subarray(rhs.start, r.nodes.find(n => n.parent === r.nodes.indexOf(rhs)).start).toString(), "Not ");
-      assertCallees(dialect, work, "loop", ["DoIt", "AfterTarget"]);
+      assertCalls(dialect, work, "loop", source, r.nodes, [
+        expectedCall(source, 2, 2, "call_statement", "DoIt"),
+        expectedCall(source, 4, 0, "call_statement", "Call AfterTarget(7)", "AfterTarget"),
+      ]);
 
       const lines = ["Sub Run()", "If a = Not Foo(x) Then DoIt", "If a = Not obj.p Then DoIt",
         "result = a = Not b", "Call Sink(a = Not b)", "Call Sink(ary(i))", "End Sub", ""];
@@ -338,7 +362,14 @@ for (const dialect of ["vba", "vb6"]) test(`${dialect}: RHS Not loop has one who
       at(3, 9, "a = Not b", "comparison_expression", "right", "assignment_statement");
       at(4, 10, "a = Not b", "comparison_expression", null, "argument_list");
       at(5, 10, "ary(i)", "call_expression", null, "argument_list");
-      assertCallees(dialect, work, "controls", ["Foo", "DoIt", "DoIt", "Sink", "Sink", "ary"]);
+      assertCalls(dialect, work, "controls", controls, parsed.nodes, [
+        expectedCall(controls, 1, 11, "call_expression", "Foo(x)", "Foo"),
+        expectedCall(controls, 1, 23, "call_statement", "DoIt"),
+        expectedCall(controls, 2, 22, "call_statement", "DoIt"),
+        expectedCall(controls, 4, 0, "call_statement", "Call Sink(a = Not b)", "Sink"),
+        expectedCall(controls, 5, 0, "call_statement", "Call Sink(ary(i))", "Sink"),
+        expectedCall(controls, 5, 10, "call_expression", "ary(i)", "ary"),
+      ]);
     }
   } finally { rmSync(work, { recursive: true, force: true }); }
 });
