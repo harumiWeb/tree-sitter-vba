@@ -1,6 +1,7 @@
 """Positioned CST and grouped native-query observations. Never resolve calls."""
 
 import collections
+from bisect import bisect_right
 from inputs import digest
 
 PROC = {
@@ -139,7 +140,14 @@ def require(ok):
         raise ValueError("incomplete or invalid native probe stream")
 
 
-def parse(raw, size):
+def parse(raw, source):
+    # Tree-sitter counts byte columns, resetting only after LF.
+    starts = [0] + [i + 1 for i, byte in enumerate(source) if byte == 10]
+
+    def point(offset):
+        row = bisect_right(starts, offset) - 1
+        return row, offset - starts[row]
+
     rows = raw.decode().splitlines()
     nodes = []
     stack = []
@@ -151,11 +159,19 @@ def parse(raw, size):
             require(not any(matches))
             _, depth, kind, s, e, r, c, er, ec, field, named, missing, children = p
             depth = int(depth)
+            span = tuple(map(int, (s, e, r, c, er, ec)))
+            start, end = span[:2]
             require(
                 depth >= 0
                 and depth <= len(stack)
                 and (depth > 0 or not nodes)
-                and 0 <= int(s) <= int(e) <= size
+                and 0 <= start <= end <= len(source)
+                and (depth > 0 or end == len(source))
+                and span[2:4] == point(start)
+                and span[4:] == point(end)
+                and named in ("0", "1")
+                and missing in ("0", "1")
+                and (missing == "0" or start == end)
             )
             del stack[depth:]
             parent = stack[-1] if stack else None
@@ -164,9 +180,9 @@ def parse(raw, size):
                 index=idx,
                 type=kind,
                 field=field,
-                s=int(s),
-                e=int(e),
-                span=tuple(map(int, [s, e, r, c, er, ec])),
+                s=start,
+                e=end,
+                span=span,
                 named=bool(int(named)),
                 missing=bool(int(missing)),
                 children=[],
@@ -213,7 +229,7 @@ def union(intervals):
 
 
 def evaluate(raw, source):
-    nodes, actual = parse(raw, len(source))
+    nodes, actual = parse(raw, source)
     expected = direct(nodes)
     errors = []
     missing = []

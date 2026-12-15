@@ -1,6 +1,10 @@
 """Offline checks. Fixture byte offsets are independent of generator output."""
 
+import json
 import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
+import run
 from run import check_cli, check_raw, control, LOOP
 from metrics import diff, evaluate, union
 from inputs import describe, fingerprint, check_identity
@@ -37,6 +41,91 @@ def calls(groups, tree=TREE):
 
 
 class Checks(unittest.TestCase):
+    def test_native_points_and_flags(self):
+        # Leading BOM and space, then a four-byte character, CRLF and a legacy byte.
+        source = b"\xef\xbb\xbf \xf0\x9f\x8c\x8a\r\n\xff"
+        root = "N\t0\tsource_file\t4\t11\t0\t4\t1\t1\t\t1\t0\t1\n"
+        eof = "N\t1\tidentifier\t11\t11\t1\t1\t1\t1\t\t1\t1\t0\n"
+        stream = root + eof + "END\t2\t15\n"
+        self.assertEqual(evaluate(stream.encode(), source)["missing_count"], 1)
+        empty = node(0, "source_file", 0, 0) + "END\t1\t15\n"
+        self.assertEqual(evaluate(empty.encode(), b"")["both_free"], 1)
+        with self.assertRaises(ValueError):
+            evaluate(empty.encode(), b"Call X()")
+        for line, column, value in [
+            (0, 5, "-1"),
+            (0, 6, "3"),
+            (0, 7, "0"),
+            (0, 8, "2"),
+            (0, 10, "2"),
+            (1, 11, "-1"),
+            (1, 6, "0"),
+            (1, 3, "10"),
+        ]:
+            with self.subTest(line=line, column=column, value=value):
+                rows = stream.splitlines()
+                parts = rows[line].split("\t")
+                parts[column] = value
+                rows[line] = "\t".join(parts)
+                with self.assertRaises(ValueError):
+                    evaluate("\n".join(rows).encode(), source)
+        # The start point is correct, but a MISSING node cannot consume a byte.
+        with self.assertRaises(ValueError):
+            evaluate(stream.replace("11\t11\t1\t1", "10\t11\t1\t0").encode(), source)
+
+    def test_historical_control_query_disagreement(self):
+        owner = ("sub_declaration", 0, 75)
+        row = dict(
+            corpus="control",
+            path="loop.bas",
+            both_free=1,
+            query_mismatch=0,
+            whole_condition=True,
+            cst="fixture",
+            procedures=[],
+            error_ranges=[],
+            missing_ranges=[],
+            calls=[
+                (("call_statement", 13, 17), ("identifier", 13, 17), owner, False),
+                (("call_statement", 48, 67), ("identifier", 53, 64), owner, False),
+            ],
+        )
+        old = dict(
+            row,
+            ref="old",
+            whole_condition=False,
+            calls=row["calls"]
+            + [(("call_statement", 41, 47), ("identifier", 41, 47), owner, False)],
+        )
+        for mismatch in (0, 1):
+            with tempfile.TemporaryDirectory() as tmp, patch(
+                "run.verify", return_value=[]
+            ), patch("run.build", return_value=["old", "new"]), patch(
+                "run.ProcessPoolExecutor"
+            ) as pool:
+                out = Path(tmp)
+                args = SimpleNamespace(
+                    out=out,
+                    main=out,
+                    examples=out,
+                    vbccr=out,
+                    vbcorlib=out,
+                    timeout=1,
+                    jobs=1,
+                )
+                pool.return_value.__enter__.return_value.map.return_value = [
+                    [dict(old, query_mismatch=mismatch), dict(row, ref="new")]
+                ]
+                if mismatch:
+                    with self.assertRaisesRegex(ValueError, "grouped query"):
+                        run.compare(args)
+                else:
+                    run.compare(args)
+                report = json.loads((out / "summary.json").read_text())
+                self.assertEqual(report["totals"], {"old": {}, "new": {}})
+                self.assertTrue(report["controls"]["old"]["false_negate"])
+                self.assertEqual(len(report["failures"]), mismatch)
+
     def test_union_and_missing(self):
         self.assertEqual(union([(2, 6), (1, 4), (2, 3), (8, 9), (8, 9)]), 6)
         raw = (

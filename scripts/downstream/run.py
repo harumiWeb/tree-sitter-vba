@@ -219,7 +219,7 @@ def observe(job):
                     f.write(p.stdout)
                 meta.update(evaluate(p.stdout, source))
                 if item["corpus"] == "control":
-                    nodes, _ = parse(p.stdout, len(source))
+                    nodes, _ = parse(p.stdout, source)
                     meta["whole_condition"] = any(
                         n["type"] == "comparison_expression"
                         and n["field"] == "condition"
@@ -307,6 +307,15 @@ def compare(a):
                     failures.append(row)
                     continue
                 ref = row["ref"]
+                if row["query_mismatch"]:
+                    failures.append(
+                        dict(
+                            ref=ref,
+                            corpus=row["corpus"],
+                            path=row["path"],
+                            failure="grouped query disagreement",
+                        )
+                    )
                 if row["corpus"] == "control":
                     controls[ref] = control(row)
                     continue
@@ -351,11 +360,9 @@ def compare(a):
         ),
     )
     if failures:
-        raise ValueError("incomplete measurement")
+        raise ValueError(f"measurement failed: {failures[0]['failure']}")
     if new_recovery:
         raise ValueError("target lost previously clean inputs")
-    if any(m["query_mismatch"] for v in totals.values() for m in v.values()):
-        raise ValueError("grouped query disagreement")
     if not controls[refs[-1]]["exact"]:
         raise ValueError("target loop regression")
 

@@ -79,9 +79,13 @@ are descriptive, not a controlled latency benchmark.
 - Check exit status and status.json first. Missing status means incomplete.
   Failure includes an invalid input identity, CLI/ABI/build/run error,
   timeout, signal, malformed probe output, exhausted query limit, a grouped
-  discrepancy, a newly unclean file from first to last, or a failing **last**
-  loop control. Historical controls remain visible, including the clean-tree
-  false Negate in v0.17.0. A completed measurement still requires review of
+  discrepancy on **any** revision or input (including loop controls), a newly
+  unclean file from first to last, or incorrect loop syntax on the last revision.
+  Historical syntax errors such as the clean-tree false Negate in v0.17.0
+  remain visible. Controls stay outside corpus totals. Native node points
+  must match the original bytes, including the root end at EOF. Only LF resets
+  the byte column. Flags are binary and missing nodes have zero width.
+  A completed measurement still requires review of
   every unexplained structural change, including recovery in already broken files.
 - sources.json, inputs.json, environment.json, commands.jsonl and builds.json
   record SHA-256 identities, full commits, command lines and direct C bytes.
