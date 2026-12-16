@@ -1,0 +1,32 @@
+==================
+Issue101 a = Not b
+==================
+Sub Probe()
+If a = Not b Then x = 1 Else x = 2
+End Sub
+
+---
+
+(source_file (sub_declaration name: (identifier) parameters: (parameter_list) (newline) body: (block (single_line_if_statement condition: (comparison_expression left: (identifier) operator: (comparison_operator) right: (unary_expression (identifier))) consequence: (assignment_statement left: (identifier) right: (number_literal)) alternative: (assignment_statement left: (identifier) right: (number_literal))) (newline)) end: (end_sub_statement)) (newline))
+
+==================
+Issue101 a <> Not b And c
+==================
+Sub Probe()
+If a <> Not b And c Then x = 1 Else x = 2
+End Sub
+
+---
+
+(source_file (sub_declaration name: (identifier) parameters: (parameter_list) (newline) body: (block (single_line_if_statement condition: (condition_binary_expression (comparison_expression left: (identifier) operator: (comparison_operator) right: (unary_expression (identifier))) (identifier)) consequence: (assignment_statement left: (identifier) right: (number_literal)) alternative: (assignment_statement left: (identifier) right: (number_literal))) (newline)) end: (end_sub_statement)) (newline))
+
+==================
+Issue101 Not a = Not b
+==================
+Sub Probe()
+If Not a = Not b Then x = 1 Else x = 2
+End Sub
+
+---
+
+(source_file (sub_declaration name: (identifier) parameters: (parameter_list) (newline) body: (block (single_line_if_statement condition: (unary_expression (comparison_expression left: (identifier) operator: (comparison_operator) right: (unary_expression (identifier)))) consequence: (assignment_statement left: (identifier) right: (number_literal)) alternative: (assignment_statement left: (identifier) right: (number_literal))) (newline)) end: (end_sub_statement)) (newline))

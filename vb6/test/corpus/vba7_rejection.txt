@@ -1,4 +1,20 @@
 ==================
+DefLngPtr is not a VB6 DefType keyword
+:error
+==================
+DefLngPtr A-Z
+
+---
+
+==================
+DefLngLng is not a VB6 DefType keyword
+:error
+==================
+DefLngLng A-Z
+
+---
+
+==================
 declare ptrsafe is not vb6
 :error
 ==================

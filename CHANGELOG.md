@@ -2,6 +2,37 @@
 
 All notable changes to tree-sitter-vba will be documented in this file.
 
+## [v0.18.0] - 2026-12-16
+
+### Fixed
+
+- Keep an unparenthesized `Not` on the right of a comparison inside the VBA
+  or VB6 condition (#101). In `Loop While Found = Not Negate`, recovery no
+  longer exposes `Negate` as a separate call (#102).
+
+### Compatibility
+
+- This minor release intentionally repairs public condition trees, recovery
+  ranges and call captures. Node names, fields, schemas and query resources
+  remain stable. Regenerate vendored parsers, relink consumers and rebuild
+  cached ranges and captures. Recheck caller ownership on the new trees.
+
+### Changed
+
+- Share a hidden DefType token while retaining dialect-specific spellings and
+  identifier boundaries (#103). Direct CLI 0.25.10 ABI 15 generation reduces
+  raw VBA C from 51,710,711 bytes in v0.17.0 to 45,773,636 bytes.
+- Refresh the Go parser and exact CLI 0.26.9 raw and packed identities.
+  The table format and Wasm budget are unchanged.
+
+### Added
+
+- Cover comparison operands, call ownership and DefType boundaries in regular
+  tests. The [manual downstream benchmark](scripts/downstream/README.md)
+  compares revisions on fixed, byte-preserved inputs outside CI (#104).
+
+The date above records release preparation. Publication is a separate step.
+
 ## [v0.17.0] - 2026-12-14
 
 ### Fixed

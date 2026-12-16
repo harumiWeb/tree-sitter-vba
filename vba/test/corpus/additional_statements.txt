@@ -1,4 +1,66 @@
 ==================
+DefType keywords keep complete words and letter ranges
+==================
+DefBool A
+dEfByTe B
+DefCur C
+DefDate D
+DefDbl E
+DefDec F
+DefInt G
+dEfLnG H
+DefLngLng I
+DEFLNGPTR J
+DefObj K
+DefSng L
+DefStr M
+DefVar N
+Sub Example()
+DefLngPtrSuffix = 1
+End Sub
+
+---
+
+(source_file
+  (def_type_statement (letter_range start: (identifier)))
+  (newline)
+  (def_type_statement (letter_range start: (identifier)))
+  (newline)
+  (def_type_statement (letter_range start: (identifier)))
+  (newline)
+  (def_type_statement (letter_range start: (identifier)))
+  (newline)
+  (def_type_statement (letter_range start: (identifier)))
+  (newline)
+  (def_type_statement (letter_range start: (identifier)))
+  (newline)
+  (def_type_statement (letter_range start: (identifier)))
+  (newline)
+  (def_type_statement (letter_range start: (identifier)))
+  (newline)
+  (def_type_statement (letter_range start: (identifier)))
+  (newline)
+  (def_type_statement (letter_range start: (identifier)))
+  (newline)
+  (def_type_statement (letter_range start: (identifier)))
+  (newline)
+  (def_type_statement (letter_range start: (identifier)))
+  (newline)
+  (def_type_statement (letter_range start: (identifier)))
+  (newline)
+  (def_type_statement (letter_range start: (identifier)))
+  (newline)
+  (sub_declaration
+    name: (identifier)
+    parameters: (parameter_list)
+    (newline)
+    body: (block
+      (assignment_statement left: (identifier) right: (number_literal))
+      (newline))
+    end: (end_sub_statement))
+  (newline))
+
+==================
 event and file rename statements
 ==================
 

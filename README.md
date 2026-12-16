@@ -61,6 +61,10 @@ After generation, `pnpm bench:extraction` saves a JSON artifact without an accur
 threshold. This small sample does not establish general precision/recall; invalid
 annotations, reports and CLI failures still fail the command.
 
+Run the [manual downstream comparison](scripts/downstream/README.md) to
+compare raw ABI 15 generators, recovery, procedure ownership and grouped
+queries across fixed Git revisions on the same original-byte inputs.
+
 The grammar is already usable for syntax-aware tooling such as highlighting,
 folding, tags, outline extraction, and initial symbol analysis. The current test
 suite covers 262 focused VBA corpus cases, 80 VB6 corpus cases, generated

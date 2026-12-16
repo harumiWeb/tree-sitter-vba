@@ -62,6 +62,7 @@ root: .   (shared grammar core in common/, dialect dirs vba/ and vb6/, VB6 corpu
 │   ├── unsupported-or-ambiguous-syntax.md
 │   └── vba-syntax-checklist.md
 ├── scripts/
+│   ├── downstream/  (manual fixed-snapshot compatibility benchmark)
 │   ├── compact-vba-parser.mjs
 │   ├── verify-vba-parser-tables.mjs
 │   ├── verify-vba-parser-tables.c

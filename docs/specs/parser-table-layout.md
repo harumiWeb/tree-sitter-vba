@@ -25,8 +25,8 @@ before the attempt. Successful regeneration restores the same reviewed bytes.
 The tracked Go copy is not overwritten by a failed generation attempt; its
 artifact check rejects the invalid generated counterpart.
 
-The transformation changes only `LARGE_STATE_COUNT` (7,536 to 6,500) and the
-three parse-storage arrays. States 6,500 through 7,535 (1,036 rows) move to the existing
+The transformation changes only `LARGE_STATE_COUNT` (8,049 to 6,500) and the
+three parse-storage arrays. States 6,500 through 8,048 (1,549 rows) move to the existing
 sparse format. All state/symbol/action IDs, lexer/keyword modes, aliases, action
 arrays, metadata, ABI 15 and runtime contracts stay unchanged. The sparse map
 is indexed by `state - large_state_count`; new rows are prepended and every
@@ -41,7 +41,7 @@ the earlier estimate but preserves the iterator behavior of the dense rows.
 
 `pnpm test:parser-layout` regenerates VBA and runs an independent compiled-C
 consumer of both results. It does not use the transformer to interpret tables.
-It checks every one of 6,732,911 state/symbol lookups, including zero/default
+It checks every one of 7,411,439 state/symbol lookups, including zero/default
 values, terminal action entries and nonterminal gotos, and all lookahead
 sequences. Alias-only symbols and error sentinels are not legal raw lookup
 indices. Runtime sentinel short-circuits are outside this generated-table
@@ -55,7 +55,7 @@ checkouts with strict Go-copy corruption checks.
 
 Issue #93 selects the fixed 6,500 boundary after comparing storage and parse
 costs. On that original grammar it moved 1,011 more states than the previous
-7,511 layout. The raw boundary is 7,536 after the Issue #95 grammar repair.
+7,511 layout. The raw boundary after Issue #103 is 8,049.
 The proof requires these exact raw/packed boundaries
 and its negative control corrupts an action in the first moved sparse row.
 The existing Wasm size gate remains unchanged. A 7 MiB planning target and
@@ -84,3 +84,17 @@ equivalence, corpus/recovery/positioned CST tests and Wasm-size measurement.
 Do not simply replace the hashes to bypass a failure. This maintenance burden
 is intentional for the narrow layout experiment; broader optimization and
 automatic layout selection are out of scope.
+
+## DefType keyword column (Issue #103)
+
+The DefType spellings share a single lexical choice. Every spelling starts
+the same letter-range list and is hidden in the public CST. VBA includes
+`DefLngLng` and `DefLngPtr`, while VB6 excludes both. The grammar retains
+case-insensitive matching and the identifier word boundary. Keep the full
+keyword set, mixed case, shared prefixes and longer identifiers covered when
+changing this token. The source text preserves the actual spelling.
+
+This reduces the raw VBA table from 440 to 427 symbols with the same 17,357
+states. The change precedes compaction and requires no consumer-side rewrite.
+Internal token and state numbers are generated details. Consumers should
+compile queries against the language they load.
