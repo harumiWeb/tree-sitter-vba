@@ -10,7 +10,7 @@ keywords = ["tree-sitter", "vba", "vb6", "parsing"]
 categories = ["parsing", "text-editors"]
 build = "bindings/rust/build.rs"
 include = [
-  "Cargo.toml", "Cargo.lock", "README.md", "README.ja.md", "LICENSE", "tree-sitter.json",
+  "/Cargo.toml", "/Cargo.lock", "/README.md", "/README.ja.md", "/LICENSE", "/tree-sitter.json",
   "docs/specs/rust-bindings.md",
   "bindings/rust/*.rs", "bindings/rust/tests/**", "bindings/rust/examples/**",
   "vba/src/parser.c", "vba/src/node-types.json", "vba/src/tree_sitter/*.h",

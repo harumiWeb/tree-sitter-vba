@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmdirSync, statSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -58,6 +58,10 @@ for (const iteration of ["first", "second"]) {
   }
   assert.deepEqual(["vba", "vb6"].map(d => sha(join(source, d, "src/node-types.json"))), schemas, "tracked schemas are stale");
   checkPackedVbaParser(readFileSync(join(source, "vba/src/parser.c"), "utf8"));
+  // The maintainer dependency link is generation-only. Remove the link itself
+  // (never recurse into its target) before Cargo inspects package contents.
+  if (process.platform === "win32") rmdirSync(join(source, "node_modules"));
+  else unlinkSync(join(source, "node_modules"));
   const list = checked("cargo", ["package", "--list", "--locked"], source, env).trim().split(/\r?\n/).map(path => path.replaceAll("\\", "/")).sort();
   const required = ["Cargo.toml", "Cargo.toml.orig", "Cargo.lock", "README.md", "LICENSE", "bindings/rust/lib.rs", "bindings/rust/build.rs",
     "vba/src/parser.c", "vb6/src/parser.c", "vb6/src/scanner.c", "vba/src/tree_sitter/parser.h", "vb6/src/tree_sitter/parser.h", "vb6/src/tree_sitter/alloc.h",
