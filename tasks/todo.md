@@ -183,3 +183,11 @@ Results: source be3f2d3, 11 focused controls, actionlint/PyYAML route audit, two
 - [x] Prefetch the extracted crate's locked dependencies before its offline tests; preserve offline failure checks and every crate input.
 - [x] Verify an empty Cargo cache fails offline before fetch, then passes locked offline tests/doctest after fetch with unchanged lock; focused17, syntax and actionlint pass. Normal push and exact-head jobs/reviews are recorded in the external PR handoff, without polling.
 
+## Item472 / Issue109: coordinated v0.19.0 preparation
+
+- [x] Freeze current main 5cfad7e on a new release-prep branch, preserve the old Rust branch/evidence, verify Issue109 body and main CI snapshot.
+- [x] Synchronize current release metadata/docs/changelog to 0.19.0 without editing historical evidence; generate baseline/new C and audit version-only changes before updating strict pins and the Go copy. Windows compiled table proof and schema/Go byte checks passed.
+- [ ] Re-establish compiled raw/packed proof, generation/Go synchronization and full required contract/native/Wasm/browser/npm/C/Go gates at fixed source.
+- [ ] Build the self-contained Rust crate twice, measure inventory/hash/size and guard controls, and execute Windows/Linux exact-runtime offline consumers.
+- [ ] Save fixed commit/tree/path OIDs, generated deltas, logs, original crate and precise owner-only staged-manifest publication instructions externally for scoped review; no push/PR/tag/merge/publication in this phase.
+

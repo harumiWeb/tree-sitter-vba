@@ -165,7 +165,7 @@ does not contain the ignored generated C parsers.
 ```toml
 [dependencies]
 # Local extracted crate, before owner-approved registry publication:
-tree-sitter-vba = { path = "../tree-sitter-vba-0.18.0" }
+tree-sitter-vba = { path = "../tree-sitter-vba-0.19.0" }
 tree-sitter = "0.26" # 0.25 is also tested
 ```
 
@@ -204,6 +204,12 @@ It stages ignored generated C outside Git, packages both dialects twice, compare
 hashes and tests extracted offline consumers. It never publishes. See the
 [Rust distribution contract](docs/specs/rust-bindings.md),
 [Japanese Rust guide](README.ja.md), and [ADR 0002](docs/adr/0002-generated-parser-artifacts.md).
+
+The coordinated v0.19.0 release is being prepared; the crate remains unpublished.
+The owner publishes manually from the verified staged `Cargo.toml`, following
+the [fixed-source publication steps](docs/specs/rust-bindings.md#owner-only-manual-publication).
+Cargo publishes a manifest/package root, not a `.crate` file argument. A release
+tag or publication of any existing distribution is a separate owner action.
 
 ## Go Usage
 
