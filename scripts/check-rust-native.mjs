@@ -20,7 +20,7 @@ assert.ok(runtime);
 const runtimeRoot = dirname(runtime.manifest_path);
 const cc = process.env.RUST_NATIVE_CC || process.env.CC || "gcc";
 const executable = join(out, process.platform === "win32" ? "observe-c.exe" : "observe-c");
-run(cc, ["-std=c11", "-D_DEFAULT_SOURCE", "-O0", "-I", join(runtimeRoot, "include"),
+run(cc, ["-std=c11", "-D_POSIX_C_SOURCE=200112L", "-D_DEFAULT_SOURCE", "-D_DARWIN_C_SOURCE", "-O0", "-I", join(runtimeRoot, "include"),
   "-I", join(runtimeRoot, "src"), "-I", join(root, "vba/src"), "-I", join(root, "vb6/src"),
   join(root, "test/rust-native/observe.c"), join(runtimeRoot, "src/lib.c"),
   join(root, "vba/src/parser.c"), join(root, "vb6/src/parser.c"), join(root, "vb6/src/scanner.c"), "-o", executable]);
