@@ -36,7 +36,7 @@ const tree = checked("git", ["rev-parse", `${commit}^{tree}`]).trim();
 const toolchain = { cargo: checked("cargo", ["--version"]).trim(), rustc: checked("rustc", ["-Vv"]).trim(),
   node: process.version, platform: process.platform, arch: process.arch };
 const env = { ...process.env, SOURCE_DATE_EPOCH: "0", CARGO_INCREMENTAL: "0" };
-const sourcePaths = ["Cargo.toml", "Cargo.lock", "LICENSE", "README.md", "package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml",
+const sourcePaths = ["Cargo.toml", "Cargo.lock", "LICENSE", "README.md", "README.ja.md", "docs/specs/rust-bindings.md", "package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml",
   "tree-sitter.json", "common", "queries", "vba/grammar.js", "vba/src", "vb6/grammar.js", "vb6/src", "bindings/rust",
   "scripts/run-tree-sitter.mjs", "scripts/compact-vba-parser.mjs"];
 const packages = [];
@@ -45,7 +45,7 @@ for (const iteration of ["first", "second"]) {
   const work = join(scratch, iteration);
   mkdirSync(work);
   const archive = join(work, "source.tar");
-  checked("git", ["archive", "--output", archive, commit, ...sourcePaths]);
+  checked("git", ["-c", "core.autocrlf=false", "-c", "core.eol=lf", "archive", "--output", archive, commit, ...sourcePaths]);
   const source = join(work, "source");
   mkdirSync(source);
   checked("tar", ["-xf", archive], source);
