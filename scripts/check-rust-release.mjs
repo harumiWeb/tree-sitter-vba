@@ -58,12 +58,13 @@ for (const iteration of ["first", "second"]) {
   }
   assert.deepEqual(["vba", "vb6"].map(d => sha(join(source, d, "src/node-types.json"))), schemas, "tracked schemas are stale");
   checkPackedVbaParser(readFileSync(join(source, "vba/src/parser.c"), "utf8"));
+  assert.equal(readFileSync(join(source, "bindings/rust/compact-vba.sha256"), "utf8").trim(), PACKED_VBA_SHA256, "Rust compact pin differs from the maintained compactor guard");
   // The maintainer dependency link is generation-only. Remove the link itself
   // (never recurse into its target) before Cargo inspects package contents.
   if (process.platform === "win32") rmdirSync(join(source, "node_modules"));
   else unlinkSync(join(source, "node_modules"));
   const list = checked("cargo", ["package", "--list", "--locked"], source, env).trim().split(/\r?\n/).map(path => path.replaceAll("\\", "/")).sort();
-  const required = ["Cargo.toml", "Cargo.toml.orig", "Cargo.lock", "README.md", "LICENSE", "bindings/rust/lib.rs", "bindings/rust/build.rs",
+  const required = ["Cargo.toml", "Cargo.toml.orig", "Cargo.lock", "README.md", "LICENSE", "bindings/rust/lib.rs", "bindings/rust/build.rs", "bindings/rust/compact-vba.sha256",
     "vba/src/parser.c", "vb6/src/parser.c", "vb6/src/scanner.c", "vba/src/tree_sitter/parser.h", "vb6/src/tree_sitter/parser.h", "vb6/src/tree_sitter/alloc.h",
     "vba/src/node-types.json", "vb6/src/node-types.json", "queries/highlights.scm", "queries/highlights-vb6.scm", "queries/folds.scm",
     "queries/tags.scm", "queries/symbols.scm", "queries/calls.scm", "queries/code-intelligence.json"];
@@ -94,6 +95,19 @@ for (const iteration of ["first", "second"]) {
   if (iteration === "first") {
     // Test the extracted crate too, so all distributed test resources are exercised.
     checked("cargo", ["test", "--locked", "--offline"], crateRoot, env);
+    const vbaPath = join(crateRoot, "vba/src/parser.c");
+    const reviewedC = readFileSync(vbaPath);
+    try {
+      // A trailing newline is valid C and preserves grammar semantics: this
+      // must fail at the reviewed-byte guard, not at the C compiler.
+      writeFileSync(vbaPath, Buffer.concat([reviewedC, Buffer.from("\n")]));
+      const rejected = run("cargo", ["check", "--locked", "--offline"], crateRoot, env, true);
+      assert.notEqual(rejected.status, 0, "Cargo accepted modified VBA C");
+      assert.match(rejected.stderr, /VBA parser is not the reviewed compact artifact/);
+    } finally {
+      writeFileSync(vbaPath, reviewedC);
+    }
+    checked("cargo", ["check", "--locked", "--offline"], crateRoot, env);
     for (const runtime of ["0.25", "0.26"]) {
       const consumer = join(work, `consumer-${runtime}`);
       mkdirSync(join(consumer, "src"), { recursive: true });

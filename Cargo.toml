@@ -13,6 +13,7 @@ include = [
   "/Cargo.toml", "/Cargo.lock", "/README.md", "/README.ja.md", "/LICENSE", "/tree-sitter.json",
   "docs/specs/rust-bindings.md",
   "bindings/rust/*.rs", "bindings/rust/tests/**", "bindings/rust/examples/**",
+  "bindings/rust/compact-vba.sha256",
   "vba/src/parser.c", "vba/src/node-types.json", "vba/src/tree_sitter/*.h",
   "vb6/src/parser.c", "vb6/src/node-types.json", "vb6/src/scanner.c", "vb6/src/tree_sitter/*.h",
   "queries/*.scm", "queries/code-intelligence.json",
@@ -26,6 +27,7 @@ tree-sitter-language = "0.1"
 
 [build-dependencies]
 cc = "1.2"
+sha2 = "0.10"
 
 [dev-dependencies]
 tree-sitter = ">=0.25, <0.27"

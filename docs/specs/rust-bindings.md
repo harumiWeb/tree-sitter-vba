@@ -12,6 +12,11 @@ The build script compiles the reviewed compact `vba/src/parser.c`, the ordinary
 `vb6/src/parser.c`, and `vb6/src/scanner.c`. It uses cc's normal C compiler
 discovery. It neither generates grammar nor invokes Node, pnpm, Go, the CLI or
 network tools. Cargo dependency fetching remains Cargo's normal responsibility.
+The Rust build hashes VBA C with the build-only `sha2` dependency and rejects
+anything except the reviewed compact pin in `bindings/rust/compact-vba.sha256`.
+Updating the existing compact layout pins therefore also requires updating this
+small Rust pin; the maintainer staging check validates against the original
+compactor guard as well. Raw or modified VBA C cannot bypass the Cargo entry.
 Fresh source checkouts require maintainer generation before Cargo builds;
 missing generated C produces an explicit preparation error. Ordinary Git
 dependencies are therefore not self-contained.
