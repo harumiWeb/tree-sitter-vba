@@ -176,3 +176,10 @@ Results: source be3f2d3, 11 focused controls, actionlint/PyYAML route audit, two
 - [x] Run Windows focused tests, node syntax check and actionlint. Preserve all non-test/plan/lesson Git OIDs and packaging inputs; do not rebuild the verified crate. External final audit/logs are under artifacts/item472/rust-nb1-crlf-remediation.
 - [x] Freeze a local commit from 2c26ed9; final target/tree/diff/OIDs, clean state and required pnpm test outcome are recorded externally after commit. No push/publication; macOS/hosted remain unmeasured.
 
+## Item472 PR108 hosted producer cold-cache correction
+
+- [x] Open one draft PR from the fixed reviewed branch, validate/read back its body and verify remote head/tree.
+- [x] Diagnose hosted producer run 51953518246: package/dry-run succeeded, extracted crate offline tests failed because dev dependencies had not been prefetched.
+- [x] Prefetch the extracted crate's locked dependencies before its offline tests; preserve offline failure checks and every crate input.
+- [x] Verify an empty Cargo cache fails offline before fetch, then passes locked offline tests/doctest after fetch with unchanged lock; focused17, syntax and actionlint pass. Normal push and exact-head jobs/reviews are recorded in the external PR handoff, without polling.
+

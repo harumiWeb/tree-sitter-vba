@@ -96,6 +96,8 @@ for (const iteration of ["first", "second"]) {
   assert.ok(bytes < 10_000_000, `crate exceeds 10,000,000 bytes: ${bytes}`);
   if (iteration === "first") {
     // Test the extracted crate too, so all distributed test resources are exercised.
+    // Package verification builds the library, not necessarily its dev dependencies.
+    checked("cargo", ["fetch", "--locked"], crateRoot, env);
     checked("cargo", ["test", "--locked", "--offline"], crateRoot, env);
     const vbaPath = join(crateRoot, "vba/src/parser.c");
     const reviewedC = readFileSync(vbaPath);
