@@ -187,7 +187,9 @@ Results: source be3f2d3, 11 focused controls, actionlint/PyYAML route audit, two
 
 - [x] Freeze current main 5cfad7e on a new release-prep branch, preserve the old Rust branch/evidence, verify Issue109 body and main CI snapshot.
 - [x] Synchronize current release metadata/docs/changelog to 0.19.0 without editing historical evidence; generate baseline/new C and audit version-only changes before updating strict pins and the Go copy. Windows compiled table proof and schema/Go byte checks passed.
-- [ ] Re-establish compiled raw/packed proof, generation/Go synchronization and full required contract/native/Wasm/browser/npm/C/Go gates at fixed source.
-- [ ] Build the self-contained Rust crate twice, measure inventory/hash/size and guard controls, and execute Windows/Linux exact-runtime offline consumers.
-- [ ] Save fixed commit/tree/path OIDs, generated deltas, logs, original crate and precise owner-only staged-manifest publication instructions externally for scoped review; no push/PR/tag/merge/publication in this phase.
+- [x] Re-establish compiled raw/packed proof, generation/Go synchronization and full required contract/native/Wasm/browser/npm/C/Go gates at fixed source. Full pnpm check (including pnpm test), Go tests, fixed-base CST/Query zero-diff and final Wasm-size checks passed.
+- [x] Build the self-contained Rust crate twice, measure inventory/hash/size and guard controls, and execute Windows/Linux exact-runtime offline consumers. Both builds: 32 files, 2,877,833 bytes, SHA256 cf52a1d9a0eb789d9ce1a4c9057186bd5a6bfdcf9bf54ae12bc76103071e9575.
+- [x] Save fixed commit/tree/path OIDs, generated deltas, logs, original crate and precise owner-only staged-manifest publication instructions externally for scoped review; no push/PR/remote tag/merge/publication in this phase.
+
+Measured source: 6062426d2877890f84d84f9a33b076ead316a22f, tree 9ed53cf88c0504a8fd537088ff875262ef867c07. This completion note is separate from that measurement; staging inputs remain identical. Evidence and the retained owner publication manifest are under artifacts/item472/v019-preparation. v0.19.0 hosted CI remains for the later PR. The old main Rust run failed only because one macOS arm64 consumer runner was not acquired; other jobs succeeded, and no gate/rerun workaround was applied.
 
