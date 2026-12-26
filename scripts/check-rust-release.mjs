@@ -88,6 +88,8 @@ for (const iteration of ["first", "second"]) {
   const inventory = list.map(file => ({ path: file, bytes: statSync(join(crateRoot, file)).size, sha256: sha(join(crateRoot, file)) }));
   packages.push({ iteration, version, filename: name, sha256: digest, compressed_bytes: bytes,
     limit_bytes: 10_000_000, below_limit: bytes < 10_000_000, publish_dry_run_exit: dryRun.status, inventory });
+  writeFileSync(join(output, "partial-inventory.json"), JSON.stringify({ source_commit: commit, source_tree: tree, packages }, null, 2) + "\n");
+  assert.equal(dryRun.status, 0, "cargo publish --dry-run failed; inspect the retained command log (no upload was attempted)");
   assert.ok(bytes < 10_000_000, `crate exceeds 10,000,000 bytes: ${bytes}`);
   if (iteration === "first") {
     // Test the extracted crate too, so all distributed test resources are exercised.
