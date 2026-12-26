@@ -81,10 +81,12 @@ test("producer-bound provenance and archive digests cannot be replaced together"
   assert.throws(() => delivery(f, { crate_sha256: "0".repeat(64) }), /provenance differs from producer crate hash/);
 });
 
-test("every literal workflow OS/runtime row reaches the producer artifact consumer", () => {
+function assertWorkflowRouting(workflowText) {
   // This guards this workflow's literal routing contract. actionlint separately
   // validates full YAML and GitHub expression/shell semantics.
-  const text = readFileSync(resolve(import.meta.dirname, "../.github/workflows/rust.yml"), "utf8");
+  // Normalize checkout line endings only for static workflow assertions.
+  // Artifact/parser/schema byte and hash verification remains untouched.
+  const text = workflowText.replace(/\r\n/g, "\n");
   const job = name => {
     const start = text.indexOf(`\n  ${name}:\n`); assert.notEqual(start, -1, `missing ${name} job`);
     const tail = text.slice(start + 1), next = tail.slice(1).search(/\n  [\w-]+:\n/);
@@ -105,4 +107,37 @@ test("every literal workflow OS/runtime row reaches the producer artifact consum
   assert.match(consumer, /run: node scripts\/check-rust-crate-consumer\.mjs build\/rust-crate-delivery build\/rust-crate-consumer '\$\{\{ matrix\.runtime \}\}' '\$\{\{ needs\.package\.outputs\.source \}\}' '\$\{\{ needs\.package\.outputs\.crate_sha256 \}\}' '\$\{\{ needs\.package\.outputs\.inventory_sha256 \}\}'/);
   assert.deepEqual([...consumer.matchAll(/^\s+if: (.+)$/gm)].map(match => match[1]), ["always()"]);
   assert.doesNotMatch(consumer, /run:.*(?:pnpm|generate)/);
+}
+
+const workflowText = () => readFileSync(resolve(import.meta.dirname, "../.github/workflows/rust.yml"), "utf8");
+
+test("every literal workflow OS/runtime row reaches the producer artifact consumer", () => {
+  assertWorkflowRouting(workflowText());
 });
+
+for (const [name, newline] of [["LF", "\n"], ["CRLF", "\r\n"]]) {
+  const canonical = () => workflowText().replace(/\r\n/g, "\n");
+  const checkout = text => text.replace(/\n/g, newline);
+  test(`${name} checkout preserves the same source workflow routing contract`, () => {
+    const source = canonical(), text = checkout(source);
+    assert.equal(text.replace(/\r\n/g, "\n"), source);
+    assert.equal(text.includes("\r\n"), name === "CRLF");
+    assertWorkflowRouting(text);
+  });
+  test(`${name} checkout still rejects every missing required job`, () => {
+    for (const job of ["consumer", "package", "test"]) {
+      const source = canonical(), broken = source.replace(`\n  ${job}:\n`, `\n  absent-${job}:\n`);
+      assert.notEqual(broken, source);
+      assert.throws(() => assertWorkflowRouting(checkout(broken)), new RegExp(`missing ${job} job`));
+    }
+  });
+  test(`${name} checkout still rejects broken artifact routing and borrowing from the next job`, () => {
+    const source = canonical();
+    const wrongArtifact = source.replace("name: rust-crate-delivery\n          path: build/rust-crate-delivery", "name: wrong-artifact\n          path: build/rust-crate-delivery");
+    assert.notEqual(wrongArtifact, source);
+    assert.throws(() => assertWorkflowRouting(checkout(wrongArtifact)), assert.AssertionError);
+    const borrowedNeeds = source.replace("    needs: package\n", "") + "\n  decoy:\n    needs: package\n";
+    assert.notEqual(borrowedNeeds, source);
+    assert.throws(() => assertWorkflowRouting(checkout(borrowedNeeds)), assert.AssertionError);
+  });
+}

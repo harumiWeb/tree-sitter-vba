@@ -169,3 +169,10 @@
 
 Results: source be3f2d3, 11 focused controls, actionlint/PyYAML route audit, two identical crate builds (2,877,102 bytes), Windows/Linux x exact runtimes 0.25.10/0.26.13 offline consumers and required WSL pnpm test passed. Hosted jobs/artifact transport, macOS execution and independent Pass 2 remain unexecuted.
 
+## Item472 Pass 2 NB1 Windows line-ending finish
+
+- [x] Verify the immutable Pass 2 report/probe and reproduce the old focused test failure with normal core.autocrlf=true Windows checkout bytes (10 pass / 1 fail).
+- [x] Normalize CRLF only inside the workflow routing assertion; retain all routing expectations and add source-derived LF/CRLF success and missing-job/broken-route controls (17 pass for each actual workflow checkout).
+- [x] Run Windows focused tests, node syntax check and actionlint. Preserve all non-test/plan/lesson Git OIDs and packaging inputs; do not rebuild the verified crate. External final audit/logs are under artifacts/item472/rust-nb1-crlf-remediation.
+- [x] Freeze a local commit from 2c26ed9; final target/tree/diff/OIDs, clean state and required pnpm test outcome are recorded externally after commit. No push/publication; macOS/hosted remain unmeasured.
+

@@ -1,5 +1,7 @@
 ## Clean parses hide structural regressions
 
+- Workflow text assertions must handle both LF and normal Windows CRLF checkouts. Normalize only the static workflow text being inspected, add same-source LF/CRLF controls and retain missing-job/broken-route failures; never apply this normalization to artifact/parser/schema byte or hash checks.
+
 - Source-checkout CI coverage does not prove distributed-crate coverage. Trace the artifact download, provenance/inventory verification, extraction and separate offline Cargo consumer for every required OS/runtime row; manual local success cannot replace a permanent CI route.
 
 - A report's input hashes do not bind its raw argv automatically: check each source/query identity, dialect, entry and cwd against the recorded origin. Fix sample caveats as machine contract values, and define past dirty status from measured bytes against fixed Git blobs rather than live porcelain. Classify invalid interval overlap before primary scoring and preserve exact partial-range diagnostics and healthy expected support.
