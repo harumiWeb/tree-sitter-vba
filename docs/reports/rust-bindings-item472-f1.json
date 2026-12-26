@@ -1,0 +1,701 @@
+{
+  "base": "99bded79f8f92dc51caaa0d28a7594e84bf8191f",
+  "implementation_commit": "be3f2d3ef075943267ecd86c25ca3e3959209fd4",
+  "implementation_tree": "25b8e5283704e4b9d763901c0f24453af052d301",
+  "pass1_report_sha256": "5f63eccf65fd6f6ea3b8a9d6ad7663d49de25d5c43617ee9edeb3168b6f198bd",
+  "producer": {
+    "source_commit": "be3f2d3ef075943267ecd86c25ca3e3959209fd4",
+    "source_tree": "25b8e5283704e4b9d763901c0f24453af052d301",
+    "scratch": "C:\\temp\\tree-sitter-rust-release-EchPrp",
+    "toolchain": {
+      "cargo": "cargo 1.101.0 (6b5fa4792 2026-12-16)",
+      "rustc": "rustc 1.101.0 (4fe83d837 2026-12-22)\nbinary: rustc\ncommit-hash: 4fe83d837d4fb63f0c49e9bf5c74ea07cb8ced25\ncommit-date: 2026-12-22\nhost: x86_64-pc-windows-msvc\nrelease: 1.101.0\nLLVM version: 23.1.8",
+      "node": "v22.23.4",
+      "platform": "win32",
+      "arch": "x64"
+    },
+    "abi": 15,
+    "tree_sitter_cli": "0.26.9",
+    "raw_vba_sha256": "6c566b363f42ccb3c6453e5f0779caff4fd3df61bca1eab9212455f237fdf56e",
+    "compact_vba_sha256": "d1da0dca82206ae2ad99a1fc11290490133568fe33eca2f730ff043221ccdf82",
+    "compact_guard_negative_control": {
+      "valid_c_with_modified_bytes_rejected": true,
+      "reviewed_bytes_restored_and_built": true
+    },
+    "reproducible": true,
+    "packages": [
+      {
+        "iteration": "first",
+        "version": "0.18.0",
+        "filename": "tree-sitter-vba-0.18.0.crate",
+        "sha256": "928ba3d2dd2bb56daaa817d78944d096e77a4e87bfa2e76a0ebcbbfef1e3f8ea",
+        "compressed_bytes": 2877102,
+        "limit_bytes": 10000000,
+        "below_limit": true,
+        "publish_dry_run_exit": 0,
+        "inventory": [
+          {
+            "path": "Cargo.lock",
+            "bytes": 8065,
+            "sha256": "4b40531c3dfd96a341b3f668c317c023f496edd539d33438aac97bcbc1ad669f"
+          },
+          {
+            "path": "Cargo.toml",
+            "bytes": 1933,
+            "sha256": "dc37d182fc5f759630d92ca6fbe3a271b5837a0471da1a8d20c25cd75fd03120"
+          },
+          {
+            "path": "Cargo.toml.orig",
+            "bytes": 1171,
+            "sha256": "c3b91e2aac4e991214d60e9b27428c81e9d0e7d7ccd5dc2b2ccd89068282e79c"
+          },
+          {
+            "path": "LICENSE",
+            "bytes": 1066,
+            "sha256": "f58a3dc0eafdfbb9615856ba74f340c96db45d0f7423cbb28bbdc12bef5c08a1"
+          },
+          {
+            "path": "README.ja.md",
+            "bytes": 3815,
+            "sha256": "772b69d399674fb113664c176d5f5c8b47e8d2265474b806f3da857d901e6610"
+          },
+          {
+            "path": "README.md",
+            "bytes": 41440,
+            "sha256": "aac7fdc719829161d6102f84acaf1d6499c701cd69353390e81f6ea50e6751d9"
+          },
+          {
+            "path": "bindings/rust/build.rs",
+            "bytes": 1526,
+            "sha256": "f49b2423e4c7a4e333353e8221e784037fb5748cd897aba9953e153512549b71"
+          },
+          {
+            "path": "bindings/rust/compact-vba.sha256",
+            "bytes": 65,
+            "sha256": "069ca7945966a9a089772da422df02c5fcb664dfef0ccbdd86ff0eb7cba737b1"
+          },
+          {
+            "path": "bindings/rust/examples/observe.rs",
+            "bytes": 668,
+            "sha256": "0891a30b9d403fcb1b63dc3f985476f1fc8327e6d38cc42c4e399937d1203a58"
+          },
+          {
+            "path": "bindings/rust/lib.rs",
+            "bytes": 1850,
+            "sha256": "e5e5aff4534423a700f82d5d23cd205c6893eb178f4bc4c6c10013de90bdae12"
+          },
+          {
+            "path": "bindings/rust/snapshot.rs",
+            "bytes": 1028,
+            "sha256": "a0858535f36a38075b1a91a5e1c1f4a65629355826a6dafd38d6f8729618e589"
+          },
+          {
+            "path": "bindings/rust/tests/bindings.rs",
+            "bytes": 12192,
+            "sha256": "67085932faf07f0881fd576e3dcf1af09d770b09b3b1dc62b9dfc3fd9dda1bd3"
+          },
+          {
+            "path": "docs/specs/rust-bindings.md",
+            "bytes": 8188,
+            "sha256": "3d89db8f63993ec058db62ced369630a9aba4793c9b7470da099a1bbbe29c71c"
+          },
+          {
+            "path": "queries/calls.scm",
+            "bytes": 235,
+            "sha256": "8b62d7bc9a36be20b9a585ff26b66940af424609a3a2a40226841957d14130cc"
+          },
+          {
+            "path": "queries/code-intelligence.json",
+            "bytes": 304,
+            "sha256": "bc5a170741b65f35b23e5cf390eb7ac27f702e8b92c58b492c149d5a32c886c0"
+          },
+          {
+            "path": "queries/folds.scm",
+            "bytes": 600,
+            "sha256": "a4a9207d492162657adbf53387235bc5930364775e39f4ada3303c45e6d80329"
+          },
+          {
+            "path": "queries/highlights-vb6.scm",
+            "bytes": 3971,
+            "sha256": "a743b40b94ad2e73bff311be05b1e942f8908ad8b0f9fbd781b9db5d0987ed18"
+          },
+          {
+            "path": "queries/highlights.scm",
+            "bytes": 3999,
+            "sha256": "b1ff91be16f8d91fc29f8b2a347e2c95e14e9052e8e04155fa09708350861938"
+          },
+          {
+            "path": "queries/symbols.scm",
+            "bytes": 1504,
+            "sha256": "d24eda22292edad528da68e1890daed104dd20629af67aa589f90e9fb763e33a"
+          },
+          {
+            "path": "queries/tags.scm",
+            "bytes": 1460,
+            "sha256": "f5b8b6ab59f9a918705e870ab8f94401d7ffa40256b42431258cb4b15c0ba6ae"
+          },
+          {
+            "path": "tree-sitter.json",
+            "bytes": 1133,
+            "sha256": "2f733da33f554462d71b0e9d4770da539468adb0e8e55a97d3ae0051ac242eb4"
+          },
+          {
+            "path": "vb6/src/node-types.json",
+            "bytes": 244500,
+            "sha256": "084787d02c8af9ee841bb6e545b9a312b0f781e34b99b11cd953c6fcf48fdb02"
+          },
+          {
+            "path": "vb6/src/parser.c",
+            "bytes": 7481067,
+            "sha256": "3e582cc3fa1894ef5d9c49b26c2f5d990317707745b9e129d9c3569dcfa7e469"
+          },
+          {
+            "path": "vb6/src/scanner.c",
+            "bytes": 11751,
+            "sha256": "d18188b677170a453632d712a841550af60a23cf9491d58672eced278becd4e5"
+          },
+          {
+            "path": "vb6/src/tree_sitter/alloc.h",
+            "bytes": 985,
+            "sha256": "b29c1c9fb7cc82f58c84b376df1297d6e2737a1d655fd356db0859e3c29c2fea"
+          },
+          {
+            "path": "vb6/src/tree_sitter/array.h",
+            "bytes": 13269,
+            "sha256": "31e60a1bff6f715afacce03b5b70efe42b58371b4f9595dd4af52a577ff9608c"
+          },
+          {
+            "path": "vb6/src/tree_sitter/parser.h",
+            "bytes": 7624,
+            "sha256": "180b893c8734778fd32f372dfbc27bd6ad1cd2221f26150b31256ff6716320d2"
+          },
+          {
+            "path": "vba/src/node-types.json",
+            "bytes": 214691,
+            "sha256": "b92ab1d673fa42b683b61da7939abe9af20097dcc7fd19a139aeccaf3d065b8e"
+          },
+          {
+            "path": "vba/src/parser.c",
+            "bytes": 44712694,
+            "sha256": "d1da0dca82206ae2ad99a1fc11290490133568fe33eca2f730ff043221ccdf82"
+          },
+          {
+            "path": "vba/src/tree_sitter/alloc.h",
+            "bytes": 985,
+            "sha256": "b29c1c9fb7cc82f58c84b376df1297d6e2737a1d655fd356db0859e3c29c2fea"
+          },
+          {
+            "path": "vba/src/tree_sitter/array.h",
+            "bytes": 13269,
+            "sha256": "31e60a1bff6f715afacce03b5b70efe42b58371b4f9595dd4af52a577ff9608c"
+          },
+          {
+            "path": "vba/src/tree_sitter/parser.h",
+            "bytes": 7624,
+            "sha256": "180b893c8734778fd32f372dfbc27bd6ad1cd2221f26150b31256ff6716320d2"
+          }
+        ]
+      },
+      {
+        "iteration": "second",
+        "version": "0.18.0",
+        "filename": "tree-sitter-vba-0.18.0.crate",
+        "sha256": "928ba3d2dd2bb56daaa817d78944d096e77a4e87bfa2e76a0ebcbbfef1e3f8ea",
+        "compressed_bytes": 2877102,
+        "limit_bytes": 10000000,
+        "below_limit": true,
+        "publish_dry_run_exit": 0,
+        "inventory": [
+          {
+            "path": "Cargo.lock",
+            "bytes": 8065,
+            "sha256": "4b40531c3dfd96a341b3f668c317c023f496edd539d33438aac97bcbc1ad669f"
+          },
+          {
+            "path": "Cargo.toml",
+            "bytes": 1933,
+            "sha256": "dc37d182fc5f759630d92ca6fbe3a271b5837a0471da1a8d20c25cd75fd03120"
+          },
+          {
+            "path": "Cargo.toml.orig",
+            "bytes": 1171,
+            "sha256": "c3b91e2aac4e991214d60e9b27428c81e9d0e7d7ccd5dc2b2ccd89068282e79c"
+          },
+          {
+            "path": "LICENSE",
+            "bytes": 1066,
+            "sha256": "f58a3dc0eafdfbb9615856ba74f340c96db45d0f7423cbb28bbdc12bef5c08a1"
+          },
+          {
+            "path": "README.ja.md",
+            "bytes": 3815,
+            "sha256": "772b69d399674fb113664c176d5f5c8b47e8d2265474b806f3da857d901e6610"
+          },
+          {
+            "path": "README.md",
+            "bytes": 41440,
+            "sha256": "aac7fdc719829161d6102f84acaf1d6499c701cd69353390e81f6ea50e6751d9"
+          },
+          {
+            "path": "bindings/rust/build.rs",
+            "bytes": 1526,
+            "sha256": "f49b2423e4c7a4e333353e8221e784037fb5748cd897aba9953e153512549b71"
+          },
+          {
+            "path": "bindings/rust/compact-vba.sha256",
+            "bytes": 65,
+            "sha256": "069ca7945966a9a089772da422df02c5fcb664dfef0ccbdd86ff0eb7cba737b1"
+          },
+          {
+            "path": "bindings/rust/examples/observe.rs",
+            "bytes": 668,
+            "sha256": "0891a30b9d403fcb1b63dc3f985476f1fc8327e6d38cc42c4e399937d1203a58"
+          },
+          {
+            "path": "bindings/rust/lib.rs",
+            "bytes": 1850,
+            "sha256": "e5e5aff4534423a700f82d5d23cd205c6893eb178f4bc4c6c10013de90bdae12"
+          },
+          {
+            "path": "bindings/rust/snapshot.rs",
+            "bytes": 1028,
+            "sha256": "a0858535f36a38075b1a91a5e1c1f4a65629355826a6dafd38d6f8729618e589"
+          },
+          {
+            "path": "bindings/rust/tests/bindings.rs",
+            "bytes": 12192,
+            "sha256": "67085932faf07f0881fd576e3dcf1af09d770b09b3b1dc62b9dfc3fd9dda1bd3"
+          },
+          {
+            "path": "docs/specs/rust-bindings.md",
+            "bytes": 8188,
+            "sha256": "3d89db8f63993ec058db62ced369630a9aba4793c9b7470da099a1bbbe29c71c"
+          },
+          {
+            "path": "queries/calls.scm",
+            "bytes": 235,
+            "sha256": "8b62d7bc9a36be20b9a585ff26b66940af424609a3a2a40226841957d14130cc"
+          },
+          {
+            "path": "queries/code-intelligence.json",
+            "bytes": 304,
+            "sha256": "bc5a170741b65f35b23e5cf390eb7ac27f702e8b92c58b492c149d5a32c886c0"
+          },
+          {
+            "path": "queries/folds.scm",
+            "bytes": 600,
+            "sha256": "a4a9207d492162657adbf53387235bc5930364775e39f4ada3303c45e6d80329"
+          },
+          {
+            "path": "queries/highlights-vb6.scm",
+            "bytes": 3971,
+            "sha256": "a743b40b94ad2e73bff311be05b1e942f8908ad8b0f9fbd781b9db5d0987ed18"
+          },
+          {
+            "path": "queries/highlights.scm",
+            "bytes": 3999,
+            "sha256": "b1ff91be16f8d91fc29f8b2a347e2c95e14e9052e8e04155fa09708350861938"
+          },
+          {
+            "path": "queries/symbols.scm",
+            "bytes": 1504,
+            "sha256": "d24eda22292edad528da68e1890daed104dd20629af67aa589f90e9fb763e33a"
+          },
+          {
+            "path": "queries/tags.scm",
+            "bytes": 1460,
+            "sha256": "f5b8b6ab59f9a918705e870ab8f94401d7ffa40256b42431258cb4b15c0ba6ae"
+          },
+          {
+            "path": "tree-sitter.json",
+            "bytes": 1133,
+            "sha256": "2f733da33f554462d71b0e9d4770da539468adb0e8e55a97d3ae0051ac242eb4"
+          },
+          {
+            "path": "vb6/src/node-types.json",
+            "bytes": 244500,
+            "sha256": "084787d02c8af9ee841bb6e545b9a312b0f781e34b99b11cd953c6fcf48fdb02"
+          },
+          {
+            "path": "vb6/src/parser.c",
+            "bytes": 7481067,
+            "sha256": "3e582cc3fa1894ef5d9c49b26c2f5d990317707745b9e129d9c3569dcfa7e469"
+          },
+          {
+            "path": "vb6/src/scanner.c",
+            "bytes": 11751,
+            "sha256": "d18188b677170a453632d712a841550af60a23cf9491d58672eced278becd4e5"
+          },
+          {
+            "path": "vb6/src/tree_sitter/alloc.h",
+            "bytes": 985,
+            "sha256": "b29c1c9fb7cc82f58c84b376df1297d6e2737a1d655fd356db0859e3c29c2fea"
+          },
+          {
+            "path": "vb6/src/tree_sitter/array.h",
+            "bytes": 13269,
+            "sha256": "31e60a1bff6f715afacce03b5b70efe42b58371b4f9595dd4af52a577ff9608c"
+          },
+          {
+            "path": "vb6/src/tree_sitter/parser.h",
+            "bytes": 7624,
+            "sha256": "180b893c8734778fd32f372dfbc27bd6ad1cd2221f26150b31256ff6716320d2"
+          },
+          {
+            "path": "vba/src/node-types.json",
+            "bytes": 214691,
+            "sha256": "b92ab1d673fa42b683b61da7939abe9af20097dcc7fd19a139aeccaf3d065b8e"
+          },
+          {
+            "path": "vba/src/parser.c",
+            "bytes": 44712694,
+            "sha256": "d1da0dca82206ae2ad99a1fc11290490133568fe33eca2f730ff043221ccdf82"
+          },
+          {
+            "path": "vba/src/tree_sitter/alloc.h",
+            "bytes": 985,
+            "sha256": "b29c1c9fb7cc82f58c84b376df1297d6e2737a1d655fd356db0859e3c29c2fea"
+          },
+          {
+            "path": "vba/src/tree_sitter/array.h",
+            "bytes": 13269,
+            "sha256": "31e60a1bff6f715afacce03b5b70efe42b58371b4f9595dd4af52a577ff9608c"
+          },
+          {
+            "path": "vba/src/tree_sitter/parser.h",
+            "bytes": 7624,
+            "sha256": "180b893c8734778fd32f372dfbc27bd6ad1cd2221f26150b31256ff6716320d2"
+          }
+        ]
+      }
+    ],
+    "commands": "commands.json"
+  },
+  "delivery": {
+    "crate": "928ba3d2dd2bb56daaa817d78944d096e77a4e87bfa2e76a0ebcbbfef1e3f8ea",
+    "inventory": "ecf353e83a856bc3a9ec18ef5436fcf3da230c4d9f759cfa11a4280e770f4165"
+  },
+  "consumers": [
+    {
+      "evidence": "windows-025",
+      "source_commit": "be3f2d3ef075943267ecd86c25ca3e3959209fd4",
+      "source_tree": "25b8e5283704e4b9d763901c0f24453af052d301",
+      "version": "0.18.0",
+      "crate_sha256": "928ba3d2dd2bb56daaa817d78944d096e77a4e87bfa2e76a0ebcbbfef1e3f8ea",
+      "compressed_bytes": 2877102,
+      "manifest_sha256": "ecf353e83a856bc3a9ec18ef5436fcf3da230c4d9f759cfa11a4280e770f4165",
+      "verified_files": 32,
+      "consumer": {
+        "runtime": "0.25.10",
+        "resolved_runtime": "0.25.10",
+        "lock_sha256": "86893848014cf73a7700728f83fd9a22ba4ee7a1cbfae051b475d7a336dee193",
+        "offline": true,
+        "unavailable": [
+          "node",
+          "pnpm",
+          "go",
+          "tree-sitter"
+        ],
+        "path": "C:\\Users\\HARUMI\\.cargo\\bin;C:\\WINDOWS\\System32;C:\\WINDOWS"
+      },
+      "work": "C:\\temp\\tree-sitter-delivered-consumer-kKcP8o",
+      "platform": "win32",
+      "arch": "x64",
+      "cargo": "cargo 1.101.0 (6b5fa4792 2026-12-16)",
+      "rustc": "rustc 1.101.0 (4fe83d837 2026-12-22)\nbinary: rustc\ncommit-hash: 4fe83d837d4fb63f0c49e9bf5c74ea07cb8ced25\ncommit-date: 2026-12-22\nhost: x86_64-pc-windows-msvc\nrelease: 1.101.0\nLLVM version: 23.1.8"
+    },
+    {
+      "evidence": "windows-026",
+      "source_commit": "be3f2d3ef075943267ecd86c25ca3e3959209fd4",
+      "source_tree": "25b8e5283704e4b9d763901c0f24453af052d301",
+      "version": "0.18.0",
+      "crate_sha256": "928ba3d2dd2bb56daaa817d78944d096e77a4e87bfa2e76a0ebcbbfef1e3f8ea",
+      "compressed_bytes": 2877102,
+      "manifest_sha256": "ecf353e83a856bc3a9ec18ef5436fcf3da230c4d9f759cfa11a4280e770f4165",
+      "verified_files": 32,
+      "consumer": {
+        "runtime": "0.26.13",
+        "resolved_runtime": "0.26.13",
+        "lock_sha256": "f9ef22f171fda7ba65f0d1ad616b5ed827259e23df1f065d67dd7aae40e1384e",
+        "offline": true,
+        "unavailable": [
+          "node",
+          "pnpm",
+          "go",
+          "tree-sitter"
+        ],
+        "path": "C:\\Users\\HARUMI\\.cargo\\bin;C:\\WINDOWS\\System32;C:\\WINDOWS"
+      },
+      "work": "C:\\temp\\tree-sitter-delivered-consumer-9gFmJ6",
+      "platform": "win32",
+      "arch": "x64",
+      "cargo": "cargo 1.101.0 (6b5fa4792 2026-12-16)",
+      "rustc": "rustc 1.101.0 (4fe83d837 2026-12-22)\nbinary: rustc\ncommit-hash: 4fe83d837d4fb63f0c49e9bf5c74ea07cb8ced25\ncommit-date: 2026-12-22\nhost: x86_64-pc-windows-msvc\nrelease: 1.101.0\nLLVM version: 23.1.8"
+    },
+    {
+      "evidence": "runtime-0.25.10",
+      "source_commit": "be3f2d3ef075943267ecd86c25ca3e3959209fd4",
+      "source_tree": "25b8e5283704e4b9d763901c0f24453af052d301",
+      "version": "0.18.0",
+      "crate_sha256": "928ba3d2dd2bb56daaa817d78944d096e77a4e87bfa2e76a0ebcbbfef1e3f8ea",
+      "compressed_bytes": 2877102,
+      "manifest_sha256": "ecf353e83a856bc3a9ec18ef5436fcf3da230c4d9f759cfa11a4280e770f4165",
+      "verified_files": 32,
+      "consumer": {
+        "runtime": "0.25.10",
+        "resolved_runtime": "0.25.10",
+        "lock_sha256": "86893848014cf73a7700728f83fd9a22ba4ee7a1cbfae051b475d7a336dee193",
+        "offline": true,
+        "unavailable": [
+          "node",
+          "pnpm",
+          "go",
+          "tree-sitter"
+        ],
+        "path": "/tmp/tree-sitter-delivered-consumer-kbvk2Z/consumer-0.25.10/tool-path"
+      },
+      "work": "/tmp/tree-sitter-delivered-consumer-kbvk2Z",
+      "platform": "linux",
+      "arch": "x64",
+      "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+      "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)\nbinary: rustc\ncommit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.1\nLLVM version: 23.1.5"
+    },
+    {
+      "evidence": "runtime-0.26.13",
+      "source_commit": "be3f2d3ef075943267ecd86c25ca3e3959209fd4",
+      "source_tree": "25b8e5283704e4b9d763901c0f24453af052d301",
+      "version": "0.18.0",
+      "crate_sha256": "928ba3d2dd2bb56daaa817d78944d096e77a4e87bfa2e76a0ebcbbfef1e3f8ea",
+      "compressed_bytes": 2877102,
+      "manifest_sha256": "ecf353e83a856bc3a9ec18ef5436fcf3da230c4d9f759cfa11a4280e770f4165",
+      "verified_files": 32,
+      "consumer": {
+        "runtime": "0.26.13",
+        "resolved_runtime": "0.26.13",
+        "lock_sha256": "f9ef22f171fda7ba65f0d1ad616b5ed827259e23df1f065d67dd7aae40e1384e",
+        "offline": true,
+        "unavailable": [
+          "node",
+          "pnpm",
+          "go",
+          "tree-sitter"
+        ],
+        "path": "/tmp/tree-sitter-delivered-consumer-oBwOXH/consumer-0.26.13/tool-path"
+      },
+      "work": "/tmp/tree-sitter-delivered-consumer-oBwOXH",
+      "platform": "linux",
+      "arch": "x64",
+      "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+      "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)\nbinary: rustc\ncommit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.1\nLLVM version: 23.1.5"
+    }
+  ],
+  "negative_cli": {
+    "args": [
+      "scripts/check-rust-crate-consumer.mjs",
+      "tmp/item472-f1/delivery",
+      "tmp/item472-f1/negative-wrong-digest",
+      "0.25.10",
+      "be3f2d3ef075943267ecd86c25ca3e3959209fd4",
+      "0000000000000000000000000000000000000000000000000000000000000000",
+      "ecf353e83a856bc3a9ec18ef5436fcf3da230c4d9f759cfa11a4280e770f4165"
+    ],
+    "exit": 1,
+    "expected_exit": 1,
+    "log": "negative-wrong-digest.log"
+  },
+  "msvc": {
+    "path": "C:\\Program Files (x86)\\Microsoft Visual Studio\\18\\BuildTools/VC/Tools/MSVC/14.51.36231/bin/Hostx64/x64/cl.exe",
+    "exit": 2,
+    "version": "14.51.36231",
+    "log": "msvc.log"
+  },
+  "workflow": {
+    "base": "99bded79f8f92dc51caaa0d28a7594e84bf8191f",
+    "yaml_parser": "PyYAML 6.0.3",
+    "before": {
+      "source_rows": [
+        {
+          "os": "windows-latest",
+          "runtime": "0.25.10"
+        },
+        {
+          "os": "windows-latest",
+          "runtime": "0.26.13"
+        },
+        {
+          "os": "ubuntu-latest",
+          "runtime": "0.25.10"
+        },
+        {
+          "os": "ubuntu-latest",
+          "runtime": "0.26.13"
+        },
+        {
+          "os": "macos-latest",
+          "runtime": "0.25.10"
+        },
+        {
+          "os": "macos-latest",
+          "runtime": "0.26.13"
+        }
+      ],
+      "delivered_consumer_rows": []
+    },
+    "after": {
+      "source_rows": [
+        {
+          "os": "windows-latest",
+          "runtime": "0.25.10"
+        },
+        {
+          "os": "windows-latest",
+          "runtime": "0.26.13"
+        },
+        {
+          "os": "ubuntu-latest",
+          "runtime": "0.25.10"
+        },
+        {
+          "os": "ubuntu-latest",
+          "runtime": "0.26.13"
+        },
+        {
+          "os": "macos-latest",
+          "runtime": "0.25.10"
+        },
+        {
+          "os": "macos-latest",
+          "runtime": "0.26.13"
+        }
+      ],
+      "producer": "ubuntu-latest",
+      "consumer_rows": [
+        {
+          "os": "windows-latest",
+          "runtime": "0.25.10",
+          "artifact": "rust-crate-delivery",
+          "route": "package -> upload -> download -> verified offline consumer",
+          "conditional_skip": false
+        },
+        {
+          "os": "windows-latest",
+          "runtime": "0.26.13",
+          "artifact": "rust-crate-delivery",
+          "route": "package -> upload -> download -> verified offline consumer",
+          "conditional_skip": false
+        },
+        {
+          "os": "ubuntu-latest",
+          "runtime": "0.25.10",
+          "artifact": "rust-crate-delivery",
+          "route": "package -> upload -> download -> verified offline consumer",
+          "conditional_skip": false
+        },
+        {
+          "os": "ubuntu-latest",
+          "runtime": "0.26.13",
+          "artifact": "rust-crate-delivery",
+          "route": "package -> upload -> download -> verified offline consumer",
+          "conditional_skip": false
+        },
+        {
+          "os": "macos-latest",
+          "runtime": "0.25.10",
+          "artifact": "rust-crate-delivery",
+          "route": "package -> upload -> download -> verified offline consumer",
+          "conditional_skip": false
+        },
+        {
+          "os": "macos-latest",
+          "runtime": "0.26.13",
+          "artifact": "rust-crate-delivery",
+          "route": "package -> upload -> download -> verified offline consumer",
+          "conditional_skip": false
+        }
+      ]
+    },
+    "permissions": {
+      "contents": "read"
+    }
+  },
+  "changes_raw": ":100644 100644 41d9e9793666b1dbe7cfa04539b36c3d48cf2627 0c25170bf5c3ebc0215690be89745e61f000f717 M\t.github/workflows/rust.yml\n:100644 100644 194fe812ae3e0450024dd424ddde34c4a7020221 e81487f9b76e2c9e50bc4f51f8c83f269491a182 M\tAGENTS.md\n:100644 100644 d6e3eedb79f8b9540c79cc4b861a48d934bdf728 6ec7c6071e006cfeb3bf07e24241243849a1239b M\tdocs/specs/rust-bindings.md\n:000000 100644 0000000000000000000000000000000000000000 4388ccdb8c1b2fa738d7a85b0ca7e979021f63de A\tscripts/check-rust-crate-consumer.mjs\n:100644 100644 5db301fc223f962540adf6b6ac099c37435bd021 534e6811ea0e525fb0902666e759bc420e156ef3 M\tscripts/check-rust-release.mjs\n:000000 100644 0000000000000000000000000000000000000000 0ac61580a3b6f581f233b35f2e5fbc0b268b8cf7 A\tscripts/rust-crate-consumer.mjs\n:100644 100644 1b4e4645ba7660a673aa1f4a4e37639f59c8f65c 2f9d418beef99197d5efc3a99fe34988157c980c M\ttasks/lessons.md\n:100644 100644 94cfc47d8644e4b142d47b6cb59820e54cb3a7fc e865a67ba50e0ef99d1dea421fbc243146a3b3bb M\ttasks/todo.md\n:000000 100644 0000000000000000000000000000000000000000 594cf1e259c896fa4a6c38bc3edab12f797dafc5 A\ttest/rust-crate-consumer.test.mjs\n",
+  "unexecuted": [
+    "GitHub-hosted Windows/Linux/macOS jobs and artifact service transfer",
+    "macOS local consumer",
+    "independent Pass2"
+  ],
+  "publication": "No push, PR, merge, tag or publish performed",
+  "checks": [
+    {
+      "command": "rtk node --test test/rust-crate-consumer.test.mjs",
+      "exit": 0,
+      "tests": 11,
+      "log": "focused-test.log"
+    },
+    {
+      "command": "rtk proxy actionlint .github/workflows/rust.yml",
+      "exit": 0,
+      "version": "1.7.12",
+      "log": "actionlint.log"
+    },
+    {
+      "command": "rtk python tmp/item472-f1/workflow-routes.py",
+      "exit": 0,
+      "log": "workflow-routes.json"
+    },
+    {
+      "command": "rtk node scripts/check-rust-release.mjs tmp/item472-f1/producer-final be3f2d3ef075943267ecd86c25ca3e3959209fd4",
+      "environment_adjustment": "Windows child unsets invalid inherited CC",
+      "exit": 0,
+      "log": "producer-final.log",
+      "commands": "producer-final/commands.json"
+    },
+    {
+      "command": "rtk node tmp/item472-f1/run-windows-consumers.mjs",
+      "exit": 0,
+      "logs": [
+        "windows-025.log",
+        "windows-026.log"
+      ],
+      "commands": [
+        "windows-025/commands.json",
+        "windows-026/commands.json"
+      ]
+    },
+    {
+      "command": "rtk docker run --rm [repository, Node and evidence bind mounts] rust@sha256:ee8a3230f0354f37138a93947f3e75893448215e160623e125340aa2da114b1d bash /repo/tmp/item472-f1/run-linux-consumers.sh",
+      "exit": 0,
+      "commands": [
+        "runtime-0.25.10/commands.json",
+        "runtime-0.26.13/commands.json"
+      ],
+      "script": "run-linux-consumers.sh"
+    },
+    {
+      "command": "rtk wsl -d Ubuntu-24.04 -- bash /mnt/c/Users/HARUMI/orca/workspaces/tree-sitter-vba/rust-bindings/tmp/item472-f1/run-pnpm-test.sh",
+      "exit": 0,
+      "log": "pnpm-test.log",
+      "script": "run-pnpm-test.sh"
+    },
+    {
+      "command": "rtk git diff --check",
+      "exit": 0
+    },
+    {
+      "command": "rtk proxy git diff --exit-code 99bded79..be3f2d3 -- Cargo.toml Cargo.lock bindings/rust common queries vba vb6 tree-sitter.json package.json scripts/compact-vba-parser.mjs .github/workflows/ci.yml .github/workflows/release-wasm.yml",
+      "exit": 0
+    }
+  ],
+  "crate_input_impact": {
+    "changed_source_paths": [
+      "docs/specs/rust-bindings.md"
+    ],
+    "old_compressed_bytes": 2876894,
+    "new_compressed_bytes": 2877102,
+    "delta_bytes": 208,
+    "release_version_unchanged": "0.18.0",
+    "remaining_to_10000000_bytes": 7122898,
+    "report_commit_changes_packaging_inputs": false
+  },
+  "evidence_directory": "C:/Users/HARUMI/orca/artifacts/item472/rust-f1-remediation/evidence"
+}

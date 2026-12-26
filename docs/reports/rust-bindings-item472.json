@@ -1,0 +1,799 @@
+{
+  "issue": "https://github.com/harumiWeb/tree-sitter-vba/issues/107",
+  "base": "abe8b2c0f9a976bc453a34b5f23e0f72ce06606b",
+  "source_commit": "82cdb535cc7e1ce159606677cfe964f27e4e8563",
+  "source_tree": "c6ee55c71bcf5bd6b2336a2531cc9ad84211a667",
+  "release_version": "0.18.0",
+  "abi": 15,
+  "crate": {
+    "version": "0.18.0",
+    "bytes": 2876894,
+    "limit_bytes": 10000000,
+    "sha256": "c825d551fa33f0fa26a40558209ac96d958f960c06410b9ac6de7973da39d170",
+    "identical_builds": true,
+    "inventory": [
+      {
+        "path": "Cargo.lock",
+        "bytes": 8065,
+        "sha256": "4b40531c3dfd96a341b3f668c317c023f496edd539d33438aac97bcbc1ad669f"
+      },
+      {
+        "path": "Cargo.toml",
+        "bytes": 1933,
+        "sha256": "dc37d182fc5f759630d92ca6fbe3a271b5837a0471da1a8d20c25cd75fd03120"
+      },
+      {
+        "path": "Cargo.toml.orig",
+        "bytes": 1171,
+        "sha256": "c3b91e2aac4e991214d60e9b27428c81e9d0e7d7ccd5dc2b2ccd89068282e79c"
+      },
+      {
+        "path": "LICENSE",
+        "bytes": 1066,
+        "sha256": "f58a3dc0eafdfbb9615856ba74f340c96db45d0f7423cbb28bbdc12bef5c08a1"
+      },
+      {
+        "path": "README.ja.md",
+        "bytes": 3815,
+        "sha256": "772b69d399674fb113664c176d5f5c8b47e8d2265474b806f3da857d901e6610"
+      },
+      {
+        "path": "README.md",
+        "bytes": 41440,
+        "sha256": "aac7fdc719829161d6102f84acaf1d6499c701cd69353390e81f6ea50e6751d9"
+      },
+      {
+        "path": "bindings/rust/build.rs",
+        "bytes": 1526,
+        "sha256": "f49b2423e4c7a4e333353e8221e784037fb5748cd897aba9953e153512549b71"
+      },
+      {
+        "path": "bindings/rust/compact-vba.sha256",
+        "bytes": 65,
+        "sha256": "069ca7945966a9a089772da422df02c5fcb664dfef0ccbdd86ff0eb7cba737b1"
+      },
+      {
+        "path": "bindings/rust/examples/observe.rs",
+        "bytes": 668,
+        "sha256": "0891a30b9d403fcb1b63dc3f985476f1fc8327e6d38cc42c4e399937d1203a58"
+      },
+      {
+        "path": "bindings/rust/lib.rs",
+        "bytes": 1850,
+        "sha256": "e5e5aff4534423a700f82d5d23cd205c6893eb178f4bc4c6c10013de90bdae12"
+      },
+      {
+        "path": "bindings/rust/snapshot.rs",
+        "bytes": 1028,
+        "sha256": "a0858535f36a38075b1a91a5e1c1f4a65629355826a6dafd38d6f8729618e589"
+      },
+      {
+        "path": "bindings/rust/tests/bindings.rs",
+        "bytes": 12192,
+        "sha256": "67085932faf07f0881fd576e3dcf1af09d770b09b3b1dc62b9dfc3fd9dda1bd3"
+      },
+      {
+        "path": "docs/specs/rust-bindings.md",
+        "bytes": 7498,
+        "sha256": "8c605335b077957cfad61521ffcbbbcdefe8054cddd20842d4ef5afd9a101bae"
+      },
+      {
+        "path": "queries/calls.scm",
+        "bytes": 235,
+        "sha256": "8b62d7bc9a36be20b9a585ff26b66940af424609a3a2a40226841957d14130cc"
+      },
+      {
+        "path": "queries/code-intelligence.json",
+        "bytes": 304,
+        "sha256": "bc5a170741b65f35b23e5cf390eb7ac27f702e8b92c58b492c149d5a32c886c0"
+      },
+      {
+        "path": "queries/folds.scm",
+        "bytes": 600,
+        "sha256": "a4a9207d492162657adbf53387235bc5930364775e39f4ada3303c45e6d80329"
+      },
+      {
+        "path": "queries/highlights-vb6.scm",
+        "bytes": 3971,
+        "sha256": "a743b40b94ad2e73bff311be05b1e942f8908ad8b0f9fbd781b9db5d0987ed18"
+      },
+      {
+        "path": "queries/highlights.scm",
+        "bytes": 3999,
+        "sha256": "b1ff91be16f8d91fc29f8b2a347e2c95e14e9052e8e04155fa09708350861938"
+      },
+      {
+        "path": "queries/symbols.scm",
+        "bytes": 1504,
+        "sha256": "d24eda22292edad528da68e1890daed104dd20629af67aa589f90e9fb763e33a"
+      },
+      {
+        "path": "queries/tags.scm",
+        "bytes": 1460,
+        "sha256": "f5b8b6ab59f9a918705e870ab8f94401d7ffa40256b42431258cb4b15c0ba6ae"
+      },
+      {
+        "path": "tree-sitter.json",
+        "bytes": 1133,
+        "sha256": "2f733da33f554462d71b0e9d4770da539468adb0e8e55a97d3ae0051ac242eb4"
+      },
+      {
+        "path": "vb6/src/node-types.json",
+        "bytes": 244500,
+        "sha256": "084787d02c8af9ee841bb6e545b9a312b0f781e34b99b11cd953c6fcf48fdb02"
+      },
+      {
+        "path": "vb6/src/parser.c",
+        "bytes": 7481067,
+        "sha256": "3e582cc3fa1894ef5d9c49b26c2f5d990317707745b9e129d9c3569dcfa7e469"
+      },
+      {
+        "path": "vb6/src/scanner.c",
+        "bytes": 11751,
+        "sha256": "d18188b677170a453632d712a841550af60a23cf9491d58672eced278becd4e5"
+      },
+      {
+        "path": "vb6/src/tree_sitter/alloc.h",
+        "bytes": 985,
+        "sha256": "b29c1c9fb7cc82f58c84b376df1297d6e2737a1d655fd356db0859e3c29c2fea"
+      },
+      {
+        "path": "vb6/src/tree_sitter/array.h",
+        "bytes": 13269,
+        "sha256": "31e60a1bff6f715afacce03b5b70efe42b58371b4f9595dd4af52a577ff9608c"
+      },
+      {
+        "path": "vb6/src/tree_sitter/parser.h",
+        "bytes": 7624,
+        "sha256": "180b893c8734778fd32f372dfbc27bd6ad1cd2221f26150b31256ff6716320d2"
+      },
+      {
+        "path": "vba/src/node-types.json",
+        "bytes": 214691,
+        "sha256": "b92ab1d673fa42b683b61da7939abe9af20097dcc7fd19a139aeccaf3d065b8e"
+      },
+      {
+        "path": "vba/src/parser.c",
+        "bytes": 44712694,
+        "sha256": "d1da0dca82206ae2ad99a1fc11290490133568fe33eca2f730ff043221ccdf82"
+      },
+      {
+        "path": "vba/src/tree_sitter/alloc.h",
+        "bytes": 985,
+        "sha256": "b29c1c9fb7cc82f58c84b376df1297d6e2737a1d655fd356db0859e3c29c2fea"
+      },
+      {
+        "path": "vba/src/tree_sitter/array.h",
+        "bytes": 13269,
+        "sha256": "31e60a1bff6f715afacce03b5b70efe42b58371b4f9595dd4af52a577ff9608c"
+      },
+      {
+        "path": "vba/src/tree_sitter/parser.h",
+        "bytes": 7624,
+        "sha256": "180b893c8734778fd32f372dfbc27bd6ad1cd2221f26150b31256ff6716320d2"
+      }
+    ],
+    "dry_run_exits": [
+      0,
+      0
+    ],
+    "total_uncompressed_file_bytes": 52803982
+  },
+  "runtime_matrix": [
+    {
+      "os": "Windows x86_64 MSVC",
+      "runtime": "0.25.10",
+      "status": "passed",
+      "tests": 5,
+      "doctests": 1,
+      "log": "evidence/windows-guarded-025.log"
+    },
+    {
+      "os": "Windows x86_64 MSVC",
+      "runtime": "0.26.13",
+      "status": "passed",
+      "tests": 5,
+      "doctests": 1,
+      "log": "package/013.log",
+      "note": "Final fixed-source extracted-crate test; root log also recorded"
+    },
+    {
+      "os": "Linux x86_64 Debian container on WSL2",
+      "runtime": "0.25.10",
+      "status": "passed",
+      "tests": 5,
+      "doctests": 1,
+      "log": "evidence/linux-rust-guarded/run.log"
+    },
+    {
+      "os": "Linux x86_64 Debian container on WSL2",
+      "runtime": "0.26.13",
+      "status": "passed",
+      "tests": 5,
+      "doctests": 1,
+      "log": "evidence/linux-rust-guarded/run.log"
+    },
+    {
+      "os": "macOS",
+      "runtime": "0.25.10 / 0.26.13",
+      "status": "not_run",
+      "note": "CI configured; no local macOS host and no push"
+    }
+  ],
+  "package_commands": [
+    {
+      "command": "git",
+      "args": [
+        "rev-parse",
+        "--verify",
+        "HEAD^{commit}"
+      ],
+      "cwd": "C:\\Users\\HARUMI\\orca\\workspaces\\tree-sitter-vba\\rust-bindings\\",
+      "exit": 0,
+      "log": "000.log"
+    },
+    {
+      "command": "git",
+      "args": [
+        "rev-parse",
+        "82cdb535cc7e1ce159606677cfe964f27e4e8563^{tree}"
+      ],
+      "cwd": "C:\\Users\\HARUMI\\orca\\workspaces\\tree-sitter-vba\\rust-bindings\\",
+      "exit": 0,
+      "log": "001.log"
+    },
+    {
+      "command": "cargo",
+      "args": [
+        "--version"
+      ],
+      "cwd": "C:\\Users\\HARUMI\\orca\\workspaces\\tree-sitter-vba\\rust-bindings\\",
+      "exit": 0,
+      "log": "002.log"
+    },
+    {
+      "command": "rustc",
+      "args": [
+        "-Vv"
+      ],
+      "cwd": "C:\\Users\\HARUMI\\orca\\workspaces\\tree-sitter-vba\\rust-bindings\\",
+      "exit": 0,
+      "log": "003.log"
+    },
+    {
+      "command": "git",
+      "args": [
+        "-c",
+        "core.autocrlf=false",
+        "-c",
+        "core.eol=lf",
+        "archive",
+        "--output",
+        "C:\\temp\\tree-sitter-rust-release-T0zeWd\\first\\source.tar",
+        "82cdb535cc7e1ce159606677cfe964f27e4e8563",
+        "Cargo.toml",
+        "Cargo.lock",
+        "LICENSE",
+        "README.md",
+        "README.ja.md",
+        "docs/specs/rust-bindings.md",
+        "package.json",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "tree-sitter.json",
+        "common",
+        "queries",
+        "vba/grammar.js",
+        "vba/src",
+        "vb6/grammar.js",
+        "vb6/src",
+        "bindings/rust",
+        "scripts/run-tree-sitter.mjs",
+        "scripts/compact-vba-parser.mjs"
+      ],
+      "cwd": "C:\\Users\\HARUMI\\orca\\workspaces\\tree-sitter-vba\\rust-bindings\\",
+      "exit": 0,
+      "log": "004.log"
+    },
+    {
+      "command": "tar",
+      "args": [
+        "-xf",
+        "C:\\temp\\tree-sitter-rust-release-T0zeWd\\first\\source.tar"
+      ],
+      "cwd": "C:\\temp\\tree-sitter-rust-release-T0zeWd\\first\\source",
+      "exit": 0,
+      "log": "005.log"
+    },
+    {
+      "command": "C:\\nvm4w\\nodejs\\node.exe",
+      "args": [
+        "scripts/run-tree-sitter.mjs",
+        "generate",
+        "--abi",
+        "15",
+        "--output",
+        "vba/src",
+        "vba/grammar.js"
+      ],
+      "cwd": "C:\\temp\\tree-sitter-rust-release-T0zeWd\\first\\source",
+      "exit": 0,
+      "log": "006.log"
+    },
+    {
+      "command": "C:\\nvm4w\\nodejs\\node.exe",
+      "args": [
+        "scripts/run-tree-sitter.mjs",
+        "generate",
+        "--abi",
+        "15",
+        "--output",
+        "vb6/src",
+        "vb6/grammar.js"
+      ],
+      "cwd": "C:\\temp\\tree-sitter-rust-release-T0zeWd\\first\\source",
+      "exit": 0,
+      "log": "007.log"
+    },
+    {
+      "command": "cargo",
+      "args": [
+        "package",
+        "--list",
+        "--locked"
+      ],
+      "cwd": "C:\\temp\\tree-sitter-rust-release-T0zeWd\\first\\source",
+      "exit": 0,
+      "log": "008.log"
+    },
+    {
+      "command": "cargo",
+      "args": [
+        "package",
+        "--locked"
+      ],
+      "cwd": "C:\\temp\\tree-sitter-rust-release-T0zeWd\\first\\source",
+      "exit": 0,
+      "log": "009.log"
+    },
+    {
+      "command": "cargo",
+      "args": [
+        "publish",
+        "--dry-run",
+        "--locked"
+      ],
+      "cwd": "C:\\temp\\tree-sitter-rust-release-T0zeWd\\first\\source",
+      "exit": 0,
+      "log": "010.log"
+    },
+    {
+      "command": "tar",
+      "args": [
+        "-tf",
+        "C:\\temp\\tree-sitter-rust-release-T0zeWd\\first\\source\\target\\package\\tree-sitter-vba-0.18.0.crate"
+      ],
+      "cwd": "C:\\temp\\tree-sitter-rust-release-T0zeWd\\first\\source",
+      "exit": 0,
+      "log": "011.log"
+    },
+    {
+      "command": "tar",
+      "args": [
+        "-xf",
+        "C:\\temp\\tree-sitter-rust-release-T0zeWd\\first\\source\\target\\package\\tree-sitter-vba-0.18.0.crate"
+      ],
+      "cwd": "C:\\temp\\tree-sitter-rust-release-T0zeWd\\first\\extracted",
+      "exit": 0,
+      "log": "012.log"
+    },
+    {
+      "command": "cargo",
+      "args": [
+        "test",
+        "--locked",
+        "--offline"
+      ],
+      "cwd": "C:\\temp\\tree-sitter-rust-release-T0zeWd\\first\\extracted\\tree-sitter-vba-0.18.0",
+      "exit": 0,
+      "log": "013.log"
+    },
+    {
+      "command": "cargo",
+      "args": [
+        "check",
+        "--locked",
+        "--offline"
+      ],
+      "cwd": "C:\\temp\\tree-sitter-rust-release-T0zeWd\\first\\extracted\\tree-sitter-vba-0.18.0",
+      "exit": 101,
+      "log": "014.log"
+    },
+    {
+      "command": "cargo",
+      "args": [
+        "check",
+        "--locked",
+        "--offline"
+      ],
+      "cwd": "C:\\temp\\tree-sitter-rust-release-T0zeWd\\first\\extracted\\tree-sitter-vba-0.18.0",
+      "exit": 0,
+      "log": "015.log"
+    },
+    {
+      "command": "cargo",
+      "args": [
+        "fetch"
+      ],
+      "cwd": "C:\\temp\\tree-sitter-rust-release-T0zeWd\\first\\consumer-0.25",
+      "exit": 0,
+      "log": "016.log"
+    },
+    {
+      "command": "where.exe",
+      "args": [
+        "cargo"
+      ],
+      "cwd": "C:\\Users\\HARUMI\\orca\\workspaces\\tree-sitter-vba\\rust-bindings\\",
+      "exit": 0,
+      "log": "017.log"
+    },
+    {
+      "command": "cargo",
+      "args": [
+        "run",
+        "--offline",
+        "--locked"
+      ],
+      "cwd": "C:\\temp\\tree-sitter-rust-release-T0zeWd\\first\\consumer-0.25",
+      "exit": 0,
+      "log": "018.log"
+    },
+    {
+      "command": "cargo",
+      "args": [
+        "fetch"
+      ],
+      "cwd": "C:\\temp\\tree-sitter-rust-release-T0zeWd\\first\\consumer-0.26",
+      "exit": 0,
+      "log": "019.log"
+    },
+    {
+      "command": "where.exe",
+      "args": [
+        "cargo"
+      ],
+      "cwd": "C:\\Users\\HARUMI\\orca\\workspaces\\tree-sitter-vba\\rust-bindings\\",
+      "exit": 0,
+      "log": "020.log"
+    },
+    {
+      "command": "cargo",
+      "args": [
+        "run",
+        "--offline",
+        "--locked"
+      ],
+      "cwd": "C:\\temp\\tree-sitter-rust-release-T0zeWd\\first\\consumer-0.26",
+      "exit": 0,
+      "log": "021.log"
+    },
+    {
+      "command": "git",
+      "args": [
+        "-c",
+        "core.autocrlf=false",
+        "-c",
+        "core.eol=lf",
+        "archive",
+        "--output",
+        "C:\\temp\\tree-sitter-rust-release-T0zeWd\\second\\source.tar",
+        "82cdb535cc7e1ce159606677cfe964f27e4e8563",
+        "Cargo.toml",
+        "Cargo.lock",
+        "LICENSE",
+        "README.md",
+        "README.ja.md",
+        "docs/specs/rust-bindings.md",
+        "package.json",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "tree-sitter.json",
+        "common",
+        "queries",
+        "vba/grammar.js",
+        "vba/src",
+        "vb6/grammar.js",
+        "vb6/src",
+        "bindings/rust",
+        "scripts/run-tree-sitter.mjs",
+        "scripts/compact-vba-parser.mjs"
+      ],
+      "cwd": "C:\\Users\\HARUMI\\orca\\workspaces\\tree-sitter-vba\\rust-bindings\\",
+      "exit": 0,
+      "log": "022.log"
+    },
+    {
+      "command": "tar",
+      "args": [
+        "-xf",
+        "C:\\temp\\tree-sitter-rust-release-T0zeWd\\second\\source.tar"
+      ],
+      "cwd": "C:\\temp\\tree-sitter-rust-release-T0zeWd\\second\\source",
+      "exit": 0,
+      "log": "023.log"
+    },
+    {
+      "command": "C:\\nvm4w\\nodejs\\node.exe",
+      "args": [
+        "scripts/run-tree-sitter.mjs",
+        "generate",
+        "--abi",
+        "15",
+        "--output",
+        "vba/src",
+        "vba/grammar.js"
+      ],
+      "cwd": "C:\\temp\\tree-sitter-rust-release-T0zeWd\\second\\source",
+      "exit": 0,
+      "log": "024.log"
+    },
+    {
+      "command": "C:\\nvm4w\\nodejs\\node.exe",
+      "args": [
+        "scripts/run-tree-sitter.mjs",
+        "generate",
+        "--abi",
+        "15",
+        "--output",
+        "vb6/src",
+        "vb6/grammar.js"
+      ],
+      "cwd": "C:\\temp\\tree-sitter-rust-release-T0zeWd\\second\\source",
+      "exit": 0,
+      "log": "025.log"
+    },
+    {
+      "command": "cargo",
+      "args": [
+        "package",
+        "--list",
+        "--locked"
+      ],
+      "cwd": "C:\\temp\\tree-sitter-rust-release-T0zeWd\\second\\source",
+      "exit": 0,
+      "log": "026.log"
+    },
+    {
+      "command": "cargo",
+      "args": [
+        "package",
+        "--locked"
+      ],
+      "cwd": "C:\\temp\\tree-sitter-rust-release-T0zeWd\\second\\source",
+      "exit": 0,
+      "log": "027.log"
+    },
+    {
+      "command": "cargo",
+      "args": [
+        "publish",
+        "--dry-run",
+        "--locked"
+      ],
+      "cwd": "C:\\temp\\tree-sitter-rust-release-T0zeWd\\second\\source",
+      "exit": 0,
+      "log": "028.log"
+    },
+    {
+      "command": "tar",
+      "args": [
+        "-tf",
+        "C:\\temp\\tree-sitter-rust-release-T0zeWd\\second\\source\\target\\package\\tree-sitter-vba-0.18.0.crate"
+      ],
+      "cwd": "C:\\temp\\tree-sitter-rust-release-T0zeWd\\second\\source",
+      "exit": 0,
+      "log": "029.log"
+    },
+    {
+      "command": "tar",
+      "args": [
+        "-xf",
+        "C:\\temp\\tree-sitter-rust-release-T0zeWd\\second\\source\\target\\package\\tree-sitter-vba-0.18.0.crate"
+      ],
+      "cwd": "C:\\temp\\tree-sitter-rust-release-T0zeWd\\second\\extracted",
+      "exit": 0,
+      "log": "030.log"
+    }
+  ],
+  "status": {
+    "source_commit": "82cdb535cc7e1ce159606677cfe964f27e4e8563",
+    "package": 0,
+    "publish_dry_run": [
+      0,
+      0
+    ],
+    "compact_guard": {
+      "modified_valid_c_exit": 101,
+      "restored_exit": 0,
+      "expected_negative": true
+    },
+    "windows_rust_025": 0,
+    "windows_rust_026": 0,
+    "linux_rust_025": 0,
+    "linux_rust_026": 0,
+    "windows_native_parity": 0,
+    "linux_native_parity": 0,
+    "pnpm_check": {
+      "exit": 0,
+      "os": "Ubuntu 24.04 WSL",
+      "log": "wsl-guarded-final.log",
+      "includes": [
+        "pnpm test",
+        "CST/extraction/query pack",
+        "Node bindings",
+        "examples",
+        "Wasm",
+        "parity",
+        "playground",
+        "real browser smoke"
+      ]
+    },
+    "cst_contract": 0,
+    "query_pack": 0,
+    "c_release": 0,
+    "go": 0,
+    "windows_node_binding": 0,
+    "wasm_bytes": 7636850,
+    "wasm_gate_bytes": 7864320,
+    "hosted_ci": "not_run",
+    "macos": "not_run",
+    "independent_review": "not_run",
+    "publication": "not_authorized_or_performed"
+  },
+  "locks": [
+    {
+      "path": "Cargo.lock",
+      "sha256": "4b40531c3dfd96a341b3f668c317c023f496edd539d33438aac97bcbc1ad669f"
+    },
+    {
+      "path": "C:\\Users\\HARUMI\\orca\\workspaces\\tree-sitter-vba\\rust-bindings\\tmp\\item472-evidence\\runtime-guarded-025.lock",
+      "sha256": "248e5f0c3ed8bc902156862c115cd493ff27f14421b51270386064bcc5379f22"
+    },
+    {
+      "path": "C:\\Users\\HARUMI\\orca\\workspaces\\tree-sitter-vba\\rust-bindings\\tmp\\item472-evidence\\runtime-guarded-026.lock",
+      "sha256": "4b40531c3dfd96a341b3f668c317c023f496edd539d33438aac97bcbc1ad669f"
+    },
+    {
+      "path": "C:\\Users\\HARUMI\\orca\\workspaces\\tree-sitter-vba\\rust-bindings\\tmp\\item472-evidence\\linux-rust-guarded\\runtime-0.25.10.lock",
+      "sha256": "248e5f0c3ed8bc902156862c115cd493ff27f14421b51270386064bcc5379f22"
+    },
+    {
+      "path": "C:\\Users\\HARUMI\\orca\\workspaces\\tree-sitter-vba\\rust-bindings\\tmp\\item472-evidence\\linux-rust-guarded\\runtime-0.26.13.lock",
+      "sha256": "4b40531c3dfd96a341b3f668c317c023f496edd539d33438aac97bcbc1ad669f"
+    }
+  ],
+  "compiler": {
+    "windows_rust": "1.101.0",
+    "msvc": "19.51.36247",
+    "msvc_detected_path": "C:/Program Files (x86)/Microsoft Visual Studio/18/BuildTools/VC/Tools/MSVC/14.51.36231/bin/HostX64/x64/cl.exe",
+    "windows_native_gcc": "TDM 10.3.0",
+    "linux_rust": "1.100.1",
+    "linux_gcc": "12.2.0",
+    "wsl_gcc": "13.3.0"
+  },
+  "native_parity": {
+    "windows_observations": 24,
+    "windows_runtime": "0.26.13",
+    "linux_observations": 24,
+    "linux_per_runtime": 12,
+    "details": "All ordered named/anonymous nodes, field, byte/point ranges, named/extra/error/missing/has-error flags; C API traversal independent of Rust API traversal"
+  },
+  "docker": {
+    "rust": "rust@sha256:ee8a3230f0354f37138a93947f3e75893448215e160623e125340aa2da114b1d",
+    "node_toolchain_image": "sha256:0f76c7c575d4b316f52c3ad9916cff321eebb0f66d8bf09819fc03e22990f9c7"
+  },
+  "registry_observation": {
+    "date": "2026-12-26",
+    "api_status": 403,
+    "sparse_index_status": 404,
+    "reserved": false,
+    "published": false
+  },
+  "refs": {
+    "typescript_rust_blob": "c91fca8e453eb95cb0a6ecb7fce182e6e0e04e54",
+    "zed_builder_blob": "6aeef59f62e4d95b55863af39ab900ea5569880f",
+    "cargo_book": "https://doc.rust-lang.org/cargo/reference/publishing.html"
+  },
+  "changes": [
+    ".github/workflows/rust.yml",
+    ".gitignore",
+    "AGENTS.md",
+    "Cargo.lock",
+    "Cargo.toml",
+    "README.ja.md",
+    "README.md",
+    "bindings/rust/build.rs",
+    "bindings/rust/compact-vba.sha256",
+    "bindings/rust/examples/observe.rs",
+    "bindings/rust/lib.rs",
+    "bindings/rust/snapshot.rs",
+    "bindings/rust/tests/bindings.rs",
+    "docs/specs/rust-bindings.md",
+    "scripts/check-rust-native.mjs",
+    "scripts/check-rust-release.mjs",
+    "tasks/todo.md",
+    "test/rust-native/observe.c",
+    "tree-sitter.json"
+  ],
+  "scope": {
+    "grammar_changes": false,
+    "queries_changes": false,
+    "tracked_generated_c_added": false,
+    "push": false,
+    "pr": false,
+    "tag": false,
+    "publish": false,
+    "merge": false,
+    "independent_review": false
+  },
+  "gates": {
+    "cst-contract": {
+      "exit_status": 0,
+      "differences": 0,
+      "base": "abe8b2c0f9a976bc453a34b5f23e0f72ce06606b",
+      "head": "82cdb535cc7e1ce159606677cfe964f27e4e8563",
+      "sha256": "ae57183c956f8850f2bcd922a3c222e83f55bbe61b6ce30f6d50878660d62a24"
+    },
+    "query-pack": {
+      "exit_status": 0,
+      "differences": 0,
+      "base": "abe8b2c0f9a976bc453a34b5f23e0f72ce06606b",
+      "head": "82cdb535cc7e1ce159606677cfe964f27e4e8563",
+      "sha256": "b4b0cfb64b462037ec63b4a50800cbb1370c68a714c0ee4bde91b2d8bebf34c8"
+    }
+  },
+  "evidence_root": "C:\\Users\\HARUMI\\orca\\workspaces\\tree-sitter-vba\\rust-bindings\\tmp\\item472-evidence",
+  "handoff": "C:\\Users\\HARUMI\\orca\\workspaces\\tree-sitter-vba\\rust-bindings\\tmp\\item472-evidence\\handoff",
+  "evidence_files": [
+    {
+      "path": "C:\\Users\\HARUMI\\orca\\workspaces\\tree-sitter-vba\\rust-bindings\\tmp\\item472-evidence\\windows-guarded-025.log",
+      "sha256": "aac1ec955196d6d49c00fba196ddcdcc7805877c9c0c7c1e820e5dcd0018f290"
+    },
+    {
+      "path": "C:\\Users\\HARUMI\\orca\\workspaces\\tree-sitter-vba\\rust-bindings\\tmp\\item472-evidence\\windows-guarded-026.log",
+      "sha256": "c624ddddc7a16d606e64a7e5724bbd21c612404758c7a4da1db28efc2c0597fa"
+    },
+    {
+      "path": "C:\\Users\\HARUMI\\orca\\workspaces\\tree-sitter-vba\\rust-bindings\\tmp\\item472-evidence\\wsl-guarded-final.log",
+      "sha256": "8f87e5df906a28fd7644f4e6dedb69a9042abe008366bae4dd88cf6dc79bde76"
+    },
+    {
+      "path": "C:\\Users\\HARUMI\\orca\\workspaces\\tree-sitter-vba\\rust-bindings\\tmp\\item472-evidence\\go-final.log",
+      "sha256": "dfdfba6f715e0dc9caba68ff2aeaf71ae05733e28a1fd12901b9e3e75dca3a4d"
+    },
+    {
+      "path": "C:\\Users\\HARUMI\\orca\\workspaces\\tree-sitter-vba\\rust-bindings\\tmp\\item472-evidence\\c-release-final.log",
+      "sha256": "d3ae43c417a45aa23ca56b4055e8f821c5ddf1bd7f0c62e2579477e1254fc621"
+    },
+    {
+      "path": "C:\\Users\\HARUMI\\orca\\workspaces\\tree-sitter-vba\\rust-bindings\\tmp\\item472-evidence\\windows-native-guarded.log",
+      "sha256": "d0f41cb6f3d2f4aece6a6255397d222c1cd239bb7800e29d66e6727e0f4ec14e"
+    },
+    {
+      "path": "C:\\Users\\HARUMI\\orca\\workspaces\\tree-sitter-vba\\rust-bindings\\tmp\\item472-evidence\\windows-node-binding-final.log",
+      "sha256": "9c662732a60893426c1d3643d209c656822f3133e4e35d22df6bf56d58a2a35a"
+    },
+    {
+      "path": "C:\\Users\\HARUMI\\orca\\workspaces\\tree-sitter-vba\\rust-bindings\\tmp\\item472-evidence\\windows-check-node-gyp-clean-failure.log",
+      "sha256": "69364d12fe762f3b8debc5b74d3b1055d8768d0d096ef845507fb64841b01be4"
+    }
+  ],
+  "implementation_commit": "82cdb535cc7e1ce159606677cfe964f27e4e8563",
+  "implementation_tree": "c6ee55c71bcf5bd6b2336a2531cc9ad84211a667",
+  "package_inputs_unchanged_since_distribution_source": true,
+  "compact_guard_negative_control": {
+    "valid_c_with_modified_bytes_rejected": true,
+    "reviewed_bytes_restored_and_built": true
+  }
+}

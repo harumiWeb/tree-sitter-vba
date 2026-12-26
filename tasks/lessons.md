@@ -1,5 +1,11 @@
 ## Clean parses hide structural regressions
 
+- Cargo package verification need not populate dev dependencies for an extracted crate's tests. Explicitly fetch the extracted crate's locked dependencies before offline tests, and validate the sequence with a cold CARGO_HOME; a warm local cache can hide missing maintainer prefetch.
+
+- Workflow text assertions must handle both LF and normal Windows CRLF checkouts. Normalize only the static workflow text being inspected, add same-source LF/CRLF controls and retain missing-job/broken-route failures; never apply this normalization to artifact/parser/schema byte or hash checks.
+
+- Source-checkout CI coverage does not prove distributed-crate coverage. Trace the artifact download, provenance/inventory verification, extraction and separate offline Cargo consumer for every required OS/runtime row; manual local success cannot replace a permanent CI route.
+
 - A report's input hashes do not bind its raw argv automatically: check each source/query identity, dialect, entry and cwd against the recorded origin. Fix sample caveats as machine contract values, and define past dirty status from measured bytes against fixed Git blobs rather than live porcelain. Classify invalid interval overlap before primary scoring and preserve exact partial-range diagnostics and healthy expected support.
 
 - Never infer a pinned CLI's display encoding from JSON syntax or a few successful leaves. Read its renderer and query writer, then test the full escape alphabet, raw controls, delimiter combinations, CRLF and Unicode through real CLI and checker processes. Keep CST display decoding separate from raw query text, and do not globally strip ANSI-like sequences that can be source data.

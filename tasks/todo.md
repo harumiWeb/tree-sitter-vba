@@ -148,3 +148,38 @@
 - [ ] Update only the supported fixed layout, independent proof expectations and representative corruption control; regenerate and synchronize tracked Go C.
 - [ ] Freeze local implementation commit, then validate its canonical committed tree with full standard checks, positioned CST/recovery, committed-tree CST/Query Pack, extraction, Go, native/Wasm/browser and standalone C consumers.
 - [ ] Rerun fixed serial full/incremental and build/RSS comparisons with unchanged toolchain/fixtures; record spreads, deltas, actual artifact bytes/headroom and limits in persistent Japanese report. No push/PR/publication/tag changes; independent review belongs to coordinator.
+
+## Rust bindings (Issue #107)
+
+- [x] Fix base/main at abe8b2c0f9a976bc453a34b5f23e0f72ce06606b, version 0.18.0; read contracts.
+- [x] Create upstream Issue #107; validate body before submission and decoded readback.
+- [x] Implement and verify standard LanguageFn/resources, source controls and independent native observations.
+- [x] Build fixed-source self-contained crate twice; verify inventories, dry-run, offline consumers and runtime matrix.
+- [x] Add CI/docs and handoff with fixed local commit, evidence and limitations.
+- Evidence is retained under `tmp/item472-evidence/`, outside node-gyp's disposable `build/` tree. Final standard-check status and unexecuted macOS/hosted CI are recorded in `docs/reports/rust-bindings-item472.*`.
+
+## Item472 Pass 1 F1 remediation
+
+- [x] Verify the immutable Pass 1 report/hash and confirm Windows/macOS source rows have no distributed-crate consumer route.
+- [x] Extract the existing offline consumer into a shared helper and add delivered-artifact source/tree/version, SHA/size and full inventory verification.
+- [x] Upload one Ubuntu producer crate plus provenance; require Windows/Linux/macOS x both runtimes to download it and execute without generation.
+- [x] Add focused negative controls, audit before/after workflow reachability and validate YAML/expressions.
+- [x] Execute Windows MSVC/Linux consumers, run required pnpm test, and report macOS/hosted CI as unexecuted.
+- [x] Freeze a local implementation commit and save Japanese Pass 2 handoff with path/blob OIDs, logs and crate-input impact; no push/publication. Final report commit/clean status is recorded in external handoff.json.
+
+Results: source be3f2d3, 11 focused controls, actionlint/PyYAML route audit, two identical crate builds (2,877,102 bytes), Windows/Linux x exact runtimes 0.25.10/0.26.13 offline consumers and required WSL pnpm test passed. Hosted jobs/artifact transport, macOS execution and independent Pass 2 remain unexecuted.
+
+## Item472 Pass 2 NB1 Windows line-ending finish
+
+- [x] Verify the immutable Pass 2 report/probe and reproduce the old focused test failure with normal core.autocrlf=true Windows checkout bytes (10 pass / 1 fail).
+- [x] Normalize CRLF only inside the workflow routing assertion; retain all routing expectations and add source-derived LF/CRLF success and missing-job/broken-route controls (17 pass for each actual workflow checkout).
+- [x] Run Windows focused tests, node syntax check and actionlint. Preserve all non-test/plan/lesson Git OIDs and packaging inputs; do not rebuild the verified crate. External final audit/logs are under artifacts/item472/rust-nb1-crlf-remediation.
+- [x] Freeze a local commit from 2c26ed9; final target/tree/diff/OIDs, clean state and required pnpm test outcome are recorded externally after commit. No push/publication; macOS/hosted remain unmeasured.
+
+## Item472 PR108 hosted producer cold-cache correction
+
+- [x] Open one draft PR from the fixed reviewed branch, validate/read back its body and verify remote head/tree.
+- [x] Diagnose hosted producer run 51953518246: package/dry-run succeeded, extracted crate offline tests failed because dev dependencies had not been prefetched.
+- [x] Prefetch the extracted crate's locked dependencies before its offline tests; preserve offline failure checks and every crate input.
+- [x] Verify an empty Cargo cache fails offline before fetch, then passes locked offline tests/doctest after fetch with unchanged lock; focused17, syntax and actionlint pass. Normal push and exact-head jobs/reviews are recorded in the external PR handoff, without polling.
+

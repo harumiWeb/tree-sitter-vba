@@ -10,9 +10,15 @@ root: .   (shared grammar core in common/, dialect dirs vba/ and vb6/, VB6 corpu
 ├── .github/
 │   └── workflows/
 │       ├── ci.yml
+│       ├── rust.yml
 │       ├── pages.yml
 │       └── release-wasm.yml
 ├── docs/
+│   ├── reports/
+│   │   ├── rust-bindings-item472.md
+│   │   ├── rust-bindings-item472.json
+│   │   ├── rust-bindings-item472-f1.md
+│   │   └── rust-bindings-item472-f1.json
 │   ├── adr/
 │   │   ├── 0001-stable-ast-field-contract.md
 │   │   ├── 0002-generated-parser-artifacts.md
@@ -25,6 +31,7 @@ root: .   (shared grammar core in common/, dialect dirs vba/ and vb6/, VB6 corpu
 │   │   ├── 0009-code-intelligence-query-groups.md
 │   │   └── 0010-isolate-condition-comparison-precedence.md
 │   ├── specs/
+│   │   ├── rust-bindings.md
 │   │   ├── parser-table-layout.md
 │   │   ├── designer-resource-offsets.md
 │   │   ├── form-component-references.md
@@ -62,6 +69,10 @@ root: .   (shared grammar core in common/, dialect dirs vba/ and vb6/, VB6 corpu
 │   ├── unsupported-or-ambiguous-syntax.md
 │   └── vba-syntax-checklist.md
 ├── scripts/
+│   ├── check-rust-release.mjs  (fixed-source self-contained crate verification)
+│   ├── check-rust-crate-consumer.mjs  (delivered artifact verification and offline consumer)
+│   ├── rust-crate-consumer.mjs  (shared staging/CI consumer)
+│   ├── check-rust-native.mjs   (independent C/Rust API traversal parity)
 │   ├── downstream/  (manual fixed-snapshot compatibility benchmark)
 │   ├── compact-vba-parser.mjs
 │   ├── verify-vba-parser-tables.mjs
@@ -92,6 +103,8 @@ root: .   (shared grammar core in common/, dialect dirs vba/ and vb6/, VB6 corpu
 │   ├── lessons.md
 │   └── todo.md
 ├── test/
+│   ├── rust-native/observe.c
+│   ├── rust-crate-consumer.test.mjs
 │   ├── comparison-boundary/  (source-authored condition trees and baseline ownership)
 │   ├── comparison-boundary-runtime.test.mjs
 │   ├── realworld-comparison-ownership.test.mjs
@@ -119,6 +132,9 @@ root: .   (shared grammar core in common/, dialect dirs vba/ and vb6/, VB6 corpu
 │   ├── parser-table-compaction.test.mjs
 │   └── parser-generation-guards.test.mjs
 ├── AGENTS.md
+├── Cargo.toml
+├── Cargo.lock
+├── bindings/rust/  (LanguageFn/resources, cc build, source controls and observer)
 ├── CLAUDE.md
 ├── common/
 │   └── define-grammar.js   (the shared grammar; vba/grammar.js and vb6/grammar.js call it)
@@ -132,6 +148,7 @@ root: .   (shared grammar core in common/, dialect dirs vba/ and vb6/, VB6 corpu
 │   └── test/corpus/
 ├── LICENSE
 ├── README.md
+├── README.ja.md  (Japanese Rust guide; README.md remains the full project guide)
 ├── THIRD_PARTY_LICENSE.md
 └── tree-sitter.json
 ```
