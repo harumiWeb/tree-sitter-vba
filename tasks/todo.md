@@ -158,3 +158,12 @@
 - [x] Add CI/docs and handoff with fixed local commit, evidence and limitations.
 - Evidence is retained under `tmp/item472-evidence/`, outside node-gyp's disposable `build/` tree. Final standard-check status and unexecuted macOS/hosted CI are recorded in `docs/reports/rust-bindings-item472.*`.
 
+## Item472 Pass 1 F1 remediation
+
+- [x] Verify the immutable Pass 1 report/hash and confirm Windows/macOS source rows have no distributed-crate consumer route.
+- [ ] Extract the existing offline consumer into a shared helper and add delivered-artifact source/tree/version, SHA/size and full inventory verification.
+- [ ] Upload one Ubuntu producer crate plus provenance; require Windows/Linux/macOS x both runtimes to download it and execute without generation.
+- [ ] Add focused negative controls, audit before/after workflow reachability and validate YAML/expressions.
+- [ ] Execute Windows MSVC/Linux consumers, run required pnpm test, and report macOS/hosted CI as unexecuted.
+- [ ] Freeze a clean local commit and save Japanese Pass 2 handoff with path/blob OIDs, logs and crate-input impact; no push/publication.
+

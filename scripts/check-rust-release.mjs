@@ -4,9 +4,11 @@ import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmdirSync, statSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { delimiter, dirname, join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkPackedVbaParser, PACKED_VBA_SHA256, PINNED_CLI_VERSION, RAW_VBA_SHA256 } from "./compact-vba-parser.mjs";
+
+import { runCargoConsumer } from "./rust-crate-consumer.mjs";
 
 const repo = fileURLToPath(new URL("../", import.meta.url));
 const [destination, revision = "HEAD", ...extra] = process.argv.slice(2);
@@ -109,38 +111,7 @@ for (const iteration of ["first", "second"]) {
     }
     checked("cargo", ["check", "--locked", "--offline"], crateRoot, env);
     for (const runtime of ["0.25", "0.26"]) {
-      const consumer = join(work, `consumer-${runtime}`);
-      mkdirSync(join(consumer, "src"), { recursive: true });
-      writeFileSync(join(consumer, "Cargo.toml"), `[package]\nname = "isolated-consumer"\nversion = "0.0.0"\nedition = "2021"\n[dependencies]\ntree-sitter-vba = { path = ${JSON.stringify(crateRoot.replaceAll("\\", "/"))} }\ntree-sitter = "${runtime}"\nserde_json = "1"\n`);
-      writeFileSync(join(consumer, "src/main.rs"), `use tree_sitter_vba::*;\nfn main() {\nfor (factory, schema, highlights) in [(LANGUAGE_VBA, VBA_NODE_TYPES, VBA_HIGHLIGHTS_QUERY), (LANGUAGE_VB6, VB6_NODE_TYPES, VB6_HIGHLIGHTS_QUERY)] {\nlet language = factory.into(); let mut parser = tree_sitter::Parser::new(); parser.set_language(&language).unwrap();\nlet tree = parser.parse("Sub Demo()\\r\\n  Call Work(\\\"日本語😀\\\")\\r\\nEnd Sub\\r\\n", None).unwrap(); assert!(!tree.root_node().has_error());\nfor q in [highlights, FOLDS_QUERY, TAGS_QUERY, SYMBOLS_QUERY, CALLS_QUERY] { tree_sitter::Query::new(&language, q).unwrap(); }\nassert!(serde_json::from_str::<serde_json::Value>(schema).unwrap().is_array());\n} assert_eq!(serde_json::from_str::<serde_json::Value>(CODE_INTELLIGENCE_JSON).unwrap()["format_version"], 1); println!("both dialects/resources OK"); }\n`);
-      checked("cargo", ["fetch"], consumer, env); // Dependency network is explicit and separate.
-      const consumerLock = readFileSync(join(consumer, "Cargo.lock"));
-      copyFileSync(join(consumer, "Cargo.lock"), join(output, `consumer-${runtime}.lock`));
-      // Minimal PATH: Cargo/Rust, ordinary C tools/SDK, and OS only. No Node,
-      // pnpm, Go, or tree-sitter CLI directories. Rustup shims need CARGO_HOME.
-      const cargoPath = checked(process.platform === "win32" ? "where.exe" : "which", ["cargo"]).trim().split(/\r?\n/)[0];
-      let pathEntries = [dirname(cargoPath)];
-      if (process.platform === "win32") {
-        pathEntries.push(join(process.env.SystemRoot, "System32"), process.env.SystemRoot);
-        // cc discovers installed MSVC and the SDK through the registry.
-      } else {
-        const tools = join(consumer, "tool-path");
-        mkdirSync(tools);
-        for (const tool of ["cargo", "rustc", "rustdoc", "rustup", "cc", "gcc", "clang", "ar", "as", "ld", "ranlib", "strip", "xcrun", "xcode-select", "sw_vers", "uname"]) {
-          const located = run("which", [tool], consumer, env, true);
-          if (located.status === 0) symlinkSync(located.stdout.trim().split("\n")[0], join(tools, tool));
-        }
-        pathEntries = [tools];
-      }
-      const restricted = { ...env, PATH: pathEntries.join(delimiter), CARGO_NET_OFFLINE: "true" };
-      // Assert the unavailable tools instead of inferring it from PATH strings.
-      for (const tool of ["node", "pnpm", "go", "tree-sitter"]) {
-        const probe = spawnSync(tool, ["--version"], { cwd: consumer, env: restricted, encoding: "utf8" });
-        assert.equal(probe.error?.code, "ENOENT", `${tool} remains executable in isolated consumer`);
-      }
-      checked("cargo", ["run", "--offline", "--locked"], consumer, restricted);
-      writeFileSync(join(output, `consumer-${runtime}.json`), JSON.stringify({ runtime, lock_sha256: createHash("sha256").update(consumerLock).digest("hex"),
-        offline: true, unavailable: ["node", "pnpm", "go", "tree-sitter"], path: restricted.PATH }, null, 2) + "\n");
+      runCargoConsumer({ crateRoot, work, output, runtime, checked, run, env });
     }
   }
 }

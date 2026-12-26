@@ -68,6 +68,8 @@ root: .   (shared grammar core in common/, dialect dirs vba/ and vb6/, VB6 corpu
 │   └── vba-syntax-checklist.md
 ├── scripts/
 │   ├── check-rust-release.mjs  (fixed-source self-contained crate verification)
+│   ├── check-rust-crate-consumer.mjs  (delivered artifact verification and offline consumer)
+│   ├── rust-crate-consumer.mjs  (shared staging/CI consumer)
 │   ├── check-rust-native.mjs   (independent C/Rust API traversal parity)
 │   ├── downstream/  (manual fixed-snapshot compatibility benchmark)
 │   ├── compact-vba-parser.mjs
@@ -100,6 +102,7 @@ root: .   (shared grammar core in common/, dialect dirs vba/ and vb6/, VB6 corpu
 │   └── todo.md
 ├── test/
 │   ├── rust-native/observe.c
+│   ├── rust-crate-consumer.test.mjs
 │   ├── comparison-boundary/  (source-authored condition trees and baseline ownership)
 │   ├── comparison-boundary-runtime.test.mjs
 │   ├── realworld-comparison-ownership.test.mjs

@@ -80,8 +80,17 @@ Clang-compatible command arguments (GCC is the default), separately from normal
 MSVC crate builds. Hosted Windows Rust jobs run the Rust suite; native parity
 is configured on Linux/macOS. Existing C release tests remain unchanged.
 
-`rust.yml` adds Windows MSVC/Linux/macOS × both runtime versions and an Ubuntu
-package-only job. It never publishes. Existing npm/Go/Wasm/C, schema/CST/query,
+`rust.yml` retains the Windows MSVC/Linux/macOS source-test matrix and builds the
+crate twice in one Ubuntu producer job. The producer uploads one verified crate
+and its inventory. A separate three-OS × two-runtime consumer matrix downloads
+that same artifact, verifies its source commit/tree/version, compressed hash and
+complete extracted file inventory, then executes a separate Cargo consumer.
+Missing or mismatched delivery fails the job; no OS is skipped. The consumer
+helper is shared with maintainer staging, separates dependency prefetch from
+the restricted-PATH offline run, and pins each CI row's exact runtime version.
+Node orchestrates verification on the host but is absent from the consumer PATH.
+No consumer row regenerates grammar or installs pnpm/Go/the CLI.
+The workflow never publishes. Existing npm/Go/Wasm/C, schema/CST/query,
 compaction and size gates remain unchanged. Configured jobs are not proof of
 local or hosted execution; handoff evidence states actual results and failures.
 
