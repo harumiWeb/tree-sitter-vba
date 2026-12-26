@@ -153,7 +153,8 @@
 
 - [x] Fix base/main at abe8b2c0f9a976bc453a34b5f23e0f72ce06606b, version 0.18.0; read contracts.
 - [x] Create upstream Issue #107; validate body before submission and decoded readback.
-- [ ] Implement and verify standard LanguageFn/resources, source controls and independent native observations.
-- [ ] Build fixed-source self-contained crate twice; verify inventories, dry-run, offline consumers and runtime matrix.
-- [ ] Add CI/docs and handoff with fixed local commit, evidence and limitations.
+- [x] Implement and verify standard LanguageFn/resources, source controls and independent native observations.
+- [x] Build fixed-source self-contained crate twice; verify inventories, dry-run, offline consumers and runtime matrix.
+- [x] Add CI/docs and handoff with fixed local commit, evidence and limitations.
+- Evidence is retained under `tmp/item472-evidence/`, outside node-gyp's disposable `build/` tree. Final standard-check status and unexecuted macOS/hosted CI are recorded in `docs/reports/rust-bindings-item472.*`.
 
