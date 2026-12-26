@@ -52,8 +52,12 @@ export function validateDelivery(manifest, { source, tree, version }) {
 
 export function extractDelivery({ artifact, work, expected, checked }) {
   const manifestPath = join(artifact, "inventory.json");
+  assert.match(expected.manifest_sha256, /^[a-f0-9]{64}$/);
+  assert.match(expected.crate_sha256, /^[a-f0-9]{64}$/);
+  assert.equal(sha256(manifestPath), expected.manifest_sha256, "transferred provenance hash mismatch");
   const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
   const entry = validateDelivery(manifest, expected);
+  assert.equal(entry.sha256, expected.crate_sha256, "provenance differs from producer crate hash");
   const archive = join(artifact, `first-${entry.filename}`);
   assert.ok(lstatSync(archive).isFile(), "missing delivery crate");
   assert.equal(lstatSync(archive).size, entry.compressed_bytes, "delivery crate size mismatch");

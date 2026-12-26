@@ -14,6 +14,8 @@ const files = ["Cargo.toml", "Cargo.lock", "bindings/rust/lib.rs", "bindings/rus
   "queries/highlights.scm", "queries/highlights-vb6.scm", "queries/folds.scm", "queries/tags.scm", "queries/symbols.scm", "queries/calls.scm", "queries/code-intelligence.json"];
 const hash = value => createHash("sha256").update(value).digest("hex");
 const checked = (command, args, cwd) => execFileSync(command, args, { cwd, encoding: "utf8" });
+const delivery = (f, overrides = {}) => extractDelivery({ ...f, checked, expected: { ...expected,
+  crate_sha256: f.manifest.packages[0].sha256, manifest_sha256: sha256(join(f.artifact, "inventory.json")), ...overrides } });
 
 function fixture(t) {
   const root = mkdtempSync(join(tmpdir(), "rust-delivery-control-"));
@@ -39,7 +41,7 @@ function fixture(t) {
 
 test("delivered archive identity and every extracted file are verified", t => {
   const f = fixture(t);
-  const result = extractDelivery({ ...f, expected, checked });
+  const result = delivery(f);
   assert.equal(result.identity.crate_sha256, sha256(f.archive));
   assert.equal(result.identity.verified_files, files.length);
   assert.equal(result.identity.source_commit, expected.source);
@@ -51,27 +53,32 @@ for (const key of ["source", "tree", "version"]) test(`reject a delivery for ano
 });
 test("missing artifact fails instead of skipping the consumer", t => {
   const f = fixture(t); rmSync(f.archive);
-  assert.throws(() => extractDelivery({ ...f, expected, checked }), /ENOENT/);
+  assert.throws(() => delivery(f), /ENOENT/);
 });
 test("same-length archive corruption fails the transferred hash", t => {
   const f = fixture(t), bytes = readFileSync(f.archive); bytes[bytes.length - 1] ^= 1; writeFileSync(f.archive, bytes);
-  assert.throws(() => extractDelivery({ ...f, expected, checked }), /delivery crate hash mismatch/);
+  assert.throws(() => delivery(f), /delivery crate hash mismatch/);
 });
 test("extracted resource hash mismatch cannot become consumer success", t => {
   const f = fixture(t);
   for (const entry of f.manifest.packages) entry.inventory[0].sha256 = "0".repeat(64);
   f.save();
-  assert.throws(() => extractDelivery({ ...f, expected, checked }), /delivery file hash/);
+  assert.throws(() => delivery(f), /delivery file hash/);
 });
 test("archive entries and producer repetitions must match the inventory", t => {
   const f = fixture(t); f.manifest.packages[1].sha256 = "0".repeat(64); f.save();
-  assert.throws(() => extractDelivery({ ...f, expected, checked }), /Expected values to be strictly equal/);
+  assert.throws(() => delivery(f), /Expected values to be strictly equal/);
 });
 test("an archive missing a declared inventory entry fails before extraction", t => {
   const f = fixture(t);
   for (const entry of f.manifest.packages) entry.inventory.push({ path: "expected-extra.txt", bytes: 0, sha256: hash("") });
   f.save();
-  assert.throws(() => extractDelivery({ ...f, expected, checked }), /archive inventory mismatch/);
+  assert.throws(() => delivery(f), /archive inventory mismatch/);
+});
+test("producer-bound provenance and archive digests cannot be replaced together", t => {
+  const f = fixture(t);
+  assert.throws(() => delivery(f, { manifest_sha256: "0".repeat(64) }), /transferred provenance hash mismatch/);
+  assert.throws(() => delivery(f, { crate_sha256: "0".repeat(64) }), /provenance differs from producer crate hash/);
 });
 
 test("every literal workflow OS/runtime row reaches the producer artifact consumer", () => {
@@ -95,7 +102,7 @@ test("every literal workflow OS/runtime row reaches the producer artifact consum
   assert.match(producer, /uses: actions\/upload-artifact@v4[\s\S]*name: rust-crate-delivery/);
   assert.match(producer, /build\/rust-release\/first-\*\.crate\s+build\/rust-release\/inventory\.json\s+if-no-files-found: error/);
   assert.match(consumer, /uses: actions\/download-artifact@v4\s+with:\s+name: rust-crate-delivery\s+path: build\/rust-crate-delivery/);
-  assert.match(consumer, /run: node scripts\/check-rust-crate-consumer\.mjs build\/rust-crate-delivery build\/rust-crate-consumer '\$\{\{ matrix\.runtime \}\}' '\$\{\{ needs\.package\.outputs\.source \}\}'/);
+  assert.match(consumer, /run: node scripts\/check-rust-crate-consumer\.mjs build\/rust-crate-delivery build\/rust-crate-consumer '\$\{\{ matrix\.runtime \}\}' '\$\{\{ needs\.package\.outputs\.source \}\}' '\$\{\{ needs\.package\.outputs\.crate_sha256 \}\}' '\$\{\{ needs\.package\.outputs\.inventory_sha256 \}\}'/);
   assert.deepEqual([...consumer.matchAll(/^\s+if: (.+)$/gm)].map(match => match[1]), ["always()"]);
   assert.doesNotMatch(consumer, /run:.*(?:pnpm|generate)/);
 });

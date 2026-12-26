@@ -51,6 +51,8 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       source: ${{ steps.source.outputs.commit }}
+      crate_sha256: ${{ steps.delivery.outputs.crate }}
+      inventory_sha256: ${{ steps.delivery.outputs.inventory }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -71,6 +73,11 @@ jobs:
         run: node --test test/rust-crate-consumer.test.mjs
       - name: Build twice, dry run, and test offline extracted consumers
         run: node scripts/check-rust-release.mjs build/rust-release HEAD
+      - id: delivery
+        name: Bind the transferred archive and provenance hashes
+        run: |
+          echo "crate=$(sha256sum build/rust-release/first-*.crate | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+          echo "inventory=$(sha256sum build/rust-release/inventory.json | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
       - name: Upload the verified crate and provenance for every consumer OS
         uses: actions/upload-artifact@v4
         with:
@@ -108,7 +115,7 @@ jobs:
           name: rust-crate-delivery
           path: build/rust-crate-delivery
       - name: Verify and consume the delivered crate offline
-        run: node scripts/check-rust-crate-consumer.mjs build/rust-crate-delivery build/rust-crate-consumer '${{ matrix.runtime }}' '${{ needs.package.outputs.source }}'
+        run: node scripts/check-rust-crate-consumer.mjs build/rust-crate-delivery build/rust-crate-consumer '${{ matrix.runtime }}' '${{ needs.package.outputs.source }}' '${{ needs.package.outputs.crate_sha256 }}' '${{ needs.package.outputs.inventory_sha256 }}'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
