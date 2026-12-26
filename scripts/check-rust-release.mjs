@@ -147,6 +147,7 @@ for (const iteration of ["first", "second"]) {
 assert.equal(packages[0].sha256, packages[1].sha256, "crate is not byte-reproducible");
 const manifest = { source_commit: commit, source_tree: tree, scratch, toolchain, abi: 15,
   tree_sitter_cli: PINNED_CLI_VERSION, raw_vba_sha256: RAW_VBA_SHA256, compact_vba_sha256: PACKED_VBA_SHA256,
+  compact_guard_negative_control: { valid_c_with_modified_bytes_rejected: true, reviewed_bytes_restored_and_built: true },
   reproducible: true, packages, commands: "commands.json" };
 writeFileSync(join(output, "inventory.json"), JSON.stringify(manifest, null, 2) + "\n");
 console.log(JSON.stringify({ source_commit: commit, scratch, sha256: packages[0].sha256, compressed_bytes: packages[0].compressed_bytes, reproducible: true }, null, 2));
