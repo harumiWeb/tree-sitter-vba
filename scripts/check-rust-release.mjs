@@ -58,7 +58,7 @@ for (const iteration of ["first", "second"]) {
   }
   assert.deepEqual(["vba", "vb6"].map(d => sha(join(source, d, "src/node-types.json"))), schemas, "tracked schemas are stale");
   checkPackedVbaParser(readFileSync(join(source, "vba/src/parser.c"), "utf8"));
-  const list = checked("cargo", ["package", "--list", "--locked"], source, env).trim().split(/\r?\n/).sort();
+  const list = checked("cargo", ["package", "--list", "--locked"], source, env).trim().split(/\r?\n/).map(path => path.replaceAll("\\", "/")).sort();
   const required = ["Cargo.toml", "Cargo.toml.orig", "Cargo.lock", "README.md", "LICENSE", "bindings/rust/lib.rs", "bindings/rust/build.rs",
     "vba/src/parser.c", "vb6/src/parser.c", "vb6/src/scanner.c", "vba/src/tree_sitter/parser.h", "vb6/src/tree_sitter/parser.h", "vb6/src/tree_sitter/alloc.h",
     "vba/src/node-types.json", "vb6/src/node-types.json", "queries/highlights.scm", "queries/highlights-vb6.scm", "queries/folds.scm",

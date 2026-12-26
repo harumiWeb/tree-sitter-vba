@@ -253,6 +253,7 @@ fn incremental_matches_fresh_full_tree() {
             ("日本語\")", "変換😀\r\n\")"),
             ("Work", "obj."),
             ("obj.", "Work"),
+            ("変換😀\r\n\")", "日本語\")"),
         ] {
             let start = source.find(needle).unwrap();
             let end = start + needle.len();
@@ -276,6 +277,10 @@ fn incremental_matches_fresh_full_tree() {
             tree = edited;
             source = next;
         }
+        assert!(
+            !tree.root_node().has_error(),
+            "repair returns to a healthy tree"
+        );
     }
 }
 
