@@ -161,9 +161,11 @@
 ## Item472 Pass 1 F1 remediation
 
 - [x] Verify the immutable Pass 1 report/hash and confirm Windows/macOS source rows have no distributed-crate consumer route.
-- [ ] Extract the existing offline consumer into a shared helper and add delivered-artifact source/tree/version, SHA/size and full inventory verification.
-- [ ] Upload one Ubuntu producer crate plus provenance; require Windows/Linux/macOS x both runtimes to download it and execute without generation.
-- [ ] Add focused negative controls, audit before/after workflow reachability and validate YAML/expressions.
-- [ ] Execute Windows MSVC/Linux consumers, run required pnpm test, and report macOS/hosted CI as unexecuted.
-- [ ] Freeze a clean local commit and save Japanese Pass 2 handoff with path/blob OIDs, logs and crate-input impact; no push/publication.
+- [x] Extract the existing offline consumer into a shared helper and add delivered-artifact source/tree/version, SHA/size and full inventory verification.
+- [x] Upload one Ubuntu producer crate plus provenance; require Windows/Linux/macOS x both runtimes to download it and execute without generation.
+- [x] Add focused negative controls, audit before/after workflow reachability and validate YAML/expressions.
+- [x] Execute Windows MSVC/Linux consumers, run required pnpm test, and report macOS/hosted CI as unexecuted.
+- [x] Freeze a local implementation commit and save Japanese Pass 2 handoff with path/blob OIDs, logs and crate-input impact; no push/publication. Final report commit/clean status is recorded in external handoff.json.
+
+Results: source be3f2d3, 11 focused controls, actionlint/PyYAML route audit, two identical crate builds (2,877,102 bytes), Windows/Linux x exact runtimes 0.25.10/0.26.13 offline consumers and required WSL pnpm test passed. Hosted jobs/artifact transport, macOS execution and independent Pass 2 remain unexecuted.
 

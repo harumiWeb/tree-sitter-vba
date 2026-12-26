@@ -16,7 +16,9 @@ root: .   (shared grammar core in common/, dialect dirs vba/ and vb6/, VB6 corpu
 ├── docs/
 │   ├── reports/
 │   │   ├── rust-bindings-item472.md
-│   │   └── rust-bindings-item472.json
+│   │   ├── rust-bindings-item472.json
+│   │   ├── rust-bindings-item472-f1.md
+│   │   └── rust-bindings-item472-f1.json
 │   ├── adr/
 │   │   ├── 0001-stable-ast-field-contract.md
 │   │   ├── 0002-generated-parser-artifacts.md
