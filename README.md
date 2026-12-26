@@ -155,6 +155,56 @@ cd vb6 && tree-sitter parse /path/to/Form1.frm
 `scripts/run-tree-sitter.mjs --cwd vb6 parse <file>` does the same from the
 repository root.
 
+## Rust usage (publication pending)
+
+The official Rust binding source is available in this repository. The crate has
+not been published or reserved by this change. Use a maintainer-prepared,
+self-contained crate or a generated local checkout; an ordinary Git dependency
+does not contain the ignored generated C parsers.
+
+```toml
+[dependencies]
+# Local extracted crate, before owner-approved registry publication:
+tree-sitter-vba = { path = "../tree-sitter-vba-0.18.0" }
+tree-sitter = "0.26" # 0.25 is also tested
+```
+
+```rust
+use tree_sitter::Parser;
+use tree_sitter_vba::{LANGUAGE_VBA, LANGUAGE_VB6};
+
+let mut parser = Parser::new();
+parser.set_language(&LANGUAGE_VBA.into()).unwrap();
+let tree = parser.parse("Sub Hello()\nEnd Sub\n", None).unwrap();
+assert!(!tree.root_node().has_error());
+parser.set_language(&LANGUAGE_VB6.into()).unwrap();
+```
+
+Both languages use ABI 15 and can coexist in one process. The crate depends on
+`tree-sitter-language` rather than a particular parser runtime; its test matrix
+uses Tree-sitter Rust 0.25.10 and 0.26.13 on Windows MSVC, Linux and macOS.
+Configured CI coverage is distinct from executed local results; see the handoff
+report for actual measurements. A normal C compiler is required (MSVC Build
+Tools on Windows, GCC/Clang on Linux, Xcode Command Line Tools on macOS).
+Downstream Cargo builds need no Node, pnpm, Go or Tree-sitter CLI. Cargo may
+download ordinary Rust dependencies unless they are already cached.
+
+The public resource constants are `VBA_NODE_TYPES`, `VB6_NODE_TYPES`,
+`VBA_HIGHLIGHTS_QUERY`, `VB6_HIGHLIGHTS_QUERY`, `FOLDS_QUERY`, `TAGS_QUERY`,
+`SYMBOLS_QUERY`, `CALLS_QUERY` and `CODE_INTELLIGENCE_JSON`. Compile each query
+against the language being parsed. Captures describe syntax and preserve grouped
+owners and UTF-8 byte ranges; calls do not promise type inference, name resolution
+or a bound call graph. Convert legacy exported code pages to UTF-8 before parsing
+and map byte offsets back to original encodings in your application.
+
+Maintainers run `pnpm install --frozen-lockfile`, `pnpm generate`, then
+`cargo test --locked` for a source checkout. Distribution is a separate fixed
+source operation: `node scripts/check-rust-release.mjs build/rust-release <SHA>`.
+It stages ignored generated C outside Git, packages both dialects twice, compares
+hashes and tests extracted offline consumers. It never publishes. See the
+[Rust distribution contract](docs/specs/rust-bindings.md),
+[Japanese Rust guide](README.ja.md), and [ADR 0002](docs/adr/0002-generated-parser-artifacts.md).
+
 ## Go Usage
 
 The Go binding is self-contained when installed through Go modules; its package

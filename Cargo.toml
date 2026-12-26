@@ -1,0 +1,40 @@
+[package]
+name = "tree-sitter-vba"
+version = "0.18.0"
+edition = "2021"
+license = "MIT"
+description = "VBA and VB6 grammars for tree-sitter"
+repository = "https://github.com/harumiWeb/tree-sitter-vba"
+readme = "README.md"
+keywords = ["tree-sitter", "vba", "vb6", "parsing"]
+categories = ["parsing", "text-editors"]
+build = "bindings/rust/build.rs"
+include = [
+  "Cargo.toml", "Cargo.lock", "README.md", "README.ja.md", "LICENSE", "tree-sitter.json",
+  "docs/specs/rust-bindings.md",
+  "bindings/rust/*.rs", "bindings/rust/tests/**", "bindings/rust/examples/**",
+  "vba/src/parser.c", "vba/src/node-types.json", "vba/src/tree_sitter/*.h",
+  "vb6/src/parser.c", "vb6/src/node-types.json", "vb6/src/scanner.c", "vb6/src/tree_sitter/*.h",
+  "queries/*.scm", "queries/code-intelligence.json",
+]
+
+[lib]
+path = "bindings/rust/lib.rs"
+
+[dependencies]
+tree-sitter-language = "0.1"
+
+[build-dependencies]
+cc = "1.2"
+
+[dev-dependencies]
+tree-sitter = ">=0.25, <0.27"
+serde_json = "1"
+
+[[test]]
+name = "bindings"
+path = "bindings/rust/tests/bindings.rs"
+
+[[example]]
+name = "observe"
+path = "bindings/rust/examples/observe.rs"

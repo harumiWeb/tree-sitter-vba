@@ -1,0 +1,71 @@
+name: Rust bindings
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Rust / ${{ matrix.os }} / tree-sitter ${{ matrix.runtime }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+        runtime: [0.25.10, 0.26.13]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Install pinned maintainer dependencies
+        run: pnpm install --frozen-lockfile
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Generate reviewed ABI 15 parsers
+        run: pnpm generate
+      - name: Resolve selected runtime
+        run: cargo update -p tree-sitter --precise ${{ matrix.runtime }}
+      - name: Test both languages and resources
+        run: cargo test --locked
+      - name: Compare independent C API observations
+        if: runner.os != 'Windows'
+        run: node scripts/check-rust-native.mjs build/rust-native
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rust-${{ matrix.os }}-${{ matrix.runtime }}
+          path: |
+            Cargo.lock
+            build/rust-native/
+
+  package:
+    name: Reproducible self-contained crate (no upload)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+      - run: pnpm install --frozen-lockfile
+      - name: Build twice, dry run, and test offline extracted consumers
+        run: node scripts/check-rust-release.mjs build/rust-release HEAD
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rust-crate-evidence
+          path: build/rust-release/

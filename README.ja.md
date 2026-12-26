@@ -1,0 +1,71 @@
+# tree-sitter-vba: Rust バインディング
+
+全体の仕様・既存 npm/Go/Wasm/C 配布については [README.md](README.md) を参照してください。
+この日本語ガイドは、今回追加した Rust API と配布準備を説明します。
+
+## 導入（crates.io 公開前）
+
+今回の変更では crate の実公開・名前予約を行いません。maintainer が組み立てた
+自己完結 crate を展開し、ローカル path 依存として利用できます。
+通常の Git checkout には生成 C が含まれないため、未生成 Git 依存はビルドできません。
+
+```toml
+[dependencies]
+tree-sitter-vba = { path = "../tree-sitter-vba-0.18.0" }
+tree-sitter = "0.26" # 0.25 も検証対象
+```
+
+```rust
+use tree_sitter::Parser;
+use tree_sitter_vba::{LANGUAGE_VBA, LANGUAGE_VB6};
+
+let mut parser = Parser::new();
+parser.set_language(&LANGUAGE_VBA.into()).unwrap();
+let tree = parser.parse("Sub Hello()\nEnd Sub\n", None).unwrap();
+assert!(!tree.root_node().has_error());
+parser.set_language(&LANGUAGE_VB6.into()).unwrap();
+```
+
+両 dialect は ABI 15 で、同一プロセスへ同時リンクできます。runtime 依存は
+`tree-sitter-language::LanguageFn` のみです。テスト対象 runtime は Rust Tree-sitter
+0.25.10 / 0.26.13、CI 設定対象 OS は Windows MSVC / Linux / macOS です。
+CI 設定とローカル実測は異なり、実行結果・未実行 OS は handoff report に記録します。
+
+通常の C compiler が必要です。Windows は MSVC Build Tools、Linux は GCC/Clang、
+macOS は Xcode Command Line Tools を用意します。配布 crate の利用者の build には
+Node / pnpm / Go / Tree-sitter CLI は不要です。Cargo の通常依存取得は、cache がなければ
+network を利用します。build.rs は取得や文法生成を行いません。
+
+## リソースと位置情報
+
+公開 const は `VBA_NODE_TYPES`、`VB6_NODE_TYPES`、`VBA_HIGHLIGHTS_QUERY`、
+`VB6_HIGHLIGHTS_QUERY`、`FOLDS_QUERY`、`TAGS_QUERY`、`SYMBOLS_QUERY`、
+`CALLS_QUERY`、`CODE_INTELLIGENCE_JSON` です。query は利用する言語に対して compile
+してください。registry の path は crate root からの相対 path です。
+
+capture は構文を表し、match ごとの owner と UTF-8 byte range を保持します。
+型推論、名前解決済み call graph、call と index の区別は保証しません。
+VBE/VB6 が出力した legacy encoding は利用者側で UTF-8 へ変換し、元 encoding の
+位置へ戻す必要がある場合は、その対応表も利用者側で管理してください。
+
+## maintainer の準備と公開境界
+
+source checkout では `pnpm install --frozen-lockfile`、`pnpm generate`、
+`cargo test --locked` の順で実行します。VBA は既存の検証済み compact C を使います。
+生成 C を Git へ追加する必要はありません。
+
+配布組立は固定 local commit に対し、次を実行します。
+
+```text
+node scripts/check-rust-release.mjs build/rust-release <SHA>
+```
+
+2 回の生成・package、inventory/hash/圧縮サイズ、publish dry-run、隔離展開した crate の
+offline consumer を検証します。実 upload は行いません。crate version は既存と同じ
+0.18.0 のままです。初回公開 version と名前・公開権限は owner が公開前に決めます。
+
+詳細は [Rust 配布契約](docs/specs/rust-bindings.md) と
+[ADR 0002](docs/adr/0002-generated-parser-artifacts.md) を参照してください。
+Zed 対応は次段階です。Rust crate だけでは、生成 C のない Git checkout を直接 C から
+Wasm へ compile する Zed の要件は満たせません。生成済み固定 Git ref や検証用 extension
+の案は配布契約に記録していますが、今回それらを公開しません。

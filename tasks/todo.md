@@ -148,3 +148,12 @@
 - [ ] Update only the supported fixed layout, independent proof expectations and representative corruption control; regenerate and synchronize tracked Go C.
 - [ ] Freeze local implementation commit, then validate its canonical committed tree with full standard checks, positioned CST/recovery, committed-tree CST/Query Pack, extraction, Go, native/Wasm/browser and standalone C consumers.
 - [ ] Rerun fixed serial full/incremental and build/RSS comparisons with unchanged toolchain/fixtures; record spreads, deltas, actual artifact bytes/headroom and limits in persistent Japanese report. No push/PR/publication/tag changes; independent review belongs to coordinator.
+
+## Rust bindings (Issue #107)
+
+- [x] Fix base/main at abe8b2c0f9a976bc453a34b5f23e0f72ce06606b, version 0.18.0; read contracts.
+- [x] Create upstream Issue #107; validate body before submission and decoded readback.
+- [ ] Implement and verify standard LanguageFn/resources, source controls and independent native observations.
+- [ ] Build fixed-source self-contained crate twice; verify inventories, dry-run, offline consumers and runtime matrix.
+- [ ] Add CI/docs and handoff with fixed local commit, evidence and limitations.
+
