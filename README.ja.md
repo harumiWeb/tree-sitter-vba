@@ -11,7 +11,7 @@
 
 ```toml
 [dependencies]
-tree-sitter-vba = { path = "../tree-sitter-vba-0.18.0" }
+tree-sitter-vba = { path = "../tree-sitter-vba-0.19.0" }
 tree-sitter = "0.26" # 0.25 も検証対象
 ```
 
@@ -61,8 +61,12 @@ node scripts/check-rust-release.mjs build/rust-release <SHA>
 ```
 
 2 回の生成・package、inventory/hash/圧縮サイズ、publish dry-run、隔離展開した crate の
-offline consumer を検証します。実 upload は行いません。crate version は既存と同じ
-0.18.0 のままです。初回公開 version と名前・公開権限は owner が公開前に決めます。
+offline consumer を検証します。実 upload は行いません。統一 release version
+0.19.0 を準備していますが、crate はまだ未公開です。owner が検証済み stage の
+`Cargo.toml` から手動公開します。Cargo publish の入力は manifest/package root であり、
+`.crate` ファイルを引数に渡す方式ではありません。
+[固定 source からの手動公開手順](docs/specs/rust-bindings.md#owner-only-manual-publication)
+に従い、名前・公開権限を owner 自身が確認します。release tag や既存配布の公開は別操作です。
 
 詳細は [Rust 配布契約](docs/specs/rust-bindings.md) と
 [ADR 0002](docs/adr/0002-generated-parser-artifacts.md) を参照してください。

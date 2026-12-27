@@ -2,6 +2,28 @@
 
 All notable changes to tree-sitter-vba will be documented in this file.
 
+## [v0.19.0] - 2026-12-26
+
+### Added
+
+- Official Rust bindings for VBA and VB6 in one self-contained crate (#107,
+  #108), with standard `LanguageFn` APIs, both node schemas and shared/dialect
+  queries. ABI 15 and Tree-sitter runtimes 0.25/0.26 are retained, with source
+  and distributed-crate CI on Windows MSVC, Linux and macOS.
+- Fixed-source reproducible crate staging, package/dry-run/compact-byte guards
+  and isolated offline consumers. Downstream Cargo builds require only Rust
+  and a normal C compiler; maintainer generation remains separate.
+- English/Japanese usage guidance and owner-only manual crates.io publication
+  from the verified staged manifest. No automatic crate publication is added.
+
+### Maintenance
+
+- Prepare coordinated 0.19.0 metadata and version-only generated parser/pin/Go
+  synchronization, preserving grammar, public CST/schema/query contracts,
+  compact table layout and existing distribution/quality gates (#109).
+- This date records preparation. The crate and release remain unpublished;
+  tags and distribution publication are separate owner actions.
+
 ## [v0.18.0] - 2026-12-16
 
 ### Fixed

@@ -274,7 +274,7 @@ checksum = "d0af592be68c579aa78a16846bd19422978c3c52e438523d45ff5d1bff1f9d4a"
 
 [[package]]
 name = "tree-sitter-vba"
-version = "0.18.0"
+version = "0.19.0"
 dependencies = [
  "cc",
  "serde_json",

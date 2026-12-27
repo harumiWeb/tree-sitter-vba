@@ -56,9 +56,41 @@ The extracted crate is tested, then separate minimal consumers resolve 0.25 and
 0.26 runtime dependencies. Dependency prefetch is explicit. Each final build/run
 uses `--locked --offline` and a restricted PATH with Rust/C/OS tools. Executable
 probes must demonstrate that Node, pnpm, Go and the Tree-sitter CLI are absent.
-The implementation version remains 0.18.0. Before initial publication, the owner
-chooses either that matching version (if available and reviewed) or a later
-coordinated project release; this task does not reserve names or publish.
+The coordinated release is prepared as 0.19.0. The crate remains unpublished;
+the owner performs the first publication manually after release verification.
+Preparation does not reserve the name, create a tag or publish any distribution.
+
+## Owner-only manual publication
+
+1. Select the reviewed, fixed source commit from the release handoff. Install
+   frozen maintainer dependencies and run
+   `node scripts/check-rust-release.mjs NEW_OUTPUT_DIRECTORY SOURCE_COMMIT`.
+   Use a new output directory; retain the recorded Cargo/Rust/C/CLI toolchain.
+2. Check `inventory.json`: exact source commit/tree, version 0.19.0, both package
+   hashes/inventories equal, all required files, compressed size below the limit,
+   dry-run exit 0, and successful tests/guard/isolated consumers. The output
+   `first-tree-sitter-vba-0.19.0.crate` is the verified archive to compare and retain.
+3. The validated publication manifest is
+   `<inventory.scratch>/first/source/Cargo.toml`, not the output directory and
+   not the `.crate` file. The local handoff records the exact retained path.
+   CI evidence uploads contain archive/inventory, not this temporary stage root;
+   reproduce the fixed source locally if the original stage is unavailable.
+4. From that unchanged staged root, run
+   `cargo publish --manifest-path PATH_TO_STAGED_CARGO_TOML --dry-run --locked`.
+   Compare `target/package/tree-sitter-vba-0.19.0.crate` to the handoff hash again.
+   If the stage, toolchain or archive differs, stop and revalidate it.
+5. Only the owner, with their own registry authorization and name/version checks,
+   runs `cargo publish --manifest-path PATH_TO_STAGED_CARGO_TOML --locked`.
+   Cargo republishes from the manifest root; it does not accept an archive path
+   as the package to upload. No repository script or CI job performs this step.
+6. After publication, read the official registry record for `tree-sitter-vba`
+   version 0.19.0 and compare its checksum with the uploaded archive. Download
+   the registry crate to recheck bytes and execute a clean registry dependency
+   consumer with both dialects/resources before announcing availability.
+
+These are future owner actions, not evidence that publication has happened.
+No login, token collection, name reservation or publication is performed by
+release preparation. npm/Go/Wasm/C release steps remain their existing workflow.
 
 ## Verification boundaries
 
