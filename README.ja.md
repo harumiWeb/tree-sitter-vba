@@ -1,19 +1,23 @@
 # tree-sitter-vba: Rust バインディング
 
 全体の仕様・既存 npm/Go/Wasm/C 配布については [README.md](README.md) を参照してください。
-この日本語ガイドは、今回追加した Rust API と配布準備を説明します。
+この日本語ガイドは、Rust API の利用方法と配布手順を説明します。
 
-## 導入（crates.io 公開前）
+## 導入（crates.io）
 
-今回の変更では crate の実公開・名前予約を行いません。maintainer が組み立てた
-自己完結 crate を展開し、ローカル path 依存として利用できます。
-通常の Git checkout には生成 C が含まれないため、未生成 Git 依存はビルドできません。
+公式 crate は [crates.io](https://crates.io/crates/tree-sitter-vba) で公開されています。
+VBA と VB6 の両方を同じ crate で利用できます。
+[Rust API ドキュメント](https://docs.rs/tree-sitter-vba/latest/tree_sitter_vba/) も参照してください。
 
 ```toml
 [dependencies]
-tree-sitter-vba = { path = "../tree-sitter-vba-0.19.0" }
+tree-sitter-vba = "0.19.0"
 tree-sitter = "0.26" # 0.25 も検証対象
 ```
+
+ローカル開発では、maintainer が組み立てた自己完結 crate の展開先や、
+生成済みのローカル checkout を path 依存として利用することもできます。
+通常の Git checkout には生成 C が含まれないため、未生成 Git 依存はビルドできません。
 
 ```rust
 use tree_sitter::Parser;
@@ -61,9 +65,9 @@ node scripts/check-rust-release.mjs build/rust-release <SHA>
 ```
 
 2 回の生成・package、inventory/hash/圧縮サイズ、publish dry-run、隔離展開した crate の
-offline consumer を検証します。実 upload は行いません。統一 release version
-0.19.0 を準備していますが、crate はまだ未公開です。owner が検証済み stage の
-`Cargo.toml` から手動公開します。Cargo publish の入力は manifest/package root であり、
+offline consumer を検証します。実 upload は行いません。今後の crate リリースも
+owner が検証済み stage の `Cargo.toml` から手動公開します。
+Cargo publish の入力は manifest/package root であり、
 `.crate` ファイルを引数に渡す方式ではありません。
 [固定 source からの手動公開手順](docs/specs/rust-bindings.md#owner-only-manual-publication)
 に従い、名前・公開権限を owner 自身が確認します。release tag や既存配布の公開は別操作です。
