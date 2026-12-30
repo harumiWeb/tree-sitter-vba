@@ -155,19 +155,21 @@ cd vb6 && tree-sitter parse /path/to/Form1.frm
 `scripts/run-tree-sitter.mjs --cwd vb6 parse <file>` does the same from the
 repository root.
 
-## Rust usage (publication pending)
+## Rust usage
 
-The official Rust binding source is available in this repository. The crate has
-not been published or reserved by this change. Use a maintainer-prepared,
-self-contained crate or a generated local checkout; an ordinary Git dependency
-does not contain the ignored generated C parsers.
+The official Rust crate is available on
+[crates.io](https://crates.io/crates/tree-sitter-vba). It includes both VBA and
+VB6; see the [Rust API documentation](https://docs.rs/tree-sitter-vba/latest/tree_sitter_vba/).
 
 ```toml
 [dependencies]
-# Local extracted crate, before owner-approved registry publication:
-tree-sitter-vba = { path = "../tree-sitter-vba-0.19.0" }
+tree-sitter-vba = "0.19.0"
 tree-sitter = "0.26" # 0.25 is also tested
 ```
+
+For local development, a maintainer-prepared, self-contained crate or a
+generated local checkout can also be used as a path dependency. An ordinary
+Git dependency does not contain the ignored generated C parsers.
 
 ```rust
 use tree_sitter::Parser;
@@ -205,8 +207,8 @@ hashes and tests extracted offline consumers. It never publishes. See the
 [Rust distribution contract](docs/specs/rust-bindings.md),
 [Japanese Rust guide](README.ja.md), and [ADR 0002](docs/adr/0002-generated-parser-artifacts.md).
 
-The coordinated v0.19.0 release is being prepared; the crate remains unpublished.
-The owner publishes manually from the verified staged `Cargo.toml`, following
+For future crate releases, the owner publishes manually from the verified
+staged `Cargo.toml`, following
 the [fixed-source publication steps](docs/specs/rust-bindings.md#owner-only-manual-publication).
 Cargo publishes a manifest/package root, not a `.crate` file argument. A release
 tag or publication of any existing distribution is a separate owner action.
